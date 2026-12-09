@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import fs from 'node:fs';
+import { stats, statsMeta } from '../data/stats';
 const hasPortrait = fs.existsSync('public/portrait.jpg');
 const groups = [
   ['DESIGN', ['product design', 'ux research', 'design systems', 'prototyping']],
@@ -37,4 +38,49 @@ const groups = [
       </div>
     </div>
   </div>
+
+  <section class="card strava" aria-labelledby="stats-h">
+    <span class="ct" id="stats-h">stats.sys</span>
+    <div class="stats-head">
+      <span>SOURCE: {statsMeta.source.toUpperCase()}</span>
+      <span>SYNCED {statsMeta.synced}</span>
+      <span class="kb">↑↓ TO INSPECT</span>
+    </div>
+    <div class="stats-grid">
+      <ul class="stat-list" role="list">
+        {stats.map((s, i) => (
+          <li class="stat" data-sel data-stat={i} tabindex="0" aria-label={`${s.label}: ${s.value}, level ${s.lvl} of 10`}>
+            <span class="sk">{s.key}</span>
+            <span class="sv">{s.value}</span>
+            <span class="sb" aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i class={n < s.lvl ? 'on' : ''}></i>)}</span>
+          </li>
+        ))}
+      </ul>
+      <div class="stat-detail" aria-live="polite">
+        {stats.map((s, i) => (
+          <div class="sd" data-detail={i} hidden={i !== 0}>
+            <div class="sd-lab">{s.label}</div>
+            <div class="sd-val">{s.value}</div>
+            <div class="sd-lvl">LVL {String(s.lvl).padStart(2, '0')}<span class="sb" aria-hidden="true">{Array.from({ length: 10 }, (_, n) => <i class={n < s.lvl ? 'on' : ''}></i>)}</span></div>
+            <p class="sans">{s.note}</p>
+            <div class="sd-meta">
+              {s.when && <span>{s.when}</span>}
+              {s.href && <a href={s.href} target="_blank" rel="noopener">view on strava ↗</a>}
+            </div>
+          </div>
+        ))}
+        <div class="sd-next">NEXT OBJECTIVE ▸ {statsMeta.next}</div>
+      </div>
+    </div>
+  </section>
 </Base>
+
+<script>
+  // show the detail for whichever stat is selected (arrow keys, hover, tap or focus)
+  const show = (i: string) => document.querySelectorAll<HTMLElement>('[data-detail]').forEach((d) => (d.hidden = d.dataset.detail !== i));
+  document.addEventListener('selected', (e) => { const i = (e.target as HTMLElement).dataset.stat; if (i) show(i); });
+  document.querySelectorAll<HTMLElement>('.stat').forEach((el) => {
+    el.addEventListener('click', () => el.dispatchEvent(new MouseEvent('mouseenter')));
+    el.addEventListener('focus', () => el.dispatchEvent(new MouseEvent('mouseenter')));
+  });
+</script>

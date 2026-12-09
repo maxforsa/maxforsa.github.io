@@ -91,6 +91,7 @@ function select(i: number, scroll = true, quiet = false) {
   list.forEach((el, n) => el.classList.toggle('is-sel', n === selIdx));
   if (scroll) list[selIdx].scrollIntoView({ block: 'nearest' });
   if (!quiet && prev !== selIdx) sfx.blip();
+  list[selIdx].dispatchEvent(new CustomEvent('selected', { bubbles: true }));
 }
 function bindSel() {
   items().forEach((el, n) => el.addEventListener('mouseenter', () => select(n, false)));
