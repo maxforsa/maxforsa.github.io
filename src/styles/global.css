@@ -55,7 +55,7 @@ p{margin:0}
 @media (hover:none) and (pointer:coarse){.kb{display:none!important}.tc{display:inline}}
 .chipbtn[aria-expanded=true]{background:var(--ac);color:var(--bg);text-shadow:none}
 .scroller{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:18px var(--pad) 24px;scrollbar-width:thin;scrollbar-color:var(--ac) transparent;scroll-behavior:smooth;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px);mask-image:linear-gradient(to bottom,transparent 0,#000 18px)}
-.scroller:focus{outline:none}
+.scroller:focus,#main:focus,.prompt input:focus,.prompt input:focus-visible{outline:none}
 .crumb{font-size:13px;color:var(--dim);margin-bottom:6px}
 
 /* ===== command bar ===== */
