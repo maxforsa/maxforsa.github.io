@@ -195,7 +195,7 @@ p{margin:0}
 .about .bio p{font-size:16px;line-height:1.65;max-width:620px;margin-top:14px}
 .grp{margin-bottom:16px}.grp h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:var(--ac);font-weight:500}
 .now{padding:20px 18px 16px;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 26px var(--glow2)}
-.now li{list-style:none;font-size:15px;line-height:1.9}.now ul{margin:0;padding:0}.now li::before{content:'▸ ';color:var(--ac)}
+.now li{list-style:none;font-size:15px;line-height:1.6;position:relative;padding:3px 0 3px 1.1em}.now ul{margin:0;padding:0}.now li::before{content:'▸';position:absolute;left:0;color:var(--ac)}
 .tl{display:flex;flex-direction:column;gap:0;max-width:860px}
 .tl .it{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
 .tl .yr{font-size:14px;color:var(--ac)}.tl h3{margin:0;font:400 32px/1 'VT323',monospace;color:var(--ac)}.tl p{font-size:15px;line-height:1.55;margin-top:6px}
