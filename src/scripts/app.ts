@@ -113,7 +113,7 @@ const HELP: [string, string][] = [
   ['work', 'case studies'], ['about', 'who, how, what now'], ['experience', 'the timeline'], ['contact', 'say hello'],
   ['resume', 'open the PDF'], ['open 01', 'open a case study by number or name'], ['ls', 'list everything'],
   ['theme <colour>', 'green · amber · cyan · violet · white'], ['mode <m>', 'dark · light · auto'], ['fx <level>', 'off · lite · full'],
-  ['sound on|off', 'crt sound effects'], ['whoami', 'short answer'], ['clear', 'close this panel'],
+  ['sound on|off', 'crt sound effects'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['whoami', 'short answer'], ['clear', 'close this panel'],
 ];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -248,8 +248,10 @@ document.addEventListener('keydown', (e) => {
     if (back) return go(back.getAttribute('href')!);
     return;
   }
+  // open the console: ⌘K / Ctrl+K anywhere, or / : ` when not already typing
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); input.select(); sfx.blip(); return; }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === '/' || e.key === ':') { e.preventDefault(); input.focus(); return; }
+  if (e.key === '/' || e.key === ':' || e.key === '`') { e.preventDefault(); input.focus(); sfx.blip(); return; }
   if (/^[1-4]$/.test(e.key)) return go(['/work', '/about', '/experience', '/contact'][+e.key - 1]);
   if (e.key === '?') { run('help'); return; }
   if (items().length && (t.tagName !== 'BUTTON' || e.key.startsWith('Arrow'))) {

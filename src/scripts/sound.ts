@@ -18,7 +18,7 @@ function ensure(): AC | null {
     if (!Ctor) return null;
     ctx = new Ctor();
     master = ctx.createGain();
-    master.gain.value = 0.55;
+    master.gain.value = 0.9;
     master.connect(ctx.destination);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -64,16 +64,14 @@ function noise(dur: number, o: NoiseOpts = {}) {
 
 function startHum() {
   const c = live(); if (!c || !master || humNodes) return;
+  // mains buzz: a 60 Hz sawtooth is rich in 120/180/240 Hz harmonics, which small speakers can play
   const g = c.createGain(); g.gain.value = 0;
-  g.gain.linearRampToValueAtTime(1, c.currentTime + 1.2);
-  const mk = (f: number, v: number, type: OscillatorType) => {
-    const o = c.createOscillator(), og = c.createGain();
-    o.type = type; o.frequency.value = f; og.gain.value = v;
-    o.connect(og).connect(g); o.start(); return o;
-  };
-  const oscs = [mk(60, 0.014, 'sine'), mk(120, 0.007, 'sine'), mk(180, 0.0025, 'triangle')];
-  g.connect(master);
-  humNodes = { stop: () => { oscs.forEach((o) => o.stop()); g.disconnect(); } };
+  g.gain.linearRampToValueAtTime(0.07, c.currentTime + 1.2);
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 60;
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.7;
+  const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 110;
+  o.connect(lp).connect(hp).connect(g).connect(master); o.start();
+  humNodes = { stop: () => { o.stop(); g.disconnect(); } };
 }
 function stopHum() { humNodes?.stop(); humNodes = null; }
 
@@ -86,35 +84,36 @@ export function setSoundEnabled(on: boolean) {
 export const soundOn = () => enabled;
 
 export const sfx = {
-  key() { noise(0.022, { freq: rand(2200, 4200), q: 1.4, gain: 0.14 }); tone(rand(140, 180), 0.02, { type: 'triangle', gain: 0.03 }); },
-  tick() { tone(rand(1500, 1700), 0.025, { gain: 0.018 }); },
-  blip() { tone(1180, 0.04, { gain: 0.03 }); },
-  toggle() { tone(700, 0.04, { gain: 0.035 }); tone(1050, 0.05, { gain: 0.035, delay: 0.045 }); },
-  confirm() { tone(660, 0.05, { gain: 0.04 }); tone(990, 0.07, { gain: 0.04, delay: 0.05 }); },
-  error() { tone(190, 0.14, { type: 'sawtooth', gain: 0.045 }); tone(140, 0.16, { type: 'sawtooth', gain: 0.04, delay: 0.09 }); },
+  key() { noise(0.03, { freq: rand(1800, 3400), q: 1.2, gain: 0.45 }); tone(rand(380, 460), 0.03, { type: 'triangle', gain: 0.08 }); },
+  tick() { tone(rand(1500, 1700), 0.03, { gain: 0.05 }); },
+  blip() { tone(1180, 0.05, { gain: 0.08 }); },
+  toggle() { tone(700, 0.05, { gain: 0.09 }); tone(1050, 0.06, { gain: 0.09, delay: 0.05 }); },
+  confirm() { tone(660, 0.06, { gain: 0.09 }); tone(990, 0.08, { gain: 0.09, delay: 0.06 }); },
+  error() { tone(220, 0.16, { type: 'sawtooth', gain: 0.1 }); tone(165, 0.18, { type: 'sawtooth', gain: 0.09, delay: 0.1 }); },
   nav() {
-    noise(0.18, { filter: 'highpass', freq: 1800, gain: 0.09 });
-    tone(1400, 0.17, { type: 'sine', to: 90, gain: 0.05 });
+    noise(0.2, { filter: 'highpass', freq: 1500, gain: 0.25 });
+    tone(1600, 0.18, { type: 'sine', to: 180, gain: 0.12 });
   },
-  arrive() { noise(0.12, { filter: 'highpass', freq: 2500, gain: 0.05 }); tone(80, 0.16, { type: 'sine', to: 160, gain: 0.08 }); },
+  arrive() { noise(0.12, { filter: 'highpass', freq: 2200, gain: 0.12 }); tone(240, 0.16, { type: 'sine', to: 520, gain: 0.1 }); },
   glitch(ms: number, power = 1) {
     const d = Math.max(0.06, ms / 1000);
-    noise(d, { freq: rand(700, 3200), q: 0.6, gain: 0.05 + 0.13 * power, steps: Math.ceil(d * 40) });
-    tone(rand(50, 62), d, { type: 'sawtooth', gain: 0.03 * power });
+    noise(d, { freq: rand(900, 3000), q: 0.5, gain: 0.12 + 0.3 * power, steps: Math.ceil(d * 40) });
+    tone(rand(110, 125), d, { type: 'sawtooth', gain: 0.06 * power });
   },
   powerOn() {
     const c = ensure(); if (!c) return;
     const go = () => {
-      tone(70, 0.35, { type: 'sine', to: 32, gain: 0.35, attack: 0.002 });
-      noise(0.5, { filter: 'lowpass', freq: 3500, gain: 0.1, delay: 0.03 });
-      tone(3000, 0.9, { type: 'sine', to: 9000, gain: 0.006, delay: 0.05, attack: 0.3 });
-      setTimeout(startHum, 300);
+      noise(0.09, { filter: 'lowpass', freq: 900, gain: 0.6 });                     // relay clunk
+      tone(220, 0.3, { type: 'triangle', to: 70, gain: 0.25, attack: 0.002 });        // thump you can hear on a laptop
+      noise(0.6, { filter: 'bandpass', freq: 2600, q: 0.4, gain: 0.18, delay: 0.06 }); // static as the tube warms
+      tone(2500, 0.9, { type: 'sine', to: 7500, gain: 0.025, delay: 0.08, attack: 0.25 }); // flyback whine
+      setTimeout(startHum, 350);
     };
     c.state === 'running' ? go() : c.resume().then(go).catch(() => {});
   },
   powerOff() {
-    tone(900, 0.22, { type: 'sine', to: 40, gain: 0.06 });
-    noise(0.12, { filter: 'highpass', freq: 3000, gain: 0.05 });
+    tone(1200, 0.25, { type: 'sine', to: 120, gain: 0.14 });
+    noise(0.14, { filter: 'highpass', freq: 2500, gain: 0.15 });
   },
 };
 

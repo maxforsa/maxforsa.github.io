@@ -60,6 +60,10 @@ p{margin:0}
 .pu{color:var(--ac);font-weight:700}.pd{color:var(--dim);white-space:pre}.ps{color:var(--hi)}
 .prompt input{flex:1;min-width:60px;margin-left:10px;background:transparent;border:0;outline:0;font:400 16px 'JetBrains Mono',monospace;color:var(--tx);caret-color:var(--ac);caret-shape:block;text-shadow:inherit}
 .prompt input::placeholder{color:var(--dim);opacity:1}
+.kbdhint{flex:none;margin-left:12px;font-size:12px;color:var(--dim);letter-spacing:.06em;white-space:nowrap;transition:opacity .15s}
+.kbdhint kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border:1px solid var(--line);color:var(--ac);font:500 12px 'JetBrains Mono',monospace;text-align:center}
+.prompt:focus-within .kbdhint{opacity:0}
+@media (hover:none),(max-width:720px){.kbdhint{display:none}}
 .chips{display:flex;gap:8px;flex:none}
 .chip{font:500 13px 'JetBrains Mono',monospace;color:var(--tx);border:1px solid var(--line);padding:0 12px;height:32px;display:flex;align-items:center;gap:8px;cursor:pointer;background:transparent;text-shadow:inherit}
 .chip b{color:var(--ac);font-weight:700}
