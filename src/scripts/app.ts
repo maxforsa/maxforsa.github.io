@@ -289,3 +289,7 @@ document.addEventListener('keydown', (e) => {
   })();
 })();
 
+
+/* ---------- transition sound: arriving ---------- */
+if (settings.sound === 'on') sfx.arrive();
+addEventListener('pageshow', (e) => { if (e.persisted && settings.sound === 'on') sfx.arrive(); });
