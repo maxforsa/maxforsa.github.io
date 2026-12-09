@@ -54,11 +54,11 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
       <header class="top">
         <div class="l">
           <a class="home" href="/" aria-label="Home"><span class="dot"></span><span class="nm">MAXOS 1.0</span></a>
-          {back && <a class="chipbtn back" href={back} aria-label={back === '/work' ? 'Back to work' : 'Back to home'}><span aria-hidden="true">←</span> esc</a>}
+          {back && <a class="chipbtn back" href={back} aria-label={back === '/work' ? 'Back to work' : 'Back to home'}><span aria-hidden="true">←</span> <span class="kb">esc</span><span class="tc">back</span></a>}
         </div>
         <div aria-hidden="true">{path}</div>
         <div class="r">
-          <button type="button" class="chipbtn" id="settings-btn" aria-expanded="false" aria-controls="settings" aria-label="Settings"><span class="ic" aria-hidden="true">⚙</span><span class="lbl" aria-hidden="true">Settings <span id="settings-arrow">▾</span></span></button>
+          <button type="button" class="chipbtn" id="settings-btn" aria-expanded="false" aria-controls="settings" aria-label="Settings"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="lbl" aria-hidden="true">Settings <span id="settings-arrow">▾</span></span></button>
         </div>
       </header>
 
@@ -76,9 +76,9 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
         </div>
         <nav class="chips" aria-label="Main">
           {nav.map((n) => (
-            <a class="chip" href={n.href} aria-current={active === n.label ? 'page' : undefined}><b>{n.k}</b>{n.label}</a>
+            <a class="chip" href={n.href} aria-current={active === n.label ? 'page' : undefined}><b class="kb">{n.k}</b>{n.label}</a>
           ))}
-          <button type="button" class="chip" data-cmd="help"><b>?</b>help</button>
+          <button type="button" class="chip" data-cmd="help"><b class="kb">?</b>help</button>
         </nav>
       </form>
 
@@ -104,7 +104,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
         </div>
         <button type="button" class="tg" data-set="sound" aria-pressed="false"><span>transition sound</span><span class="trk"><i></i></span></button>
         <button type="button" class="tg" data-set="motion" aria-pressed="false"><span>reduce motion</span><span class="trk"><i></i></span></button>
-        <div class="ddf">saved in this browser · esc to close</div>
+        <div class="ddf">saved in this browser<span class="kb"> · esc to close</span></div>
       </div>
 
       <!-- CRT glass -->
@@ -121,7 +121,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
 
       <div class="boot" id="boot" role="status" aria-label="Booting">
         <div id="boot-lines"></div>
-        <div class="hint">press any key to skip</div>
+        <div class="hint"><span class="kb">press any key</span><span class="tc">tap</span> to skip</div>
       </div>
     </div>
     <div class="badge" aria-hidden="true">FORSLUND · PD-14</div>

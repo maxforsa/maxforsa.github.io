@@ -16,7 +16,7 @@ import { site } from '../site';
         <div class="field"><label for="c-name">name:</label><input id="c-name" name="name" type="text" placeholder="your name" autocomplete="name" required /></div>
         <div class="field"><label for="c-mail">email:</label><input id="c-mail" name="email" type="email" placeholder="you@company.com" autocomplete="email" required /></div>
         <div class="field"><label for="c-msg">message:</label><textarea id="c-msg" name="message" rows="4" placeholder="what are we building?" required></textarea></div>
-        <div class="formrow"><span class="dim" style="font-size:12px" id="c-status">opens your mail app · no tracking</span><button type="submit" class="pill fill">TRANSMIT ↵</button></div>
+        <div class="formrow"><span class="dim" style="font-size:12px" id="c-status">opens your mail app · no tracking</span><button type="submit" class="pill fill">TRANSMIT<span class="kb"> ↵</span></button></div>
       </form>
       <div class="card"><span class="ct">or, the old way</span>
         <a class="lk" href={`mailto:${site.email}`}><span class="k">email</span><span>{site.email}</span><span class="a">↗</span></a>

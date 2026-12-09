@@ -66,10 +66,10 @@ const toc = [['tldr', 'tl;dr'], ['problem', 'problem'], ['process', 'process'], 
         <div class="stats">
           {w.results.map((r, i) => <div class="card stat"><span class="ct">metric {i + 1}</span><div class="vt">{r.v}</div><p class="sans">{r.d}</p></div>)}
           {next
-            ? <a class="next" data-next href={`/work/${next.slug}`}><div class="dim" style="font-size:12px">next case · press n</div><div class="vt">{next.title.toUpperCase()} ▸</div></a>
+            ? <a class="next" data-next href={`/work/${next.slug}`}><div class="dim" style="font-size:12px">next case<span class="kb"> · press n</span></div><div class="vt">{next.title.toUpperCase()} ▸</div></a>
             : <a class="next" href="/work"><div class="dim" style="font-size:12px">that's all of them</div><div class="vt">ALL WORK ▸</div></a>}
         </div>
-        {prev && <a data-prev href={`/work/${prev.slug}`} class="dim" style="display:inline-block;margin-top:18px;font-size:13px">◂ previous: {prev.title} (p)</a>}
+        {prev && <a data-prev href={`/work/${prev.slug}`} class="dim" style="display:inline-block;margin-top:18px;font-size:13px">◂ previous: {prev.title}<span class="kb"> (p)</span></a>}
       </section>
     </article>
   </div>

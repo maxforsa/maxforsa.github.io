@@ -18,7 +18,7 @@ const menu = [
       <p class="sans pos">{site.positioning}</p>
       <p class="sans intro">{site.intro}</p>
       <div class="btns">
-        <a class="pill fill" href="/work">▶ VIEW WORK ↵</a>
+        <a class="pill fill" href="/work">▶ VIEW WORK<span class="kb"> ↵</span></a>
         <a class="pill" href="/about">ABOUT</a>
         <a class="pill" href="/contact">CONTACT</a>
       </div>
@@ -29,7 +29,7 @@ const menu = [
         {menu.map((m) => (
           <a class="row" data-sel href={m.href}><span class="n">{m.n}</span><span class="t">{m.t}</span><span class="d sans">{m.d}</span><span class="arr">›</span></a>
         ))}
-        <div class="dim" style="padding:10px 16px;font-size:12px">↑↓ select &nbsp;·&nbsp; ↵ open &nbsp;·&nbsp; esc back &nbsp;·&nbsp; or just type</div>
+        <div class="dim kb" style="padding:10px 16px;font-size:12px">↑↓ select &nbsp;·&nbsp; ↵ open &nbsp;·&nbsp; esc back &nbsp;·&nbsp; or just type</div>
       </nav>
       <div class="card">
         <span class="ct">whoami</span>
