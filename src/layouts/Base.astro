@@ -1,0 +1,148 @@
+---
+import '@fontsource/vt323/400.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '../styles/global.css';
+import { site } from '../site';
+interface Props { title?: string; path: string; active?: string; description?: string }
+const { title, path, active = '', description = site.positioning } = Astro.props;
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const back = here === '/' ? null : /^\/work\/.+/.test(here) ? '/work' : '/';
+const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
+const nav = [
+  { k: '1', label: 'work', href: '/work' },
+  { k: '2', label: 'about', href: '/about' },
+  { k: '3', label: 'experience', href: '/experience' },
+  { k: '4', label: 'contact', href: '/contact' },
+];
+const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'], ['violet', '#c79bff'], ['white', '#f2f2f2']];
+---
+<!doctype html>
+<html lang="en" data-color="green" data-mode="dark" data-fx="full" data-motion="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{fullTitle}</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta name="description" content={description} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <!-- apply saved settings before first paint (no flash) -->
+  <script is:inline>
+    (function () {
+      try {
+        var s = JSON.parse(localStorage.getItem('crt-settings') || '{}');
+        var d = document.documentElement;
+        var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var m = s.mode || 'dark';
+        d.dataset.color = s.color || 'green';
+        d.dataset.mode = m === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : m;
+        d.dataset.fx = s.fx || (rm ? 'lite' : 'full');
+        d.dataset.motion = s.motion || (rm ? 'reduce' : 'on');
+        if (!sessionStorage.getItem('booted') && location.pathname === '/' && !rm) d.dataset.boot = '1';
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <a class="sr" href="#main">Skip to content</a>
+  <div class="rig">
+    <div class="screen" id="screen">
+      <header class="top">
+        <div class="l">
+          <a class="home" href="/" aria-label="Home"><span class="dot"></span><span class="nm">MAXOS 1.0</span></a>
+          {back && <a class="chipbtn back" href={back} aria-label={back === '/work' ? 'Back to work' : 'Back to home'}><span aria-hidden="true">←</span> esc</a>}
+        </div>
+        <div aria-hidden="true">{path}</div>
+        <div class="r">
+          <button type="button" class="chipbtn" id="settings-btn" aria-expanded="false" aria-controls="settings" aria-label="Settings"><span class="ic" aria-hidden="true">⚙</span><span class="lbl" aria-hidden="true">Settings <span id="settings-arrow">▾</span></span></button>
+        </div>
+      </header>
+
+      <div class="scroller" id="scroller" tabindex="-1">
+        <main id="main" tabindex="-1"><slot /></main>
+      </div>
+
+      <section id="out" class="out card" role="log" aria-live="polite" hidden></section>
+
+      <form class="cmd" id="cmd" autocomplete="off" spellcheck="false">
+        <div class="prompt">
+          <label for="cmd-input"><span class="pu">max@portfolio</span><span class="pd"> ~ </span><span class="ps">$</span></label>
+          <input id="cmd-input" type="text" placeholder="type a command — try help" aria-label="Command" enterkeyhint="go" autocapitalize="off" />
+        </div>
+        <nav class="chips" aria-label="Main">
+          {nav.map((n) => (
+            <a class="chip" href={n.href} aria-current={active === n.label ? 'page' : undefined}><b>{n.k}</b>{n.label}</a>
+          ))}
+          <button type="button" class="chip" data-cmd="help"><b>?</b>help</button>
+        </nav>
+      </form>
+
+      <div id="settings" class="dd card" role="dialog" aria-label="Settings" hidden>
+        <span class="ct">settings</span>
+        <div class="lab">PHOSPHOR COLOUR</div>
+        <div class="swr">
+          {swatches.map(([n, c]) => (
+            <button type="button" class="sw" data-set="color" data-val={n} aria-pressed="false"><i style={`background:${c};box-shadow:0 0 10px ${c}`}></i>{n}</button>
+          ))}
+        </div>
+        <div class="lab">MODE</div>
+        <div class="seg">
+          <button type="button" data-set="mode" data-val="dark" aria-pressed="false">DARK</button>
+          <button type="button" data-set="mode" data-val="light" aria-pressed="false">LIGHT</button>
+          <button type="button" data-set="mode" data-val="auto" aria-pressed="false">AUTO</button>
+        </div>
+        <div class="lab">SCREEN FX</div>
+        <div class="seg">
+          <button type="button" data-set="fx" data-val="off" aria-pressed="false">OFF</button>
+          <button type="button" data-set="fx" data-val="lite" aria-pressed="false">LITE</button>
+          <button type="button" data-set="fx" data-val="full" aria-pressed="false">FULL</button>
+        </div>
+        <button type="button" class="tg" data-set="motion" aria-pressed="false"><span>reduce motion</span><span class="trk"><i></i></span></button>
+        <div class="ddf">saved in this browser · esc to close</div>
+      </div>
+
+      <!-- CRT glass -->
+      <div class="fx scan" aria-hidden="true"></div>
+      <div class="fx roll" aria-hidden="true"></div>
+      <svg class="fx grain" aria-hidden="true"><filter id="nz"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter><rect width="100%" height="100%" filter="url(#nz)" /></svg>
+      
+      <div class="fx cal" aria-hidden="true"></div>
+      <div class="fx car" aria-hidden="true"></div>
+      <div class="fx vig" aria-hidden="true"></div>
+      <div class="fx glare" aria-hidden="true"></div>
+      <div class="fx glare2" aria-hidden="true"></div>
+      <div class="fx flick" aria-hidden="true"></div>
+      <div class="fx gbars" id="gl-bars" aria-hidden="true"></div>
+
+      <div class="boot" id="boot" role="status" aria-label="Booting">
+        <div id="boot-lines"></div>
+        <div class="hint">press any key to skip</div>
+      </div>
+    </div>
+    <div class="badge" aria-hidden="true">FORSLUND · PD-14</div>
+    <div class="led" aria-hidden="true"><span>POWER</span><i></i></div>
+  </div>
+  <!-- signal glitch filter: horizontal band tearing + RGB split (driven by scripts/glitch.ts) -->
+  <svg class="glsvg" width="0" height="0" aria-hidden="true" focusable="false">
+    <filter id="glitch" x="-5%" y="0%" width="110%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence id="gl-turb" type="fractalNoise" baseFrequency="0.00001 0.04" numOctaves="1" seed="1" result="n" />
+      <feComponentTransfer in="n" result="nq">
+        <feFuncR id="gl-bands" type="discrete" tableValues="0.5 0.5 0.2 0.5 0.9 0.5" />
+        <feFuncG type="linear" slope="0" intercept="0.5" />
+      </feComponentTransfer>
+      <feDisplacementMap id="gl-disp" in="SourceGraphic" in2="nq" scale="0" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feColorMatrix in="d" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="r" />
+      <feOffset id="gl-off" in="r" dx="0" dy="0" result="ro" />
+      <feColorMatrix in="d" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 1 0" result="gb" />
+      <feBlend in="ro" in2="gb" mode="screen" />
+    </filter>
+  </svg>
+  <script>
+    import '../scripts/app.ts';
+  </script>
+</body>
+</html>

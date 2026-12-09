@@ -1,0 +1,17 @@
+{
+  "name": "max-forslund-portfolio",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-sans": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
+    "astro": "^5.0.0"
+  }
+}

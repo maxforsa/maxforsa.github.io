@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import { works } from '../../data/work';
+import { art } from '../../lib/art';
+const filters = ['all', 'ui/ux', 'frontend', 'fintech'];
+const cat = (w: typeof works[number]) => [
+  'ui/ux',
+  ...(w.role.toLowerCase().includes('frontend') || w.role.toLowerCase().includes('code') ? ['frontend'] : []),
+  ...(w.tags.includes('fintech') ? ['fintech'] : []),
+].join(' ');
+---
+<Base title="Work" path="~/work" active="work">
+  <div class="head">
+    <div>
+      <div class="crumb">$ ls -la ~/work</div>
+      <h1 class="pagetitle">WORK <span class="dim" style="font-size:28px" id="count">{works.length} entries</span></h1>
+    </div>
+    <div class="filters" role="group" aria-label="Filter work">
+      {filters.map((f, i) => <button type="button" data-filter={f} aria-pressed={i === 0 ? 'true' : 'false'}>{f}</button>)}
+    </div>
+  </div>
+  <div class="wgrid" id="grid">
+    {works.map((w) => (
+      <a class="wcard card" data-sel data-cat={cat(w)} href={`/work/${w.slug}`}>
+        <div class="bar"><span>{w.n}</span><span>{w.year}</span></div>
+        <div class="thumb" style="height:120px" set:html={art(w.art, 410, 120)}></div>
+        <div class="body">
+          <div class="wt">{w.title}</div>
+          <div class="ws sans">{w.sub}</div>
+          <div class="wr">{w.role}</div>
+          <div class="tags">{w.tags.map((t) => <span class="tag">{t}</span>)}</div>
+        </div>
+      </a>
+    ))}
+  </div>
+</Base>
+<script>
+  const btns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('#grid [data-cat]'));
+  btns.forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter!;
+    btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    let n = 0;
+    cards.forEach((c) => { const show = f === 'all' || c.dataset.cat!.split(' ').includes(f); c.hidden = !show; c.style.display = show ? '' : 'none'; if (show) n++; });
+    document.getElementById('count')!.textContent = `${n} ${n === 1 ? 'entry' : 'entries'}`;
+    cards.forEach((c) => c.classList.remove('is-sel'));
+    document.dispatchEvent(new Event('filterchange'));
+  }));
+</script>

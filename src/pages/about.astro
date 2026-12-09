@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import fs from 'node:fs';
+const hasPortrait = fs.existsSync('public/portrait.jpg');
+const groups = [
+  ['DESIGN', ['product design', 'ux research', 'design systems', 'prototyping']],
+  ['CODE', ['html / css', 'typescript', 'react', 'accessibility']],
+  ['TOOLS', ['figma', 'vs code', '[add yours]']],
+] as const;
+---
+<Base title="About" path="~/about" active="about">
+  <div class="about">
+    <div class="card portrait">
+      <span class="ct">portrait.img</span>
+      <div class="ph">{hasPortrait && <img src="/portrait.jpg" alt="Portrait of Max Forslund" />}<span>{hasPortrait ? '' : 'ADD public/portrait.jpg'}</span></div>
+      <div class="dim" style="padding:10px 14px;font-size:12px">1-bit dither + scanlines applied on top</div>
+    </div>
+    <div class="bio">
+      <div class="crumb">$ cat about.md</div>
+      <h1 class="pagetitle">ABOUT</h1>
+      <h2 class="lead" style="margin-top:14px">Designer who codes, or developer who draws — depending on who you ask on a Tuesday.</h2>
+      <p class="sans">I'm Max, a product designer and frontend developer in Gothenburg. I run BahamApps AB and spend most of my time on interfaces where the information is dense and the stakes are real — like FinWatch, an AML investigation platform.</p>
+      <p class="sans dim">I design in Figma, then build in code, so decisions about spacing, states and edge cases are made once. [Edit this bio in your own voice.]</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:26px">
+      <div class="card" style="padding:22px 18px 6px"><span class="ct">skills</span>
+        {groups.map(([t, xs]) => <div class="grp"><h3>{t}</h3><div class="tags">{xs.map((x) => <span class="tag" style="color:var(--tx)">{x}</span>)}</div></div>)}
+      </div>
+      <div class="card now"><span class="ct">now.txt</span>
+        <ul class="sans">
+          <li>designing investigation flows for FinWatch</li>
+          <li>building this portfolio, one scanline at a time</li>
+          <li>training for Kullamannen 50K, 2027</li>
+          <li>coffee: ongoing</li>
+        </ul>
+        <div class="dim" style="font-size:11px;margin-top:8px">last updated: dec 2026</div>
+      </div>
+    </div>
+  </div>
+</Base>

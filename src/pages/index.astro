@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../site';
+const menu = [
+  { n: '01', t: 'Work', d: 'case studies, with receipts', href: '/work' },
+  { n: '02', t: 'About', d: 'who, how, and what now', href: '/about' },
+  { n: '03', t: 'Experience', d: 'the boring-but-useful timeline', href: '/experience' },
+  { n: '04', t: 'Contact', d: 'say hello, brief me, hire me', href: '/contact' },
+];
+---
+<Base path="~/home">
+  <div class="home">
+    <div>
+      <div class="dim mono" style="font-size:13px;letter-spacing:.06em">boot ok · 0 errors · 2 warnings (both coffee)</div>
+      <h1 class="bigname">MAX<br />FORSLUND</h1>
+      <div class="role">{site.role.toUpperCase().replaceAll(' · ', ' ▪ ')}</div>
+      <div class="rule" style="margin:16px 0" aria-hidden="true">╾────────────────────── ░▒▓█▓▒░ ──────────────────────╼</div>
+      <p class="sans pos">{site.positioning}</p>
+      <p class="sans intro">{site.intro}</p>
+      <div class="btns">
+        <a class="pill fill" href="/work">▶ VIEW WORK ↵</a>
+        <a class="pill" href="/about">ABOUT</a>
+        <a class="pill" href="/contact">CONTACT</a>
+      </div>
+    </div>
+    <div class="side">
+      <nav class="card" style="margin-top:6px" aria-label="Main menu">
+        <span class="ct">main menu</span>
+        {menu.map((m) => (
+          <a class="row" data-sel href={m.href}><span class="n">{m.n}</span><span class="t">{m.t}</span><span class="d sans">{m.d}</span><span class="arr">›</span></a>
+        ))}
+        <div class="dim" style="padding:10px 16px;font-size:12px">↑↓ select &nbsp;·&nbsp; ↵ open &nbsp;·&nbsp; esc back &nbsp;·&nbsp; or just type</div>
+      </nav>
+      <div class="card">
+        <span class="ct">whoami</span>
+        <div class="kv">
+          <span class="dim">role</span><span>product designer, frontend dev</span>
+          <span class="dim">base</span><span>{site.city.toLowerCase()}</span>
+          <span class="dim">company</span><span>{site.company}</span>
+          <span class="dim">status</span><span><span class="ac">●</span> taking selected projects</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</Base>

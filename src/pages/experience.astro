@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+const items = [
+  { yr: '[YYYY – now]', t: 'BahamApps AB', p: 'Independent product design and frontend development for teams in finance and compliance. [Add detail.]' },
+  { yr: '[YYYY – YYYY]', t: '[Employer / role]', p: '[What you did, what you shipped, what you learned.]' },
+  { yr: '[YYYY – YYYY]', t: '[Employer / role]', p: '[What you did, what you shipped, what you learned.]' },
+];
+---
+<Base title="Experience" path="~/experience" active="experience">
+  <div class="crumb">$ git log --oneline</div>
+  <h1 class="pagetitle">EXPERIENCE</h1>
+  <div class="tl" style="margin-top:20px">
+    {items.map((i) => <div class="it"><div class="yr mono">{i.yr}</div><div><h3>{i.t}</h3><p class="sans">{i.p}</p></div></div>)}
+  </div>
+</Base>
