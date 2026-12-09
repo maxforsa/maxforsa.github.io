@@ -57,20 +57,21 @@ function whoosh(c: AudioContext, t: number, from: number, to: number, dur: numbe
   src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
 }
 
-/** leaving: soft falling "whoomp" */
+/** leaving: mechanical rotary switch — "ka-chunk" — then a short static tail as the screen drops */
 function playOut(c: AudioContext) {
-  const t = c.currentTime + 0.005;
-  sweep(c, t, 520, 110, 0.28, 0.16);
-  sweep(c, t, 260, 70, 0.3, 0.08, 'triangle');
-  whoosh(c, t, 2200, 300, 0.26, 0.06);
+  click(c, 0.014, 2600, 0.55);                                   // detent click
+  tone(c, 150, 0.05, { type: 'triangle', gain: 0.22 });           // body thunk
+  click(c, 0.01, 3600, 0.32, 0.048);                              // second detent
+  tone(c, 105, 0.06, { type: 'triangle', gain: 0.16, delay: 0.048 });
+  whoosh(c, c.currentTime + 0.06, 2400, 700, 0.16, 0.05);         // static tail
 }
 
-/** arriving: matching soft rise */
+/** arriving: scan line draws the page — soft crackle + rising tone, ending on a small tick */
 function playIn(c: AudioContext) {
-  const t = c.currentTime + 0.005;
-  sweep(c, t, 140, 440, 0.3, 0.12);
-  sweep(c, t, 70, 220, 0.32, 0.06, 'triangle');
-  whoosh(c, t, 300, 1800, 0.28, 0.04);
+  const t = c.currentTime + 0.01;
+  whoosh(c, t, 700, 3000, 0.42, 0.15);              // scan crackle following the sweep
+  sweep(c, t, 260, 620, 0.4, 0.11);                 // phosphor charging up
+  tone(c, 1400, 0.025, { gain: 0.09, delay: 0.44 }); // settle tick as the sweep lands
 }
 
 function play(fn: (c: AudioContext) => void, maxDelayMs = Infinity) {
@@ -96,8 +97,8 @@ function tone(c: AudioContext, freq: number, dur: number, o: ToneOpts = {}) {
   osc.connect(g).connect(uiBus!);
   osc.start(t); osc.stop(t + dur + 0.02);
 }
-function click(c: AudioContext, dur: number, freq: number, gain: number) {
-  const t = c.currentTime;
+function click(c: AudioContext, dur: number, freq: number, gain: number, delay = 0) {
+  const t = c.currentTime + delay;
   const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
   src.buffer = noiseBuf; src.loop = true;
   f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 1.2;

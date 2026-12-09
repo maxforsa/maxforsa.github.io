@@ -236,10 +236,16 @@ p{margin:0}
 /* ===== motion ===== */
 @keyframes flick{0%,41%,45%,100%{opacity:0}42%{opacity:.05}43%{opacity:0}44%{opacity:.03}}
 @keyframes roll{from{transform:translateY(-120%)}to{transform:translateY(520%)}}
-@keyframes tunein{0%{opacity:.2;transform:scaleY(.015) scaleX(1.02);filter:brightness(3)}35%{opacity:1;transform:scaleY(1) skewX(-1.2deg);filter:brightness(1.6) hue-rotate(8deg)}60%{transform:translateX(3px) skewX(.8deg);filter:none}100%{transform:none;filter:none}}
-@keyframes glitchout{0%{transform:none}30%{transform:translateX(-6px) skewX(2deg);filter:hue-rotate(-20deg)}60%{transform:translateX(5px) scaleY(.97);filter:brightness(2) hue-rotate(20deg)}100%{transform:scaleY(.01) scaleX(1.03);opacity:0;filter:brightness(4)}}
-.scroller,.top,.cmd{animation:tunein .32s ease-out backwards}
-.leaving .scroller,.leaving .top{animation:glitchout .17s ease-in both}
+@keyframes tunein{0%{opacity:.35;filter:brightness(1.8)}25%{opacity:1}40%{opacity:.7}55%{opacity:1;filter:none}100%{opacity:1}}
+@keyframes glitchout{0%{opacity:1}20%{opacity:.3}35%{opacity:.95;filter:brightness(1.7)}55%{opacity:.5}100%{opacity:0;filter:brightness(.5)}}
+.scroller,.top,.cmd{animation:tunein .45s linear backwards}
+/* arrival: a phosphor scan line sweeps down and draws the page in behind it */
+.curtain{z-index:4;background:var(--bg);animation:curtain .44s cubic-bezier(.3,.6,.35,1) .03s both}
+.curtain::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:rgba(var(--rgb),.95);box-shadow:0 0 12px 3px var(--glow),0 0 40px 8px var(--glow2)}
+.curtain::after{content:'';position:absolute;left:0;right:0;bottom:100%;height:70px;background:linear-gradient(to bottom,transparent,rgba(var(--rgb),.10))}
+@keyframes curtain{from{transform:translateY(0)}to{transform:translateY(100%)}}
+[data-motion=reduce] .curtain,[data-boot='1'] .curtain{display:none}
+.leaving .scroller,.leaving .top,.leaving .cmd{animation:glitchout .17s steps(6,end) both}
 @keyframes blinkc{50%{opacity:0}}
 [data-motion=reduce] .flick,[data-motion=reduce] .roll{animation:none;display:none}
 [data-motion=reduce] .scroller,[data-motion=reduce] .top,[data-motion=reduce] .cmd,[data-motion=reduce] .leaving .scroller{animation:none}
