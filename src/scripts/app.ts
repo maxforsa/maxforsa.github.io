@@ -41,6 +41,7 @@ function toggleSettings(open?: boolean) {
   const o = open ?? dd.hidden;
   dd.hidden = !o;
   ddBtn.setAttribute('aria-expanded', String(o));
+  sfx.blip();
   const arrow = $('#settings-arrow'); if (arrow) arrow.textContent = o ? '▴' : '▾';
   if (o) $<HTMLButtonElement>('#settings [data-set]')?.focus();
 }
@@ -52,6 +53,7 @@ dd.addEventListener('click', (e) => {
   if (k === 'motion') set('motion', settings.motion === 'reduce' ? 'on' : 'reduce');
   else if (k === 'sound') toggleSound();
   else set(k as any, b.dataset.val as any);
+  if (k !== 'sound') sfx.toggle();
 });
 
 function toggleSound(on = settings.sound !== 'on') {
@@ -81,16 +83,18 @@ addEventListener('pageshow', (e) => { if (e.persisted) $('#screen')?.classList.r
 /* ---------- selectable items: arrow keys + hover ---------- */
 const items = () => $$<HTMLElement>('[data-sel]').filter((el) => el.offsetParent !== null);
 let selIdx = -1;
-function select(i: number, scroll = true) {
+function select(i: number, scroll = true, quiet = false) {
   const list = items();
   if (!list.length) return;
+  const prev = selIdx;
   selIdx = (i + list.length) % list.length;
   list.forEach((el, n) => el.classList.toggle('is-sel', n === selIdx));
   if (scroll) list[selIdx].scrollIntoView({ block: 'nearest' });
+  if (!quiet && prev !== selIdx) sfx.blip();
 }
 function bindSel() {
   items().forEach((el, n) => el.addEventListener('mouseenter', () => select(n, false)));
-  if (items().length) select(0, false);
+  if (items().length) select(0, false, true);
 }
 bindSel();
 document.addEventListener('filterchange', () => { selIdx = -1; bindSel(); });
@@ -109,7 +113,7 @@ const HELP: [string, string][] = [
   ['work', 'case studies'], ['about', 'who, how, what now'], ['experience', 'the timeline'], ['contact', 'say hello'],
   ['resume', 'open the PDF'], ['open 01', 'open a case study by number or name'], ['ls', 'list everything'],
   ['theme <colour>', 'green · amber · cyan · violet · white'], ['mode <m>', 'dark · light · auto'], ['fx <level>', 'off · lite · full'],
-  ['sound on|off', 'page-change sound'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['whoami', 'short answer'], ['clear', 'close this panel'],
+  ['sound on|off', 'interface + page-change sounds'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['whoami', 'short answer'], ['clear', 'close this panel'],
 ];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -120,6 +124,7 @@ async function run(raw: string) {
   try { sessionStorage.setItem('hist', JSON.stringify(history.slice(-30))); } catch {}
   const [cmd, ...args] = line.toLowerCase().split(/\s+/);
   const arg = args.join(' ');
+  sfx.confirm();
 
   if (routes[cmd] !== undefined && !args.length) return go(routes[cmd]);
   if (cmd === 'cd' && routes[arg.replace(/^~?\/?/, '') || 'home']) return go(routes[arg.replace(/^~?\/?/, '') || 'home']);
@@ -154,7 +159,7 @@ async function run(raw: string) {
       const want = cmd === 'mute' ? 'off' : arg === '' ? (settings.sound === 'on' ? 'off' : 'on') : arg;
       if (!['on', 'off'].includes(want)) return print(pre('usage: sound <on|off>'));
       toggleSound(want === 'on');
-      return print(pre(want === 'on' ? 'page-change sound on.' : 'sound off.'));
+      return print(pre(want === 'on' ? 'audio driver loaded. speakers: warm.' : 'sound off.'));
     }
     case 'glitch': case 'degauss': {
       if (reduced()) return print(pre('signal is stable while reduce motion is on.'));
@@ -170,6 +175,7 @@ async function run(raw: string) {
     case 'date': return print(pre(new Date().toString()));
     case 'ping': return print(pre('pong. (latency: 0 ms, because it\'s a static site)'));
     default:
+      sfx.error();
       return print(pre(`command not found: ${esc(cmd)}\ntry <span class="k">help</span>`));
   }
 }
@@ -218,6 +224,7 @@ function matrix() {
 form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
 $$('[data-cmd]').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
 input.addEventListener('keydown', (e) => {
+  if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') sfx.key();
   if (e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = history[hi] ?? ''; }
   else if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(history.length, hi + 1); input.value = history[hi] ?? ''; }
   else if (e.key === 'Escape') { input.blur(); closeOut(); e.stopPropagation(); }
@@ -242,9 +249,9 @@ document.addEventListener('keydown', (e) => {
     return;
   }
   // open the console: ⌘K / Ctrl+K anywhere, or / : ` when not already typing
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); input.select(); return; }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.focus(); input.select(); sfx.blip(); return; }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === '/' || e.key === ':' || e.key === '`') { e.preventDefault(); input.focus(); return; }
+  if (e.key === '/' || e.key === ':' || e.key === '`') { e.preventDefault(); input.focus(); sfx.blip(); return; }
   if (/^[1-4]$/.test(e.key)) return go(['/work', '/about', '/experience', '/contact'][+e.key - 1]);
   if (e.key === '?') { run('help'); return; }
   if (items().length && (t.tagName !== 'BUTTON' || e.key.startsWith('Arrow'))) {
@@ -293,3 +300,6 @@ document.addEventListener('keydown', (e) => {
 /* ---------- transition sound: arriving ---------- */
 if (settings.sound === 'on') sfx.arrive();
 addEventListener('pageshow', (e) => { if (e.persisted && settings.sound === 'on') sfx.arrive(); });
+
+/* ---------- sound: hover ticks ---------- */
+$$('.chip, .pill, .chipbtn').forEach((el) => el.addEventListener('mouseenter', () => sfx.tick()));
