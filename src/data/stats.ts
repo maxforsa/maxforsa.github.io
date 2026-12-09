@@ -26,6 +26,11 @@ export const stats: Stat[] = [
     when: 'since 22 Jul 2024',
   },
   {
+    key: 'ULTRAS', label: 'Ultramarathons', value: '3', lvl: 3,
+    note: 'Kullamannen 50K (52.9 km, 884 m+) and KIA 45K in Åre twice (46.5 km / 1,669 m+, and 46.6 km / 1,851 m+ — the first one on an ankle sprained at km 6).',
+    when: 'latest 31 Oct 2026', href: act('20807400862'),
+  },
+  {
     key: 'MILE', label: 'Fastest mile', value: t(390), lvl: lvl(390, 540, 300),
     note: 'Best mile split from any run. Short, sharp, regretted for about a minute afterwards.',
     when: '16 Feb 2025', href: act('13645732536'),
@@ -44,11 +49,6 @@ export const stats: Stat[] = [
     key: 'HALF', label: 'Half marathon', value: t(6445), lvl: lvl(6445, 8400, 4800),
     note: 'Fastest 21.1 km. Proof that pacing is a design problem too.',
     when: '18 May 2025', href: act('14520481722'),
-  },
-  {
-    key: 'MARATHON', label: 'Marathon', value: t(18508), lvl: lvl(18508, 21600, 10200),
-    note: 'Fastest 42.2 km on the road. The level is low; the stubbornness score is not.',
-    when: '5 Apr 2025', href: act('14090029108'),
   },
   {
     key: 'TRAIL 42', label: 'Trail marathon', value: t(19142), lvl: lvl(19142, 21600, 10200),
