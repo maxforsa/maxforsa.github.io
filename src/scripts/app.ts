@@ -221,8 +221,9 @@ document.addEventListener('keydown', (e) => {
     if (!dd.hidden) { toggleSettings(false); ddBtn.focus(); return; }
     if (!out.hidden) { closeOut(); return; }
     if (typing) { t.blur(); return; }
-    if (location.pathname.startsWith('/work/')) return go('/work');
-    if (location.pathname !== '/') return go('/');
+    // same target as the on-screen ← ESC button (absent on home)
+    const back = $<HTMLAnchorElement>('.chipbtn.back');
+    if (back) return go(back.getAttribute('href')!);
     return;
   }
   if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -234,7 +235,7 @@ document.addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(selIdx - 1); }
     else if (e.key === 'Enter' && selIdx >= 0 && t.tagName !== 'A') { e.preventDefault(); items()[selIdx]?.click(); }
   }
-  if (location.pathname.startsWith('/work/')) {
+  if (/^\/work\/[^/]+/.test(location.pathname)) {
     const next = $<HTMLAnchorElement>('[data-next]'), prev = $<HTMLAnchorElement>('[data-prev]');
     if (e.key === 'n' && next) go(next.getAttribute('href')!);
     if (e.key === 'p' && prev) go(prev.getAttribute('href')!);
