@@ -26,3 +26,8 @@ Any static host (Vercel, Netlify, Cloudflare Pages). Set `site` in `astro.config
 ## Known limits
 - Curvature is faked (rounded glass, vignette); no barrel distortion of live HTML (it breaks click positions).
 - Fonts are self-hosted via @fontsource (no Google requests).
+
+## Sound credits
+UI sound effects in `public/sounds/` are from Fallout 3 / Fallout: New Vegas,
+© Bethesda Softworks LLC (a ZeniMax Media company), used with permission.
+They are not covered by this project's code license. See `public/sounds/CREDITS.txt`.
