@@ -46,6 +46,12 @@ function toggleSettings(open?: boolean) {
   if (o) $<HTMLButtonElement>('#settings [data-set]')?.focus();
 }
 ddBtn.addEventListener('click', () => toggleSettings());
+// close when clicking/tapping anywhere outside the panel (the button handles its own toggle)
+document.addEventListener('pointerdown', (e) => {
+  if (dd.hidden) return;
+  const t = e.target as Node;
+  if (!dd.contains(t) && !ddBtn.contains(t)) toggleSettings(false);
+});
 dd.addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest<HTMLElement>('[data-set]');
   if (!b) return;
