@@ -3,8 +3,6 @@
  * with RGB split, sync jolts, vertical roll slips, noise bars and brightness surges.
  * Only runs automatically on fx=full with motion on; never while booting/navigating. */
 
-import { sfx } from './sound';
-
 const root = document.documentElement;
 const screen = document.getElementById('screen');
 const turb = document.getElementById('gl-turb');
@@ -77,7 +75,6 @@ export async function glitch(power = rand(0.35, 1), kind: Kind = pick<Kind>(['te
   const k = power;
   const dur = kind === 'roll' ? rand(260, 520) : rand(90, 260) * (0.6 + k);
   const t0 = performance.now();
-  sfx.glitch(dur, k);
   let gy = rand(40, 160) * k * (chance(0.5) ? -1 : 1);
 
   try {
