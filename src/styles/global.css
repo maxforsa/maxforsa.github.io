@@ -48,7 +48,7 @@ p{margin:0}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--ac);box-shadow:0 0 8px var(--ac)}
 .chipbtn{font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);background:transparent;color:var(--tx);padding:3px 9px;height:26px;cursor:pointer;text-shadow:inherit}
 .chipbtn{display:inline-flex;align-items:center;gap:7px}
-.chipbtn .ic{width:20px;height:20px;flex:none;filter:drop-shadow(0 0 3px var(--glow))}
+.chipbtn .ic{width:16px;height:16px;flex:none;filter:drop-shadow(0 0 3px var(--glow))}
 [data-mode=light] .chipbtn .ic,[data-fx=off] .chipbtn .ic{filter:none}
 /* keyboard-only hints (.kb) vs touch wording (.tc) */
 .tc{display:none}
