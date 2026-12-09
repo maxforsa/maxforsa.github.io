@@ -6,7 +6,8 @@ export const statsMeta = {
   source: 'Strava',
   synced: '2026-12-09',
   profile: 'https://www.strava.com/athletes/111275578',
-  next: 'Kullamannen 50K · 2027',
+  next: 'Copenhagen Marathon',
+  goal: 'Kullamannen 100 Miles',
 };
 
 const t = (s: number) => {
