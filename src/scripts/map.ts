@@ -21,11 +21,11 @@ const MIN_SPAN = 0.12, MAX_SPAN = 110;
 // listed in label priority: when labels would overlap, the earlier one wins
 const CITIES: { n: string; lon: number; lat: number; max: number; min?: number }[] = [
   { n: 'OSLO', lon: 10.75, lat: 59.91, max: 99, min: 2 }, { n: 'STOCKHOLM', lon: 18.07, lat: 59.33, max: 99, min: 2 },
-  { n: 'KØBENHAVN', lon: 12.57, lat: 55.68, max: 99, min: 2 }, { n: 'HELSINKI', lon: 24.94, lat: 60.17, max: 99, min: 6 },
+  { n: 'COPENHAGEN', lon: 12.57, lat: 55.68, max: 99, min: 2 }, { n: 'HELSINKI', lon: 24.94, lat: 60.17, max: 99, min: 6 },
   { n: 'MALMÖ', lon: 13.0, lat: 55.6, max: 8, min: 0.5 }, { n: 'UMEÅ', lon: 20.26, lat: 63.83, max: 12, min: 1 },
   { n: 'LONDON', lon: -0.13, lat: 51.51, max: 99, min: 20 }, { n: 'PARIS', lon: 2.35, lat: 48.86, max: 99, min: 20 },
   { n: 'BERLIN', lon: 13.4, lat: 52.52, max: 99, min: 12 }, { n: 'MADRID', lon: -3.7, lat: 40.42, max: 99, min: 30 },
-  { n: 'ROMA', lon: 12.5, lat: 41.9, max: 99, min: 30 }, { n: 'WARSZAWA', lon: 21.01, lat: 52.23, max: 99, min: 20 },
+  { n: 'ROME', lon: 12.5, lat: 41.9, max: 99, min: 30 }, { n: 'WARSAW', lon: 21.01, lat: 52.23, max: 99, min: 20 },
   { n: 'KUNGÄLV', lon: 11.98, lat: 57.87, max: 3 }, { n: 'KUNGSBACKA', lon: 12.08, lat: 57.49, max: 3 },
   { n: 'LERUM', lon: 12.27, lat: 57.77, max: 3 }, { n: 'ALINGSÅS', lon: 12.53, lat: 57.93, max: 3 },
   { n: 'FALSTERBO', lon: 12.82, lat: 55.4, max: 2 }, { n: 'HÖLLVIKEN', lon: 12.95, lat: 55.42, max: 2 },
@@ -199,7 +199,7 @@ function init(root: HTMLElement) {
     if (reduce()) { view = fit('gbg'); draw(); await lockOn(my); return; }
     view = fit('eur'); setStatus('SCANNING EUROPE…'); draw();
     if (!(await sleep(1300, my))) return;
-    setStatus('ACQUIRING ▸ SVERIGE…');
+    setStatus('ACQUIRING ▸ SWEDEN…');
     if (!(await flyTo(fit('swe'), 1700, my))) return;
     if (!(await sleep(900, my))) return;
     setStatus('LOCKING ON…');
@@ -208,7 +208,7 @@ function init(root: HTMLElement) {
   }
   async function jump(k: keyof typeof REGIONS) {
     const my = ++token; locked = false;
-    setStatus(k === 'eur' ? 'EUROPE' : k === 'swe' ? 'SVERIGE' : 'LOCKING ON…');
+    setStatus(k === 'eur' ? 'EUROPE' : k === 'swe' ? 'SWEDEN' : 'LOCKING ON…');
     if (!(await flyTo(fit(k), 1100, my))) return;
     if (k === 'gbg') await lockOn(my);
   }
