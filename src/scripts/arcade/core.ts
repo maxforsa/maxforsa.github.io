@@ -180,6 +180,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     const W = MCOLS, lines: string[] = Array(ROWS).fill('');
     menuRows.clear();
     const box = 34;
+    // table columns: pad to the longest name/blurb so every row (and the header) has the same width
+    const NW = Math.max(...games.map((g) => g.name.length)), BW = Math.max(...games.map((g) => g.blurb.length));
     const block: [string, string, number?][] = [
       ['╔' + '═'.repeat(box) + '╗', 'sk-msg'],
       ['║' + center('A R C A D E . S Y S', box).padEnd(box) + '║', 'sk-msg'],
@@ -187,12 +189,12 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
       ['', ''],
       ['SELECT GAME', 'sk-dim'],
       ['', ''],
-      [`  #  ${'GAME'.padEnd(10)} ${''.padEnd(30)}  BEST`, 'sk-hud'],
+      [`  #  ${'GAME'.padEnd(NW)}  ${''.padEnd(BW)}  ${'BEST'.padStart(5)}`, 'sk-hud tbl'],
       ['', ''],
     ];
     games.forEach((g, i) => {
-      const line = `${i === sel ? '▸' : ' '} ${i + 1}  ${g.name.padEnd(10)} ${g.blurb.padEnd(30)} ${String(bestOf(g)).padStart(5)}`;
-      block.push([line, i === sel ? 'sk-sel' : 'sk-dim', i], ['', '']);
+      const line = `${i === sel ? '▸' : ' '} ${i + 1}  ${g.name.padEnd(NW)}  ${g.blurb.padEnd(BW)}  ${String(bestOf(g)).padStart(5)}`;
+      block.push([line, i === sel ? 'sk-sel tbl' : 'sk-dim tbl', i], ['', '']);
     });
     const musicHint = !soundIsOn() ? '♪ music: exit and type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
     block.push(['', ''], [isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', 'sk-dim'], [musicHint, 'sk-dim']);
@@ -200,7 +202,10 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     block.forEach(([t, cls, gi], i) => {
       const row = top + i;
       if (row >= ROWS) return;
-      lines[row] = t ? `<span class="${cls}">${esc(center(t, W).padEnd(W))}</span>` : ' '.repeat(W);
+      // table rows share one left edge (centred as a block); everything else is centred per line
+      const tblW = 5 + NW + 2 + BW + 2 + 5, left = ' '.repeat(Math.max(0, Math.floor((W - tblW) / 2)));
+      const body = cls.includes('tbl') ? (left + t).padEnd(W) : center(t, W).padEnd(W);
+      lines[row] = t ? `<span class="${cls.replace(' tbl', '')}">${esc(body)}</span>` : ' '.repeat(W);
       if (gi !== undefined) menuRows.set(row, gi);
     });
     pre.innerHTML = lines.join('\n');
