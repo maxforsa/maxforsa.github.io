@@ -121,7 +121,7 @@ const HELP: [string, string][] = [
   ['work', 'case studies'], ['about', 'who, how, what now'], ['experience', 'the timeline'], ['contact', 'say hello'],
   ['resume', 'open the PDF'], ['open 01', 'open a case study by number or name'], ['ls', 'list everything'],
   ['theme <colour>', 'green · amber · cyan · violet · white'], ['mode <m>', 'dark · light · auto'], ['fx <level>', 'off · lite · full'],
-  ['sound on|off', 'interface + page-change sounds'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['whoami', 'short answer'], ['clear', 'close this panel'],
+  ['sound on|off', 'interface + page-change sounds'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['ski', 'take a break: SKI.EXE'], ['whoami', 'short answer'], ['clear', 'close this panel'],
 ];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -241,7 +241,7 @@ input.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { input.blur(); closeOut(); e.stopPropagation(); }
   else if (e.key === 'Tab') {
     const v = input.value.toLowerCase(); if (!v) return;
-    const all = ['help', 'work', 'about', 'experience', 'contact', 'resume', 'open', 'ls', 'theme', 'mode', 'fx', 'whoami', 'clear', 'coffee', 'matrix', 'glitch', 'sound', 'sudo hire max'];
+    const all = ['help', 'work', 'about', 'experience', 'contact', 'resume', 'open', 'ls', 'theme', 'mode', 'fx', 'whoami', 'clear', 'coffee', 'matrix', 'glitch', 'sound', 'ski', 'sudo hire max'];
     const m = all.filter((c) => c.startsWith(v)); if (m.length === 1) { e.preventDefault(); input.value = m[0]; }
   }
 });

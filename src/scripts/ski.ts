@@ -87,15 +87,18 @@ export function startSki(h: Hooks = {}) {
     dist++;
 
     const col = Math.round(x);
-    const hit = world[SKIER_ROW][col];
+    // two skis at col-1 and col+1 (head above col); whichever ski touches something counts
+    const skis = [col - 1, col + 1];
+    const hitAt = skis.find((c) => world[SKIER_ROW][c]) ?? -1;
+    const hit = hitAt >= 0 ? world[SKIER_ROW][hitAt] : null;
     // gates: score when the skier's row passes a gate row between the flags
     pendingGate = pendingGate.filter((g) => {
       if (g.row !== SKIER_ROW) return g.row > SKIER_ROW;
-      if (col > g.l && col < g.r) { bonus += 100; say('GATE +100'); h.confirm?.(); }
+      if (col - 1 > g.l && col + 1 < g.r) { bonus += 100; say('GATE +100'); h.confirm?.(); }
       return false;
     });
     if (!hit) return;
-    if (hit.k === 'cup') { bonus += 50; boost = 2.5; say('COFFEE +50'); h.blip?.(); world[SKIER_ROW][col] = null; return; }
+    if (hit.k === 'cup') { bonus += 50; boost = 2.5; say('COFFEE +50'); h.blip?.(); world[SKIER_ROW][hitAt] = null; return; }
     if (hit.k === 'tree' || hit.k === 'rock' || hit.k === 'gate') crash();
   }
 
@@ -123,9 +126,11 @@ export function startSki(h: Hooks = {}) {
         let out: string | null = null;
         if (r === 0) { out = hud[c] ?? ' '; line += `<span class="sk-hud">${esc(out)}</span>`; continue; }
         if (state !== 'title') {
-          if (r === SKIER_ROW && c === col) out = state === 'crash' ? '<b class="sk-boom">*</b>' : `<b class="sk-me">${dir < 0 ? '/' : dir > 0 ? '\\' : '|'}</b>`;
+          const ski = dir < 0 ? '/' : dir > 0 ? '\\' : '|';
+          if (r === SKIER_ROW && state === 'crash' && c === col) out = '<b class="sk-boom">*</b>';
+          else if (r === SKIER_ROW && state === 'play' && (c === col - 1 || c === col + 1)) out = `<b class="sk-me">${ski}</b>`;
           else if (r === SKIER_ROW - 1 && c === col && state === 'play') out = '<b class="sk-me">o</b>';
-          else if (r < SKIER_ROW - 1 && r > 0 && trail[SKIER_ROW - 1 - r] === c) out = '<span class="sk-trail">:</span>';
+          else if (r < SKIER_ROW - 1 && r > 0) { const tc = trail[SKIER_ROW - 1 - r]; if (tc !== undefined && (c === tc - 1 || c === tc + 1)) out = '<span class="sk-trail">:</span>'; }
         }
         if (!out) {
           const cell = world[r]?.[c];
@@ -164,7 +169,7 @@ export function startSki(h: Hooks = {}) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
     if (state === 'play' && !document.hidden) {
       dir = held.l === held.r ? 0 : held.l ? -1 : 1;
-      x = Math.max(0, Math.min(COLS - 1, x + dir * 16 * dt));
+      x = Math.max(1, Math.min(COLS - 2, x + dir * 16 * dt));
       boost = Math.max(0, boost - dt);
       speed = Math.min(26, 7 + dist / 110) + (boost > 0 ? 5 : 0);
       acc += speed * dt;
