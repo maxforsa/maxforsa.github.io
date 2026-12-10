@@ -1,7 +1,7 @@
 /* SKI.EXE — hidden ASCII downhill game. Start it from the console with `ski`.
  * ←/→ or A/D steer (hold), touch: hold left/right half. Space/Enter start, R retry, Esc quit. */
 
-type Hooks = { blip?: () => void; confirm?: () => void; error?: () => void; crash?: () => void; onExit?: () => void };
+type Hooks = { channel?: () => void; blip?: () => void; confirm?: () => void; error?: () => void; crash?: () => void; onExit?: () => void };
 type Cell = { ch: string; k: 'tree' | 'rock' | 'gate' | 'cup' | 'snow' };
 
 const BEST_KEY = 'ski-best';
@@ -32,12 +32,25 @@ export function startSki(h: Hooks = {}) {
   const COLS = Math.max(24, Math.min(64, Math.floor((el.clientWidth - 24) / cw))); // a run, not a field
   const ROWS = Math.max(14, Math.floor((el.clientHeight - 24) / lh));
   const SKIER_ROW = Math.floor(ROWS * 0.28);
+  const FCOLS = Math.max(24, Math.floor((el.clientWidth - 24) / cw)); // static fills the whole tube
 
   let best = 0;
   try { best = Number(localStorage.getItem(BEST_KEY)) || 0; } catch {}
 
   // ----- state -----
-  let state: 'title' | 'play' | 'crash' = 'title';
+  let state: 'intro' | 'title' | 'play' | 'crash' | 'outro' = 'intro';
+  // intro timeline (s): page flickers off → TV static → fake loading screen → title
+  const reduce = document.documentElement.dataset.motion === 'reduce';
+  const T_SWITCH = reduce ? 0 : 0.17, T_STATIC = reduce ? 0 : 0.6, T_LOAD = T_STATIC + 2.4;
+  let introT = 0, outroT = 0, shownLines = 0;
+  const LOAD_LINES = [
+    '> waxing skis ............ ok',
+    '> grooming slopes ........ ok',
+    '> planting trees ......... ok (too many)',
+    '> calibrating gates ...... ok',
+    '> brewing coffee ......... ok',
+    '> loading skier.sys ...... ok',
+  ];
   let world: (Cell | null)[][] = [];
   let x = COLS / 2, dir = 0, dist = 0, bonus = 0, speed = 7, boost = 0, acc = 0;
   let trail: number[] = [];
@@ -115,7 +128,57 @@ export function startSki(h: Hooks = {}) {
   const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!));
   const center = (s: string) => ' '.repeat(Math.max(0, Math.floor((COLS - s.length) / 2))) + s;
 
+  function drawStatic(osd: string) {
+    const ramp = '  ..::░░▒▓';
+    const bar = Math.floor(Math.random() * ROWS);
+    const lines: string[] = [];
+    for (let r = 0; r < ROWS; r++) {
+      let s = '';
+      for (let c = 0; c < FCOLS; c++) s += r === bar ? '▓' : ramp[Math.floor(Math.random() * ramp.length)];
+      lines.push(esc(s));
+    }
+    lines[1] = esc(lines[1].slice(0, FCOLS - osd.length - 2)) + `<b class="sk-osd">${esc(osd)}</b>` + '  ';
+    pre.innerHTML = `<span class="sk-static">${lines.join('\n')}</span>`;
+  }
+
+  function drawLoading() {
+    const p = Math.max(0, Math.min(1, (introT - T_STATIC) / (T_LOAD - T_STATIC - 0.35)));
+    // 0→87% quickly, a suspicious stall at 87%, then the rest
+    const pct = p < 0.5 ? Math.round(87 * (1 - (1 - p / 0.5) ** 2)) : p < 0.72 ? 87 : Math.round(87 + 13 * ((p - 0.72) / 0.28));
+    const n = Math.min(LOAD_LINES.length, Math.floor(p * (LOAD_LINES.length + 1)));
+    if (n > shownLines) { shownLines = n; h.blip?.(); }
+    const W = 44, barW = 30, filled = Math.round((barW * pct) / 100);
+    const block = [
+      'SKI.EXE  v1.0',
+      '(c) 2026 M. FORSLUND · ALL SLOPES RESERVED',
+      '',
+      ...LOAD_LINES.slice(0, n),
+      ...Array(LOAD_LINES.length - n).fill(''),
+      '',
+      `[${'█'.repeat(filled)}${'░'.repeat(barW - filled)}] ${String(pct).padStart(3)}%`,
+      pct >= 100 ? 'READY.' : 'LOADING' + '.'.repeat(1 + (Math.floor(introT * 4) % 3)),
+    ];
+    const top = Math.max(1, Math.floor((ROWS - block.length) / 2));
+    const left = ' '.repeat(Math.max(0, Math.floor((COLS - W) / 2)));
+    const lines = Array(ROWS).fill('');
+    block.forEach((t, i) => {
+      const cls = i === 0 ? 'sk-msg' : i === 1 ? 'sk-dim' : t.startsWith('[') || t === 'READY.' ? 'sk-hud' : 'sk-dim';
+      lines[top + i] = `<span class="${cls}">${esc(left + t)}</span>`;
+    });
+    const hint = 'any key to skip';
+    lines[ROWS - 2] = `<span class="sk-dim">${esc(center(hint))}</span>`;
+    pre.innerHTML = lines.join('\n');
+  }
+
   function draw() {
+    el.classList.toggle('ski--bare', state === 'intro' || state === 'outro'); // no slope edges during static/loading
+    if (state === 'intro') {
+      if (introT < T_SWITCH) { el.classList.add('ski--pre'); pre.innerHTML = ''; return; }
+      el.classList.remove('ski--pre');
+      if (introT < T_STATIC) return drawStatic('CH 03 ▸ SKI');
+      return drawLoading();
+    }
+    if (state === 'outro') return drawStatic('CH 01 ▸ MAXOS');
     const col = Math.round(x);
     const lines: string[] = [];
     const score = dist + bonus;
@@ -167,6 +230,8 @@ export function startSki(h: Hooks = {}) {
   let last = performance.now(), raf = 0;
   function frame(t: number) {
     const dt = Math.min(0.05, (t - last) / 1000); last = t;
+    if (state === 'intro') { introT += dt; if (introT >= T_LOAD) { state = 'title'; h.confirm?.(); } }
+    if (state === 'outro') { outroT += dt; if (outroT >= 0.28) return finish(); }
     if (state === 'play' && !document.hidden) {
       dir = held.l === held.r ? 0 : held.l ? -1 : 1;
       x = Math.max(1, Math.min(COLS - 2, x + dir * 16 * dt));
@@ -187,6 +252,12 @@ export function startSki(h: Hooks = {}) {
   function onKey(e: KeyboardEvent) {
     const down = e.type === 'keydown';
     let handled = true;
+    if (state === 'intro' || state === 'outro') {
+      // any key (except Esc, which quits) skips the fake loading screen
+      if (down && e.key === 'Escape') quit();
+      else if (down && state === 'intro' && introT >= T_STATIC) { state = 'title'; h.confirm?.(); }
+      e.stopPropagation(); e.preventDefault(); return;
+    }
     if (e.key === 'Escape') { if (down) quit(); }
     else if (LEFT.includes(e.key)) held.l = down;
     else if (RIGHT.includes(e.key)) held.r = down;
@@ -199,6 +270,8 @@ export function startSki(h: Hooks = {}) {
   }
   function onPointer(e: PointerEvent) {
     e.preventDefault();
+    if (state === 'outro') return;
+    if (state === 'intro') { if (e.type === 'pointerdown' && introT >= T_STATIC) { state = 'title'; h.confirm?.(); } return; }
     if (e.type === 'pointerdown' && state !== 'play') { start(); return; }
     const r = el.getBoundingClientRect();
     const left = e.clientX < r.left + r.width / 2;
@@ -206,11 +279,20 @@ export function startSki(h: Hooks = {}) {
     else { held.l = held.r = false; }
   }
 
+  // leaving switches the channel back: a short burst of static, then the page tunes back in
   function quit() {
+    if (state === 'outro') return;
+    held.l = held.r = false;
+    state = 'outro'; outroT = 0;
+    h.channel?.();
+    if (reduce) finish();
+  }
+  function finish() {
     cancelAnimationFrame(raf);
     removeEventListener('keydown', onKey, true);
     removeEventListener('keyup', onKey, true);
     el.remove();
+    screen!.classList.remove('leaving'); // page content tunes back in
     running = false;
     h.onExit?.();
   }
@@ -223,5 +305,7 @@ export function startSki(h: Hooks = {}) {
   el.addEventListener('pointerleave', onPointer);
 
   reset();
+  h.channel?.();
+  if (!reduce) screen.classList.add('leaving'); // the page flickers off like a channel change
   raf = requestAnimationFrame(frame);
 }

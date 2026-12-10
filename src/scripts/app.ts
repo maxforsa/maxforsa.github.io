@@ -165,7 +165,7 @@ async function run(raw: string) {
     case 'matrix': return matrix();
     case 'ski': case 'skiing': case 'slalom': case 'ski.exe':
       closeOut();
-      return startSki({ blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } });
+      return startSki({ channel: sfx.nav, blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } });
     case 'sound': case 'audio': case 'mute': {
       const want = cmd === 'mute' ? 'off' : arg === '' ? (settings.sound === 'on' ? 'off' : 'on') : arg;
       if (!['on', 'off'].includes(want)) return print(pre('usage: sound <on|off>'));
