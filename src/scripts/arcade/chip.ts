@@ -56,6 +56,21 @@ const SONGS: Record<string, Song> = {
     bass: bars('F2 - - - - - - - C3 - - - - - - -', 'A#2 - - - - - - - F2 - - - - - - -', 'F2 - - - - - - - C3 - - - - - - -', 'A#2 - - - C3 - - - F2 - - - - - - -'),
     drums: bars('k . . . . . h . . . . . . . h .', 'k . . . . . h . . . . . . . h .', 'k . . . . . h . . . . . . . h .', 'k . . . . . h . . . h . . . h .'),
   },
+  // GOLF.EXE — relaxed D-major swing, 112 bpm
+  golf: {
+    bpm: 112,
+    lead: bars(
+      'F#5 . A5 . D6 - B5 . A5 . F#5 . E5 - . .',
+      'D5 . F#5 . A5 - G5 . F#5 . E5 . D5 - . .',
+      'G5 . B5 . D6 - B5 . A5 . F#5 . A5 - . .',
+      'G5 . F#5 . E5 . C#5 . D5 - - . . . . .'),
+    bass: bars(
+      'D3 . . A2 . . D3 . B2 . . F#2 . . B2 .',
+      'G2 . . D3 . . G2 . A2 . . E2 . . A2 .',
+      'G2 . . D3 . . G2 . D3 . . A2 . . D3 .',
+      'E2 . . B2 . . A2 . D3 . A2 . D3 - - .'),
+    drums: bars('k . h . . h s . k . h . . h s .', 'k . h . . h s . k . h . . h s .', 'k . h . . h s . k . h . . h s .', 'k . h . . h s . k . . . s . s s'),
+  },
   // jingles (play once)
   start: { bpm: 220, once: true, lead: 'C5 E5 G5 C6 - - - .', bass: 'C3 - - - - - - .', drums: 'k . . . s . . .' },
   over: { bpm: 140, once: true, lead: 'G4 - F#4 - F4 - E4 - - - - .', bass: 'C3 - B2 - A#2 - A2 - - - - .', drums: 'k . . . . . . . . . . .' },

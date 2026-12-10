@@ -329,6 +329,10 @@ p{margin:0}
 .fs-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.fs-bed{color:rgba(var(--rgb),.3)}.fs-weed{color:rgba(var(--rgb),.5)}
 .fs-boat{color:var(--tx)}.fs-line{color:rgba(var(--rgb),.55)}
 .fs-perch{color:var(--ac)}.fs-trout{color:var(--tx);font-weight:700}.fs-pike{color:var(--hi);font-weight:700}
+.gf-green{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow)}.gf-tee{color:var(--ac)}
+.gf-sand{color:var(--hi)}.gf-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.gf-deep{color:rgba(var(--rgb),.18)}
+.gf-pole{color:var(--tx)}.gf-flag{color:var(--hi);font-weight:700}.gf-cup{color:rgba(var(--rgb),.5)}
+.gf-golfer{color:var(--tx)}.gf-aim{color:rgba(var(--rgb),.6)}.gf-ob{color:var(--tx)}
 .fs-danger{color:var(--hi);font-weight:700;animation:blinkc .3s steps(1) infinite}
 .sk-osd{color:var(--ac);background:var(--bg);padding:0 .5ch;text-shadow:0 0 8px var(--glow)}
 [data-mode=light] .sk-me{color:var(--tx)}
