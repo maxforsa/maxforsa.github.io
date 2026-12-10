@@ -2,7 +2,7 @@ import { site } from '../site';
 import { works } from '../data/work';
 import { glitch } from './glitch';
 import { sfx, setSoundEnabled } from './sound';
-import { startSki } from './ski';
+import { openArcade } from './arcade';
 
 type Settings = { color: string; mode: 'dark' | 'light' | 'auto'; fx: 'off' | 'lite' | 'full'; motion: 'on' | 'reduce'; sound: 'on' | 'off' };
 const KEY = 'crt-settings';
@@ -121,7 +121,7 @@ const HELP: [string, string][] = [
   ['work', 'case studies'], ['about', 'who, how, what now'], ['experience', 'the timeline'], ['contact', 'say hello'],
   ['resume', 'open the PDF'], ['open 01', 'open a case study by number or name'], ['ls', 'list everything'],
   ['theme <colour>', 'green · amber · cyan · violet · white'], ['mode <m>', 'dark · light · auto'], ['fx <level>', 'off · lite · full'],
-  ['sound on|off', 'interface + page-change sounds'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['ski', 'take a break: SKI.EXE'], ['whoami', 'short answer'], ['clear', 'close this panel'],
+  ['sound on|off', 'interface + page-change sounds'], ['/  or  ⌘K', 'jump to this prompt from anywhere'], ['games', 'arcade: ski · trail run · fishing'], ['whoami', 'short answer'], ['clear', 'close this panel'],
 ];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -163,9 +163,14 @@ async function run(raw: string) {
     }
     case 'coffee': return coffee();
     case 'matrix': return matrix();
+    case 'games': case 'game': case 'arcade': case 'play':
     case 'ski': case 'skiing': case 'slalom': case 'ski.exe':
+    case 'trail': case 'trailrun': case 'trail.exe':
+    case 'fish': case 'fishing': case 'fish.exe': {
       closeOut();
-      return startSki({ channel: sfx.nav, blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } });
+      const id = cmd.startsWith('ski') || cmd === 'slalom' ? 'ski' : cmd.startsWith('trail') ? 'trail' : cmd.startsWith('fish') ? 'fish' : undefined;
+      return openArcade({ channel: sfx.nav, blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } }, id);
+    }
     case 'sound': case 'audio': case 'mute': {
       const want = cmd === 'mute' ? 'off' : arg === '' ? (settings.sound === 'on' ? 'off' : 'on') : arg;
       if (!['on', 'off'].includes(want)) return print(pre('usage: sound <on|off>'));
@@ -241,7 +246,7 @@ input.addEventListener('keydown', (e) => {
   else if (e.key === 'Escape') { input.blur(); closeOut(); e.stopPropagation(); }
   else if (e.key === 'Tab') {
     const v = input.value.toLowerCase(); if (!v) return;
-    const all = ['help', 'work', 'about', 'experience', 'contact', 'resume', 'open', 'ls', 'theme', 'mode', 'fx', 'whoami', 'clear', 'coffee', 'matrix', 'glitch', 'sound', 'ski', 'sudo hire max'];
+    const all = ['help', 'work', 'about', 'experience', 'contact', 'resume', 'open', 'ls', 'theme', 'mode', 'fx', 'whoami', 'clear', 'coffee', 'matrix', 'glitch', 'sound', 'games', 'ski', 'trail', 'fish', 'sudo hire max'];
     const m = all.filter((c) => c.startsWith(v)); if (m.length === 1) { e.preventDefault(); input.value = m[0]; }
   }
 });

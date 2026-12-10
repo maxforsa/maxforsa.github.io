@@ -295,7 +295,8 @@ p{margin:0}
 
 /* ===== SKI.EXE easter egg ===== */
 .ski{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
-.ski pre{margin:0;padding:6px 10px;font:400 15px/18px 'JetBrains Mono',monospace;color:var(--dim);white-space:pre;border-left:1px dashed rgba(var(--rgb),.25);border-right:1px dashed rgba(var(--rgb),.25)}
+.ski pre{margin:0;padding:6px 10px;font:400 15px/18px 'JetBrains Mono',monospace;color:var(--dim);white-space:pre;border-left:1px dashed transparent;border-right:1px dashed transparent}
+.ski.edges pre{border-color:rgba(var(--rgb),.25)}
 .sk-hud{color:var(--ac)}
 .sk-me{color:#fff;font-weight:700;text-shadow:0 0 8px var(--glow)}
 .sk-boom{color:var(--hi);font-weight:700;animation:blinkc .25s steps(1) infinite}
@@ -312,6 +313,19 @@ p{margin:0}
 .ski--pre{background:transparent;pointer-events:none}
 .ski--bare pre{border-color:transparent}
 .sk-static{color:rgba(var(--rgb),.55)}
+.sk-sel{background:var(--ac);color:var(--bg);text-shadow:none;font-weight:700}
+.arc-x{position:absolute;top:14px;right:18px;z-index:1;font:500 12px 'JetBrains Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);background:var(--bg);border:1px solid var(--line);padding:4px 10px;cursor:pointer}
+.arc-x:hover{color:var(--bg);background:var(--ac)}
+/* TRAIL.EXE */
+.tr-cloud{color:rgba(var(--rgb),.22)}.tr-ridge{color:rgba(var(--rgb),.45)}.tr-mtn{color:rgba(var(--rgb),.14)}
+.tr-ground{color:var(--ac)}.tr-dirt{color:rgba(var(--rgb),.3)}
+.tr-root{color:var(--hi);font-weight:700}.tr-rock{color:var(--tx)}.tr-boulder{color:var(--tx)}
+.tr-branch{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow)}.tr-gel{color:var(--hi);font-weight:700}
+/* FISH.EXE */
+.fs-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.fs-bed{color:rgba(var(--rgb),.3)}.fs-weed{color:rgba(var(--rgb),.5)}
+.fs-boat{color:var(--tx)}.fs-line{color:rgba(var(--rgb),.55)}
+.fs-perch{color:var(--ac)}.fs-trout{color:var(--tx);font-weight:700}.fs-pike{color:var(--hi);font-weight:700}
+.fs-danger{color:var(--hi);font-weight:700;animation:blinkc .3s steps(1) infinite}
 .sk-osd{color:var(--ac);background:var(--bg);padding:0 .5ch;text-shadow:0 0 8px var(--glow)}
 [data-mode=light] .sk-me{color:var(--tx)}
 @media (max-width:720px){.ski pre{font-size:12px;line-height:15px}}
