@@ -1,7 +1,7 @@
 /* GOLF.EXE — 3 side-view holes. ↑/↓ aim, SPACE ×3 swing meter (start · power · accuracy).
  * On the green it's a putt: SPACE ×2 (start · power). Wind, bunkers, water, OB.
  * Touch: tap left half to change angle, tap right half to swing. */
-import { type Game, Grid, overlay, rand } from './core';
+import { type Game, Grid, overlay, rand, hud, esc } from './core';
 
 type Ground = 'tee' | 'fair' | 'green' | 'sand' | 'water';
 type Hole = { L: number; par: number; pin: number; h: number[]; type: Ground[]; wind: number };
@@ -199,7 +199,8 @@ export const golf: Game = {
         const toPin = Math.round(Math.abs(H.pin - bx) * 3);
         const windTxt = H.wind === 0 ? 'CALM' : `${H.wind > 0 ? '→' : '←'} ${Math.abs(H.wind)}`;
         const total = strokes.reduce((a, b) => a + b, 0) + (state === 'card' || state === 'holed' ? 0 : shots); // holed strokes are already in `strokes`
-        lines[0] = `<span class="sk-hud">${(` GOLF.EXE  HOLE ${hi + 1}/3  PAR ${H.par}  SHOT ${shots + (state === 'aim' || state === 'power' || state === 'acc' ? 1 : 0)}  TOTAL ${total}  PIN ${toPin} m  WIND ${windTxt}`).padEnd(C)}</span>`;
+        const shotN = shots + (state === 'aim' || state === 'power' || state === 'acc' ? 1 : 0);
+        lines[0] = `<span class="sk-hud">${hud(C, ` GOLF.EXE  HOLE ${hi + 1}/3  PAR ${H.par}  SHOT ${shotN}  TOTAL ${total}  PIN ${toPin} m  WIND ${windTxt}`, ` H${hi + 1}/3 P${H.par} SHOT ${shotN} TOT ${total} ${toPin}m ${H.wind === 0 ? 'CALM' : (H.wind > 0 ? '→' : '←') + Math.abs(H.wind)}`)}</span>`;
         // swing meter
         if (state === 'aim' || state === 'power' || state === 'acc') {
           const W = Math.min(40, C - 26), mark = (v: number) => Math.max(0, Math.min(W, Math.round((v / 1.1) * W)));
@@ -210,16 +211,17 @@ export const golf: Game = {
           bar[mark(1)] = '|';
           if (state === 'acc') bar[mark(Math.max(0, meter))] = '▼';
           const label = onGreen() ? ' PUTT ' : ` ${String(angle).padStart(2)}°  `;
-          const hint = state === 'aim' ? (env.touch ? 'tap right: swing' : 'SPACE: swing') : state === 'power' ? 'SPACE: set power' : 'SPACE: on the ┃ mark!';
-          lines[1] = `<span class="${meter > 1 ? 'fs-danger' : 'sk-hud'}">${(`${label}[${bar.join('')}]  ${hint}`).padEnd(C).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`;
+          const key = env.touch ? 'TAP' : 'SPACE', narrow = C < 60;
+          const hint = state === 'aim' ? `${key}: swing` : state === 'power' ? (narrow ? `${key}: power` : `${key}: set power`) : (narrow ? `${key}: ┃ mark` : `${key}: on the ┃ mark!`);
+          lines[1] = `<span class="${meter > 1 ? 'fs-danger' : 'sk-hud'}">${esc(`${label}[${bar.join('')}]  ${hint}`.slice(0, C).padEnd(C))}</span>`;
         }
         const put = (row: number, txt: string, cls?: string) => overlay(lines, row, txt, C, cls);
         const mid = Math.max(3, Math.floor((BASE - MAXH) / 2) - 2);
         if (state === 'title') {
           put(mid - 2, '╔══════════════════════╗'); put(mid - 1, '║       GOLF.EXE       ║'); put(mid, '╚══════════════════════╝');
           put(mid + 2, env.touch ? 'tap left: change angle · tap right: swing' : '↑/↓ angle  ·  SPACE ×3: start · power · accuracy', 'sk-dim');
-          put(mid + 3, 'stop the meter on the ┃ mark · on the green it\'s a putt (2 taps)', 'sk-dim');
-          put(mid + 4, 'mind the wind · sand stops you dead · water and OB cost a stroke', 'sk-dim');
+          put(mid + 3, C < 60 ? 'stop on ┃ · green = putt (2 taps)' : 'stop the meter on the ┃ mark · on the green it\'s a putt (2 taps)', 'sk-dim');
+          put(mid + 4, C < 60 ? 'wind · sand stops · water/OB +1' : 'mind the wind · sand stops you dead · water and OB cost a stroke', 'sk-dim');
           put(mid + 6, env.touch ? 'TAP TO TEE OFF' : 'PRESS SPACE TO TEE OFF', 'sk-blink');
         } else if (state === 'card') {
           const pars = holes.map((x) => x.par), tp = pars.reduce((a, b) => a + b, 0), ts = strokes.reduce((a, b) => a + b, 0), d = ts - tp;

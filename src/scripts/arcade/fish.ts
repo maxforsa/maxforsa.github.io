@@ -1,7 +1,7 @@
 /* FISH.EXE — 60 seconds on the lake. ↓ lower the hook, ↑/Space reel, ←/→ move the boat.
  * Hooked fish fight back: keep LINE tension out of the red or it snaps.
  * Touch: hold left half to lower, hold right half to reel. */
-import { type Game, Grid, overlay, rand } from './core';
+import { type Game, Grid, overlay, rand, hud } from './core';
 
 type Species = { name: string; r: string; l: string; pts: number; str: number; depth: [number, number]; speed: [number, number]; weight: number; cls: string; label: string };
 const SPECIES: Species[] = [
@@ -129,7 +129,7 @@ export const fish: Game = {
 
         const lines = g.html();
         const best = env.best();
-        lines[0] = `<span class="sk-hud">${(` FISH.EXE   TIME ${String(Math.ceil(timeLeft)).padStart(2, '0')}s   SCORE ${score}   BEST ${best}`).padEnd(C)}</span>`;
+        lines[0] = `<span class="sk-hud">${hud(C, ` FISH.EXE   TIME ${String(Math.ceil(timeLeft)).padStart(2, '0')}s   SCORE ${score}   BEST ${best}`, ` FISH  ${Math.ceil(timeLeft)}s  SCORE ${score}  BEST ${best}`)}</span>`;
         if (hooked) {
           const W = 20, f = Math.min(W, Math.round(tension * W));
           const cls = tension > 0.75 ? 'fs-danger' : 'sk-hud';
@@ -139,9 +139,10 @@ export const fish: Game = {
         if (state === 'title') {
           const m = WS + 2;
           put(m, '╔══════════════════════╗'); put(m + 1, '║       FISH.EXE       ║'); put(m + 2, '╚══════════════════════╝');
-          put(m + 4, env.touch ? 'hold left side: lower hook · hold right side: reel' : '↓ lower hook  ·  ↑ / SPACE reel  ·  ←/→ move boat', 'sk-dim');
-          put(m + 5, 'hooked? reel in bursts — if LINE hits the red, it snaps', 'sk-dim');
-          put(m + 6, '><> perch 10 · ><(((°> trout 30 · >=={{{{°> pike 80', 'sk-dim');
+          const narrow = C < 60;
+          put(m + 4, env.touch ? (narrow ? 'hold left: lower · hold right: reel' : 'hold left side: lower hook · hold right side: reel') : '↓ lower hook  ·  ↑ / SPACE reel  ·  ←/→ move boat', 'sk-dim');
+          put(m + 5, narrow ? 'reel in bursts · red LINE = snap' : 'hooked? reel in bursts — if LINE hits the red, it snaps', 'sk-dim');
+          put(m + 6, narrow ? '><> 10 · ><(((°> 30 · >=={{{{°> 80' : '><> perch 10 · ><(((°> trout 30 · >=={{{{°> pike 80', 'sk-dim');
           put(m + 8, env.touch ? 'TAP TO START · 60 SECONDS' : 'PRESS SPACE TO START · 60 SECONDS', 'sk-blink');
         } else if (state === 'over') {
           const m = WS + 3;

@@ -34,7 +34,9 @@ export const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<
 export const center = (s: string, cols: number) => ' '.repeat(Math.max(0, Math.floor((cols - s.length) / 2))) + s;
 /** replace a whole row with centred text */
 export function overlay(lines: string[], row: number, text: string, cols: number, cls = 'sk-msg') {
-  if (row > 0 && row < lines.length) lines[row] = `<span class="${cls}">${esc(center(text, cols).padEnd(cols))}</span>`;
+  if (row <= 0 || row >= lines.length) return;
+  const t = text.length > cols ? text.slice(0, cols - 1) + '…' : text; // narrow screens: never wider than the playfield
+  lines[row] = `<span class="${cls}">${esc(center(t, cols).padEnd(cols))}</span>`;
 }
 /** character grid with a CSS class per cell; html() merges runs of the same class */
 export class Grid {
@@ -59,6 +61,8 @@ export class Grid {
     });
   }
 }
+/** HUD line: use the long form if it fits, otherwise the short one (both clipped to the width) */
+export const hud = (cols: number, long: string, short: string) => esc((long.length <= cols ? long : short).slice(0, cols).padEnd(cols));
 export const isTouch = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
 
 /* ---------- the arcade ---------- */
@@ -107,7 +111,6 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   let introT = 0, outroT = 0, shownLines = 0;
   let sel = Math.max(0, games.findIndex((g) => g.id === startId));
   let cur: Game | null = null, inst: GameInstance | null = null;
-  const menuRows = new Map<number, number>();
 
   const bestKey = (g: Game) => `arcade-best-${g.id}`;
   const bestOf = (g: Game) => {
@@ -178,38 +181,43 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
 
   function drawMenu() {
     const W = MCOLS, lines: string[] = Array(ROWS).fill('');
-    menuRows.clear();
-    const box = 34;
-    // table columns: pad to the longest name/blurb so every row (and the header) has the same width
+    const box = Math.min(34, W - 2);
     const NW = Math.max(...games.map((g) => g.name.length)), BW = Math.max(...games.map((g) => g.blurb.length));
-    const block: [string, string, number?][] = [
-      ['╔' + '═'.repeat(box) + '╗', 'sk-msg'],
-      ['║' + center('A R C A D E . S Y S', box).padEnd(box) + '║', 'sk-msg'],
-      ['╚' + '═'.repeat(box) + '╝', 'sk-msg'],
-      ['', ''],
-      ['SELECT GAME', 'sk-dim'],
-      ['', ''],
-      [`  #  ${'GAME'.padEnd(NW)}  ${''.padEnd(BW)}  ${'BEST'.padStart(5)}`, 'sk-hud tbl'],
-      ['', ''],
+    // wide: one table row per game · narrow (phones): name + best on one line, blurb on the next
+    const wideW = 5 + NW + 2 + BW + 2 + 5, compact = wideW > W, tblW = compact ? Math.min(W, 5 + NW + 2 + 10) : wideW;
+    type Row = { t: string; cls: string; gi?: number; tbl?: boolean };
+    const block: Row[] = [
+      { t: '╔' + '═'.repeat(box) + '╗', cls: 'sk-msg' },
+      { t: '║' + center('A R C A D E . S Y S', box).padEnd(box) + '║', cls: 'sk-msg' },
+      { t: '╚' + '═'.repeat(box) + '╝', cls: 'sk-msg' },
+      { t: '', cls: '' }, { t: 'SELECT GAME', cls: 'sk-dim' }, { t: '', cls: '' },
+      { t: compact ? `  #  ${'GAME'.padEnd(NW)}  ${'BEST'.padStart(10)}` : `  #  ${'GAME'.padEnd(NW)}  ${''.padEnd(BW)}  ${'BEST'.padStart(5)}`, cls: 'sk-hud', tbl: true },
+      { t: '', cls: '' },
     ];
     games.forEach((g, i) => {
-      const line = `${i === sel ? '▸' : ' '} ${i + 1}  ${g.name.padEnd(NW)}  ${g.blurb.padEnd(BW)}  ${String(bestOf(g)).padStart(5)}`;
-      block.push([line, i === sel ? 'sk-sel tbl' : 'sk-dim tbl', i], ['', '']);
+      const mark = i === sel ? '▸' : ' ', best = String(bestOf(g));
+      const cls = i === sel ? 'sk-sel' : 'sk-dim';
+      if (compact) {
+        block.push({ t: `${mark} ${i + 1}  ${g.name.padEnd(NW)}  ${best.padStart(10)}`, cls, gi: i, tbl: true });
+        block.push({ t: `     ${g.blurb}`.slice(0, W), cls: 'sk-dim', gi: i, tbl: true });
+      } else block.push({ t: `${mark} ${i + 1}  ${g.name.padEnd(NW)}  ${g.blurb.padEnd(BW)}  ${best.padStart(5)}`, cls, gi: i, tbl: true });
+      block.push({ t: '', cls: '' });
     });
-    const musicHint = !soundIsOn() ? '♪ music: exit and type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
-    block.push(['', ''], [isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', 'sk-dim'], [musicHint, 'sk-dim']);
+    const musicHint = !soundIsOn() ? '♪ music: exit, type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
+    block.push({ t: isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', cls: 'sk-dim' }, { t: musicHint, cls: 'sk-dim' });
     const top = Math.max(1, Math.floor((ROWS - block.length) / 2));
-    block.forEach(([t, cls, gi], i) => {
+    const left = ' '.repeat(Math.max(0, Math.floor((W - tblW) / 2)));
+    block.forEach(({ t, cls, gi, tbl }, i) => {
       const row = top + i;
       if (row >= ROWS) return;
-      // table rows share one left edge (centred as a block); everything else is centred per line
-      const tblW = 5 + NW + 2 + BW + 2 + 5, left = ' '.repeat(Math.max(0, Math.floor((W - tblW) / 2)));
-      const body = cls.includes('tbl') ? (left + t).padEnd(W) : center(t, W).padEnd(W);
-      lines[row] = t ? `<span class="${cls.replace(' tbl', '')}">${esc(body)}</span>` : ' '.repeat(W);
-      if (gi !== undefined) menuRows.set(row, gi);
+      // table rows share one left edge; everything else is centred per line. Never wider than the screen.
+      const body = (tbl ? left + t : center(t, W)).slice(0, W).padEnd(W);
+      // each game row is its own tap target, so a tap lands on the game under the finger
+      lines[row] = t ? `<span class="${cls}"${gi !== undefined ? ` data-gi="${gi}"` : ''}>${esc(body)}</span>` : ' '.repeat(W);
     });
     pre.innerHTML = lines.join('\n');
   }
+
 
   function draw() {
     el.classList.toggle('ski--bare', phase === 'intro' || phase === 'outro');
@@ -278,9 +286,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     const r = pre.getBoundingClientRect();
     if (phase === 'menu') {
       if (e.type !== 'pointerdown') return;
-      const row = Math.floor((e.clientY - r.top - parseFloat(getComputedStyle(pre).paddingTop)) / lh);
-      const gi = menuRows.get(row);
-      if (gi !== undefined) launch(gi);
+      const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-gi]');
+      if (hit) launch(Number(hit.dataset.gi));
       return;
     }
     inst!.pointer(e.type === 'pointerdown' ? 'down' : 'up', e.clientX < r.left + r.width / 2 ? 'l' : 'r');

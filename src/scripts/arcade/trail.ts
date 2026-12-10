@@ -1,6 +1,6 @@
 /* TRAIL.EXE — side-scrolling trail run over rolling hills. Space/↑ jump, ↓ duck.
  * Touch: tap right half to jump, hold left half to duck. */
-import { type Game, Grid, overlay, rand } from './core';
+import { type Game, Grid, overlay, rand, hud } from './core';
 
 type Kind = 'root' | 'rock' | 'boulder' | 'branch' | 'gel';
 // wx = world column (obstacles stay glued to the terrain as the world scrolls); lift = rows above the ground
@@ -152,14 +152,14 @@ export const trail: Game = {
 
         const lines = gr.html();
         const best = env.best(), elev = hill(Math.floor(scroll + RX)) * 12;
-        lines[0] = `<span class="sk-hud">${(` TRAIL.EXE   ${String(Math.floor(dist)).padStart(5, '0')} m   ▲ ${String(elev).padStart(3)} m   +${bonus}   BEST ${best}`).padEnd(C)}</span>`;
+        lines[0] = `<span class="sk-hud">${hud(C, ` TRAIL.EXE   ${String(Math.floor(dist)).padStart(5, '0')} m   ▲ ${String(elev).padStart(3)} m   +${bonus}   BEST ${best}`, ` TRAIL ${Math.floor(dist)}m  ▲${elev}m  +${bonus}  BEST ${best}`)}</span>`;
         const put = (row: number, txt: string, cls?: string) => overlay(lines, row, txt, C, cls);
         const mid = Math.max(2, Math.floor((BASE - MAXH) / 2));
         if (state === 'title') {
           const m = mid - 4;
           put(m, '╔══════════════════════╗'); put(m + 1, '║      TRAIL.EXE       ║'); put(m + 2, '╚══════════════════════╝');
           put(m + 4, env.touch ? 'tap right side: jump · hold left side: duck' : 'SPACE / ↑ jump  ·  ↓ duck', 'sk-dim');
-          put(m + 5, 'jump ~^~ roots and rocks · duck ═══ branches · grab ♦ gels', 'sk-dim');
+          put(m + 5, C < 60 ? 'jump ~^~ ▄▄ · duck ═══ · grab ♦' : 'jump ~^~ roots and rocks · duck ═══ branches · grab ♦ gels', 'sk-dim');
           put(m + 7, env.touch ? 'TAP TO START' : 'PRESS SPACE TO START', 'sk-blink');
         } else if (state === 'over') {
           const m = mid - 2;
