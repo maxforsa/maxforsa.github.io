@@ -4,11 +4,7 @@ import fs from 'node:fs';
 import { stats, statsMeta } from '../data/stats';
 import { LIFE, RACES } from '../data/places';
 const hasPortrait = fs.existsSync('public/portrait.jpg');
-const groups = [
-  ['DESIGN', ['product design', 'ux research', 'design systems', 'prototyping']],
-  ['CODE', ['html / css', 'typescript', 'react', 'accessibility']],
-  ['TOOLS', ['figma', 'vs code', '[add yours]']],
-] as const;
+import { skills as groups } from '../data/experience';
 ---
 <Base title="About" path="~/about" active="about">
   <div class="about">
@@ -21,8 +17,9 @@ const groups = [
       <div class="crumb">$ cat about.md</div>
       <h1 class="pagetitle">ABOUT</h1>
       <h2 class="lead" style="margin-top:14px">Designer who codes, or developer who draws — depending on who you ask on a Tuesday.</h2>
-      <p class="sans">I'm Max, a product designer and frontend developer in Gothenburg. I run BahamApps AB and spend most of my time on interfaces where the information is dense and the stakes are real — like FinWatch, an AML investigation platform.</p>
-      <p class="sans dim">I design in Figma, then build in code, so decisions about spacing, states and edge cases are made once. [Edit this bio in your own voice.]</p>
+      <p class="sans">I'm Max — a product designer and UX lead in Gothenburg with 7+ years across consulting, product companies and freelance. I've shaped e-commerce, streaming and telecom platforms for Volvo Penta, RTL+ and Jio, and now build AI-driven fintech at Soap Labs: the UI and design system for a next-gen AML platform.</p>
+      <p class="sans dim">I'm strongest in visual craft and design systems, and I bridge design and engineering so designs ship as intended — designing in Figma, then taking features from concept to working code with AI workflows like Moatless and Claude Code.</p>
+      <p class="sans dim">Off-screen: trail runs and ultras, a weekly streak that won't quit, the odd round of golf, and coffee.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:26px">
       <div class="card" style="padding:22px 18px 6px"><span class="ct">skills</span>
@@ -30,7 +27,8 @@ const groups = [
       </div>
       <div class="card now"><span class="ct">now.txt</span>
         <ul class="sans">
-          <li>designing investigation flows for FinWatch</li>
+          <li>designing the Soap Labs AML platform + design system</li>
+          <li>freelancing as @maxforsa</li>
           <li>building this portfolio, one scanline at a time</li>
           <li>training for Copenhagen Marathon → Kullamannen 100 miles</li>
           <li>coffee: ongoing</li>

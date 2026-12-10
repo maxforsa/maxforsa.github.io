@@ -17,8 +17,11 @@ export const golf: Game = {
   create(env) {
     const { cols: C, rows: R, hooks: h } = env;
     const BASE = R - 3;
-    const MAXH = Math.max(3, Math.min(8, Math.floor((R - 16) / 3)));
-    const G = 20; // gravity, rows/s²
+    const portrait = R > C * 0.75; // phones held upright: lots of rows, few columns
+    const MAXH = Math.max(3, portrait ? Math.min(Math.round(R * 0.22), Math.floor((R - 14) / 3)) : Math.min(8, Math.floor((R - 16) / 3)));
+    // vertical stretch: scaling gravity and launch speed together keeps the distance but makes arcs taller
+    const S = portrait ? Math.min(2, (R / C) * 1.7) : 1;
+    const G = 20 * S; // gravity, rows/s²
     const VMAX = Math.sqrt(2.2 * C * G); // full drive ≈ 1.1 screens
 
     let state: State = 'title';
@@ -74,7 +77,7 @@ export const golf: Game = {
         const q = Math.max(0.15, 1 - Math.min(0.6, Math.abs(err) * 3));
         const a = ((angle + err * 40) * Math.PI) / 180;
         const v = VMAX * p * q * sand;
-        vx = dir * v * Math.cos(a); vy = 0.5 * v * Math.sin(a); rolling = false; by = hAt(bx) + 0.01;
+        vx = dir * v * Math.cos(a); vy = 0.5 * S * v * Math.sin(a); rolling = false; by = hAt(bx) + 0.01;
         if (Math.abs(err) > 0.12) say(err > 0 ? 'TOPPED IT' : 'SHANKED IT', 1);
         else if (Math.abs(err) < 0.025) say('PURE STRIKE', 1);
       }
@@ -213,7 +216,7 @@ export const golf: Game = {
           if (state === 'acc') bar[mark(Math.max(0, meter))] = '▼';
           const label = onGreen() ? ' PUTT ' : ` ${String(angle).padStart(2)}°  `;
           const key = env.touch ? 'SWING' : 'SPACE', narrow = C < 60;
-          const hint = state === 'aim' ? `${key}: swing` : state === 'power' ? (narrow ? `${key}: power` : `${key}: set power`) : (narrow ? `${key}: ┃ mark` : `${key}: on the ┃ mark!`);
+          const hint = state === 'aim' ? (env.touch ? 'tap SWING' : `${key}: swing`) : state === 'power' ? (narrow ? `${key}: power` : `${key}: set power`) : (narrow ? `${key}: ┃ mark` : `${key}: on the ┃ mark!`);
           lines[1] = `<span class="${meter > 1 ? 'fs-danger' : 'sk-hud'}">${esc(`${label}[${bar.join('')}]  ${hint}`.slice(0, C).padEnd(C))}</span>`;
         }
         const put = (row: number, txt: string, cls?: string) => overlay(lines, row, txt, C, cls);

@@ -7,6 +7,7 @@ import { playMusic, stopMusic, jingle, toggleMusic, musicMuted } from './chip';
 import { soundIsOn } from '../sound';
 
 export type Hooks = {
+  audio?: (on: boolean) => void; // arcade sound session: on while the arcade is open, restored on exit
   channel?: () => void; blip?: () => void; confirm?: () => void; error?: () => void;
   crash?: () => void; onExit?: () => void;
 };
@@ -101,10 +102,19 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   const cw = probe.getBoundingClientRect().width / 10;
   const lh = parseFloat(getComputedStyle(pre).lineHeight) || 18;
   pre.textContent = '';
-  const FCOLS = Math.max(24, Math.floor((el.clientWidth - 24) / cw));
-  const cs = getComputedStyle(el);
-  const ROWS = Math.max(14, Math.floor((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12) / lh));
-  const MCOLS = Math.min(FCOLS, 64);
+  // the grid follows the screen: on phones the keyboard is still open when `games` is typed, so the first
+  // measurement is short — re-measure whenever the size changes (keyboard closing, rotation), and size each
+  // game when it's launched
+  let FCOLS = 0, ROWS = 0, MCOLS = 0;
+  function measure() {
+    const cs = getComputedStyle(el);
+    FCOLS = Math.max(24, Math.floor((el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24) / cw));
+    ROWS = Math.max(14, Math.floor((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12) / lh));
+    MCOLS = Math.min(FCOLS, 64);
+  }
+  measure();
+  const ro = new ResizeObserver(() => measure());
+  ro.observe(el);
 
   const reduce = document.documentElement.dataset.motion === 'reduce';
   const T_SWITCH = reduce ? 0 : 0.17, T_STATIC = reduce ? 0 : 0.6, T_LOAD = T_STATIC + 2.4;
@@ -126,6 +136,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   };
 
   function launch(i: number) {
+    measure(); // size the game for the screen as it is now (keyboard closed)
     const g = games[i]; sel = i; cur = g;
     inst = g.create({
       cols: Math.min(FCOLS, g.maxCols ?? FCOLS), rows: ROWS, hooks: h, touch: isTouch(),
@@ -233,6 +244,11 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     });
     const musicHint = !soundIsOn() ? '♪ music: exit, type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
     block.push({ t: isTouch() ? 'tap a game, then PLAY' : '↑↓ select · enter play · esc exit', cls: 'sk-dim' }, { t: musicHint, cls: 'sk-dim' });
+    // short screen: drop blank spacer rows (and then the title box) until every game fits
+    let fitted = [...block];
+    if (fitted.length > ROWS - 2) fitted = fitted.filter((r, i) => r.t !== '' || i === 0);
+    if (fitted.length > ROWS - 2) fitted = fitted.filter((r) => !/[╔║╚]/.test(r.t));
+    block.splice(0, block.length, ...fitted);
     const top = Math.max(1, Math.floor((ROWS - block.length) / 2));
     const left = ' '.repeat(Math.max(0, Math.floor((W - tblW) / 2)));
     block.forEach(({ t, cls, gi, tbl }, i) => {
@@ -342,10 +358,12 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   }
   function finish() {
     cancelAnimationFrame(raf);
+    ro.disconnect();
     removeEventListener('keydown', onKey, true);
     removeEventListener('keyup', onKey, true);
     el.remove();
     screen!.classList.remove('leaving', 'arcade-on'); // page content tunes back in
+    h.audio?.(false); // back to the site's own sound setting
     under.forEach((n) => { n.inert = false; });
     running = false;
     h.onExit?.();
@@ -358,6 +376,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   el.addEventListener('pointercancel', onPointer);
   el.addEventListener('pointerleave', onPointer);
 
+  h.audio?.(true); // sound effects + music are on in the arcade by default
   h.channel?.();
   if (!reduce) screen.classList.add('leaving'); // the page flickers off like a channel change
   // the page underneath must be unreachable while the arcade is open (taps, focus, screen readers)

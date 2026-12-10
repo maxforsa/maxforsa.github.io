@@ -25,7 +25,8 @@ const autoAllowed = () =>
   root.dataset.boot !== '1' &&
   !document.hidden &&
   !screen?.classList.contains('leaving') &&
-  !document.getElementById('rain');
+  !document.getElementById('rain') &&
+  !document.querySelector('[data-calm]'); // pages that should read calmly (e.g. experience)
 
 function bandTable() {
   // mostly neutral (0.5 = no shift), a few bands pushed left/right

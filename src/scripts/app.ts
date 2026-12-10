@@ -170,7 +170,7 @@ async function run(raw: string) {
     case 'golf': case 'golf.exe': {
       closeOut();
       const id = cmd.startsWith('ski') || cmd === 'slalom' ? 'ski' : cmd.startsWith('trail') ? 'trail' : cmd.startsWith('fish') ? 'fish' : cmd.startsWith('golf') ? 'golf' : undefined;
-      return openArcade({ channel: sfx.nav, blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } }, id);
+      return openArcade({ audio: (on) => setSoundEnabled(on || settings.sound === 'on'), channel: sfx.nav, blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } }, id);
     }
     case 'sound': case 'audio': case 'mute': {
       const want = cmd === 'mute' ? 'off' : arg === '' ? (settings.sound === 'on' ? 'off' : 'on') : arg;
