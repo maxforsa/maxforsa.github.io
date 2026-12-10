@@ -13,6 +13,7 @@ const POINTS = (diff: number, strokes: number) => strokes === 1 ? 200 : diff <= 
 
 export const golf: Game = {
   id: 'golf', name: 'GOLF.EXE', blurb: 'golf · 3 holes, mind the wind', maxCols: 96,
+  pad: [{ label: '▲', key: 'ArrowUp', repeat: true }, { label: '▼', key: 'ArrowDown', repeat: true }, { label: 'SWING', key: ' ', grow: 2.4 }],
   create(env) {
     const { cols: C, rows: R, hooks: h } = env;
     const BASE = R - 3;
@@ -211,7 +212,7 @@ export const golf: Game = {
           bar[mark(1)] = '|';
           if (state === 'acc') bar[mark(Math.max(0, meter))] = '▼';
           const label = onGreen() ? ' PUTT ' : ` ${String(angle).padStart(2)}°  `;
-          const key = env.touch ? 'TAP' : 'SPACE', narrow = C < 60;
+          const key = env.touch ? 'SWING' : 'SPACE', narrow = C < 60;
           const hint = state === 'aim' ? `${key}: swing` : state === 'power' ? (narrow ? `${key}: power` : `${key}: set power`) : (narrow ? `${key}: ┃ mark` : `${key}: on the ┃ mark!`);
           lines[1] = `<span class="${meter > 1 ? 'fs-danger' : 'sk-hud'}">${esc(`${label}[${bar.join('')}]  ${hint}`.slice(0, C).padEnd(C))}</span>`;
         }
@@ -219,7 +220,7 @@ export const golf: Game = {
         const mid = Math.max(3, Math.floor((BASE - MAXH) / 2) - 2);
         if (state === 'title') {
           put(mid - 2, '╔══════════════════════╗'); put(mid - 1, '║       GOLF.EXE       ║'); put(mid, '╚══════════════════════╝');
-          put(mid + 2, env.touch ? 'tap left: change angle · tap right: swing' : '↑/↓ angle  ·  SPACE ×3: start · power · accuracy', 'sk-dim');
+          put(mid + 2, env.touch ? '▲ ▼ aim · SWING ×3: start · power · accuracy' : '↑/↓ angle  ·  SPACE ×3: start · power · accuracy', 'sk-dim');
           put(mid + 3, C < 60 ? 'stop on ┃ · green = putt (2 taps)' : 'stop the meter on the ┃ mark · on the green it\'s a putt (2 taps)', 'sk-dim');
           put(mid + 4, C < 60 ? 'wind · sand stops · water/OB +1' : 'mind the wind · sand stops you dead · water and OB cost a stroke', 'sk-dim');
           put(mid + 6, env.touch ? 'TAP TO TEE OFF' : 'PRESS SPACE TO TEE OFF', 'sk-blink');

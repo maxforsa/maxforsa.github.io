@@ -5,6 +5,7 @@ type Cell = { ch: string; k: 'tree' | 'rock' | 'gate' | 'cup' | 'snow' };
 
 export const ski: Game = {
   id: 'ski', name: 'SKI.EXE', blurb: 'downhill · trees, gates, coffee', maxCols: 64, edges: true,
+  pad: [{ label: '◀', key: 'ArrowLeft' }, { label: '▶', key: 'ArrowRight' }],
   create(env) {
     const { cols: COLS, rows: ROWS, hooks: h } = env;
     const SKIER_ROW = Math.floor(ROWS * 0.28);
@@ -107,7 +108,7 @@ export const ski: Game = {
         if (state === 'title') {
           const m = Math.floor(ROWS / 2) - 4;
           put(m, '╔══════════════════════╗'); put(m + 1, '║       SKI.EXE        ║'); put(m + 2, '╚══════════════════════╝');
-          put(m + 4, env.touch ? 'hold left / right side to steer' : '←/→ or A/D to steer', 'sk-dim');
+          put(m + 4, env.touch ? 'hold ◀ ▶ (or the screen sides) to steer' : '←/→ or A/D to steer', 'sk-dim');
           put(m + 5, 'ski through | | gates +100 · grab c coffee +50', 'sk-dim');
           put(m + 7, env.touch ? 'TAP TO START' : 'PRESS SPACE TO START', 'sk-blink');
         } else if (state === 'crash') {

@@ -15,6 +15,7 @@ const ROUND = 60;
 
 export const fish: Game = {
   id: 'fish', name: 'FISH.EXE', blurb: "hook it, reel it, don't snap it", maxCols: 84,
+  pad: [{ label: '◀', key: 'ArrowLeft' }, { label: '▼', key: 'ArrowDown' }, { label: '▲ REEL', key: ' ', grow: 1.8 }, { label: '▶', key: 'ArrowRight' }],
   create(env) {
     const { cols: C, rows: R, hooks: h } = env;
     const WS = Math.min(7, Math.max(5, Math.floor(R * 0.2))); // water surface row
@@ -140,7 +141,7 @@ export const fish: Game = {
           const m = WS + 2;
           put(m, '╔══════════════════════╗'); put(m + 1, '║       FISH.EXE       ║'); put(m + 2, '╚══════════════════════╝');
           const narrow = C < 60;
-          put(m + 4, env.touch ? (narrow ? 'hold left: lower · hold right: reel' : 'hold left side: lower hook · hold right side: reel') : '↓ lower hook  ·  ↑ / SPACE reel  ·  ←/→ move boat', 'sk-dim');
+          put(m + 4, env.touch ? (narrow ? '◀ ▶ boat · ▼ lower · ▲ REEL' : 'hold ◀ ▶ to move the boat · ▼ lower · ▲ REEL') : '↓ lower hook  ·  ↑ / SPACE reel  ·  ←/→ move boat', 'sk-dim');
           put(m + 5, narrow ? 'reel in bursts · red LINE = snap' : 'hooked? reel in bursts — if LINE hits the red, it snaps', 'sk-dim');
           put(m + 6, narrow ? '><> 10 · ><(((°> 30 · >=={{{{°> 80' : '><> perch 10 · ><(((°> trout 30 · >=={{{{°> pike 80', 'sk-dim');
           put(m + 8, env.touch ? 'TAP TO START · 60 SECONDS' : 'PRESS SPACE TO START · 60 SECONDS', 'sk-blink');

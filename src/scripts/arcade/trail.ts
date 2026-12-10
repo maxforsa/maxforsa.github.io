@@ -16,6 +16,7 @@ const SPR = {
 
 export const trail: Game = {
   id: 'trail', name: 'TRAIL.EXE', blurb: 'run · jump roots, duck branches', maxCols: 96,
+  pad: [{ label: '▼ DUCK', key: 'ArrowDown' }, { label: '▲ JUMP', key: 'ArrowUp', grow: 1.6 }],
   create(env) {
     const { cols: C, rows: R, hooks: h } = env;
     const BASE = R - 3; // ground row at elevation 0
@@ -158,7 +159,7 @@ export const trail: Game = {
         if (state === 'title') {
           const m = mid - 4;
           put(m, '╔══════════════════════╗'); put(m + 1, '║      TRAIL.EXE       ║'); put(m + 2, '╚══════════════════════╝');
-          put(m + 4, env.touch ? 'tap right side: jump · hold left side: duck' : 'SPACE / ↑ jump  ·  ↓ duck', 'sk-dim');
+          put(m + 4, env.touch ? '▲ JUMP · hold ▼ DUCK' : 'SPACE / ↑ jump  ·  ↓ duck', 'sk-dim');
           put(m + 5, C < 60 ? 'jump ~^~ ▄▄ · duck ═══ · grab ♦' : 'jump ~^~ roots and rocks · duck ═══ branches · grab ♦ gels', 'sk-dim');
           put(m + 7, env.touch ? 'TAP TO START' : 'PRESS SPACE TO START', 'sk-blink');
         } else if (state === 'over') {

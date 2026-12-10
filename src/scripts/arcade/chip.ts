@@ -7,13 +7,33 @@ type Song = { bpm: number; lead: string; bass: string; drums: string; leadWave?:
 
 const bars = (...b: string[]) => b.join(' ');
 const SONGS: Record<string, Song> = {
-  // breezy G-major arpeggios for the menu
+  // menu: "Korobeiniki" — the 19th-century Russian folk song (public domain) that the Tetris theme is
+  // built on. Own 8-bit arrangement: square lead, pumping octave bass, simple beat. 150 bpm, A minor.
   menu: {
-    bpm: 120,
+    bpm: 150,
     lead: bars(
-      'G4 B4 D5 G5 D5 B4 G4 B4', 'C5 E5 G5 C6 G5 E5 C5 E5', 'D5 F#5 A5 D6 A5 F#5 D5 F#5', 'G5 D5 B4 D5 G5 - - .'),
-    bass: bars('G2 - - - . . . .', 'C3 - - - . . . .', 'D3 - - - . . . .', 'G2 - - - . . . .'),
-    drums: bars('k . h . . . h .', 'k . h . . . h .', 'k . h . . . h .', 'k . h . s . h h'),
+      'E5 - - - B4 - C5 - D5 - - - C5 - B4 -',
+      'A4 - - - A4 - C5 - E5 - - - D5 - C5 -',
+      'B4 - - - - - C5 - D5 - - - E5 - - -',
+      'C5 - - - A4 - - - A4 - - - . . . .',
+      '. . D5 - - - F5 - A5 - - - G5 - F5 -',
+      'E5 - - - - - C5 - E5 - - - D5 - C5 -',
+      'B4 - - - B4 - C5 - D5 - - - E5 - - -',
+      'C5 - - - A4 - - - A4 - - - . . . .'),
+    bass: bars(
+      'E2 - E3 - E2 - E3 - E2 - E3 - E2 - E3 -',
+      'A2 - A3 - A2 - A3 - A2 - A3 - A2 - A3 -',
+      'G#2 - G#3 - G#2 - G#3 - E2 - E3 - E2 - E3 -',
+      'A2 - A3 - A2 - A3 - A2 - A3 - B2 - C3 -',
+      'D3 - D2 - D3 - D2 - D3 - D2 - D3 - D2 -',
+      'C3 - C2 - C3 - C2 - C3 - C2 - C3 - C2 -',
+      'B2 - B1 - B2 - B1 - E2 - E3 - E2 - E3 -',
+      'A2 - A3 - A2 - A3 - A2 - - - . . . .'),
+    drums: bars(
+      'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . h . s . h .',
+      'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . h . s s s s',
+      'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . h . s . h .',
+      'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . . . s s s s'),
   },
   // SKI.EXE — bouncy C major, 150 bpm
   ski: {

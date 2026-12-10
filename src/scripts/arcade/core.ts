@@ -21,8 +21,11 @@ export interface GameInstance {
   key(key: string, down: boolean): boolean; // true = handled
   pointer(type: 'down' | 'up', side: 'l' | 'r'): void;
 }
+/** on-screen touch button: sends `key` down/up to the game like a keyboard key */
+export type PadBtn = { label: string; key: string; repeat?: boolean; grow?: number };
 export interface Game {
   id: string; name: string; blurb: string;
+  pad?: PadBtn[]; // touch controls shown under the playfield on phones
   maxCols?: number; // playfield width cap (columns)
   edges?: boolean; // dashed side edges (ski slope)
   create(env: Env): GameInstance;
@@ -83,7 +86,11 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   xBtn.type = 'button'; xBtn.className = 'arc-x';
   const mBtn = document.createElement('button');
   mBtn.type = 'button'; mBtn.className = 'arc-x arc-m'; mBtn.setAttribute('aria-label', 'Toggle music');
-  el.append(pre, xBtn, mBtn);
+  const playBtn = document.createElement('button');
+  playBtn.type = 'button'; playBtn.className = 'arc-play';
+  const pad = document.createElement('div');
+  pad.className = 'arc-pad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Game controls');
+  el.append(pre, xBtn, mBtn, playBtn, pad);
   screen.appendChild(el);
   (document.activeElement as HTMLElement | null)?.blur();
 
@@ -95,7 +102,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   const lh = parseFloat(getComputedStyle(pre).lineHeight) || 18;
   pre.textContent = '';
   const FCOLS = Math.max(24, Math.floor((el.clientWidth - 24) / cw));
-  const ROWS = Math.max(14, Math.floor((el.clientHeight - 24) / lh));
+  const cs = getComputedStyle(el);
+  const ROWS = Math.max(14, Math.floor((el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 12) / lh));
   const MCOLS = Math.min(FCOLS, 64);
 
   const reduce = document.documentElement.dataset.motion === 'reduce';
@@ -131,6 +139,26 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     });
     phase = 'game'; h.confirm?.();
     playMusic(g.id);
+    buildPad(g);
+  }
+  // touch controls: each button presses/releases a key on the running game; `repeat` keeps firing while held
+  function buildPad(g: Game) {
+    pad.innerHTML = '';
+    if (!isTouch() || !g.pad) return;
+    for (const p of g.pad) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = p.label; b.style.flexGrow = String(p.grow ?? 1);
+      let rpt = 0;
+      b.addEventListener('pointerdown', (e) => {
+        e.stopPropagation(); e.preventDefault();
+        try { b.setPointerCapture(e.pointerId); } catch {}
+        b.classList.add('on'); inst?.key(p.key, true);
+        if (p.repeat) rpt = window.setTimeout(function again() { inst?.key(p.key, true); rpt = window.setTimeout(again, 110); }, 380);
+      });
+      const release = () => { if (!b.classList.contains('on')) return; b.classList.remove('on'); clearTimeout(rpt); inst?.key(p.key, false); };
+      b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); b.addEventListener('lostpointercapture', release);
+      pad.appendChild(b);
+    }
   }
   function toMenu() { cur = null; inst = null; phase = 'menu'; h.blip?.(); playMusic('menu'); }
   function endIntro() {
@@ -204,7 +232,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
       block.push({ t: '', cls: '' });
     });
     const musicHint = !soundIsOn() ? '♪ music: exit, type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
-    block.push({ t: isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', cls: 'sk-dim' }, { t: musicHint, cls: 'sk-dim' });
+    block.push({ t: isTouch() ? 'tap a game, then PLAY' : '↑↓ select · enter play · esc exit', cls: 'sk-dim' }, { t: musicHint, cls: 'sk-dim' });
     const top = Math.max(1, Math.floor((ROWS - block.length) / 2));
     const left = ' '.repeat(Math.max(0, Math.floor((W - tblW) / 2)));
     block.forEach(({ t, cls, gi, tbl }, i) => {
@@ -225,6 +253,9 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     xBtn.hidden = phase === 'intro' || phase === 'outro';
     xBtn.textContent = phase === 'game' ? '◂ menu' : '✕ exit';
     mBtn.hidden = xBtn.hidden || !soundIsOn();
+    playBtn.hidden = !(phase === 'menu' && isTouch());
+    pad.hidden = !(phase === 'game' && isTouch() && pad.childElementCount > 0);
+    if (!playBtn.hidden) playBtn.textContent = `▶  PLAY ${games[sel].name}`;
     mBtn.textContent = musicMuted() ? '♪ off' : '♪ on';
     if (phase === 'intro') {
       if (introT < T_SWITCH) { el.classList.add('ski--pre'); pre.innerHTML = ''; return; }
@@ -279,7 +310,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   }
 
   function onPointer(e: PointerEvent) {
-    if (e.target === xBtn || e.target === mBtn) return;
+    if (e.target === xBtn || e.target === mBtn || e.target === playBtn || pad.contains(e.target as Node)) return;
     e.preventDefault();
     if (phase === 'outro') return;
     if (phase === 'intro') { if (e.type === 'pointerdown' && introT >= T_STATIC) endIntro(); return; }
@@ -287,12 +318,17 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     if (phase === 'menu') {
       if (e.type !== 'pointerdown') return;
       const hit = (e.target as HTMLElement).closest<HTMLElement>('[data-gi]');
-      if (hit) launch(Number(hit.dataset.gi));
+      if (!hit) return;
+      const gi = Number(hit.dataset.gi);
+      // touch: tap selects, the PLAY button starts · mouse: click starts straight away
+      if (e.pointerType === 'mouse') launch(gi);
+      else if (gi !== sel) { sel = gi; h.blip?.(); }
       return;
     }
     inst!.pointer(e.type === 'pointerdown' ? 'down' : 'up', e.clientX < r.left + r.width / 2 ? 'l' : 'r');
   }
 
+  playBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'menu') launch(sel); });
   mBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); toggleMusic(); h.blip?.(); });
   xBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'game') toMenu(); else if (phase === 'menu') quit(); });
 
