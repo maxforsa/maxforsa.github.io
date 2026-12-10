@@ -68,7 +68,7 @@ let musicBus: GainNode | null = null;
 export function audioOut(): { ctx: AudioContext; bus: GainNode } | null {
   const c = ensure();
   if (!c) return null;
-  if (!musicBus) { musicBus = c.createGain(); musicBus.gain.value = 0.22; musicBus.connect(c.destination); }
+  if (!musicBus) { musicBus = c.createGain(); musicBus.gain.value = 0.17; musicBus.connect(c.destination); }
   if (c.state === 'suspended') c.resume().catch(() => {});
   return { ctx: c, bus: musicBus };
 }
