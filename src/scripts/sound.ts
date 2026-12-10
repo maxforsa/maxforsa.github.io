@@ -63,6 +63,17 @@ function play(name: Name, { gain = 1, rate = 1, maxDelay = 150 } = {}) {
   Promise.all([c.resume(), loading]).then(go).catch(() => {});
 }
 
+/** shared context + a dedicated music bus for the arcade chiptunes (null while sound is off) */
+let musicBus: GainNode | null = null;
+export function audioOut(): { ctx: AudioContext; bus: GainNode } | null {
+  const c = ensure();
+  if (!c) return null;
+  if (!musicBus) { musicBus = c.createGain(); musicBus.gain.value = 0.22; musicBus.connect(c.destination); }
+  if (c.state === 'suspended') c.resume().catch(() => {});
+  return { ctx: c, bus: musicBus };
+}
+export const soundIsOn = () => enabled;
+
 export function setSoundEnabled(on: boolean) {
   enabled = on;
   if (on) ensure();

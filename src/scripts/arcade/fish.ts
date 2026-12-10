@@ -46,7 +46,7 @@ export const fish: Game = {
       for (const k of Object.keys(catches)) delete catches[k];
       for (let i = 0; i < 7; i++) spawnFish(true);
     }
-    function start() { reset(); state = 'play'; h.confirm?.(); }
+    function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     const say = (s: string) => { flash = s; flashT = 1.3; };
     reset();
 
@@ -65,6 +65,7 @@ export const fish: Game = {
         if (timeLeft <= 0) {
           timeLeft = 0; state = 'over'; hooked = null;
           env.saveBest(score); h.confirm?.();
+          if (score > 0) env.music.win(); else env.music.over();
           return;
         }
         const dirX = held.l === held.r ? 0 : held.l ? -1 : 1;
@@ -96,7 +97,7 @@ export const fish: Game = {
         if (hy <= WS) {
           score += hooked.sp.pts;
           catches[hooked.sp.name] = (catches[hooked.sp.name] ?? 0) + 1;
-          say(`${hooked.sp.label}! +${hooked.sp.pts}`); h.confirm?.();
+          say(`${hooked.sp.label}! +${hooked.sp.pts}`); h.confirm?.(); env.music.win();
           hooked = null; tension = 0; hy = WS + 1;
         }
       },

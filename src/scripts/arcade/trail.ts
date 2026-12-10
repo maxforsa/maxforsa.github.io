@@ -47,7 +47,7 @@ export const trail: Game = {
       gap = rand(speed * 1.05, speed * 2.3) + 8;
     }
     function reset() { obs = []; dist = 0; bonus = 0; speed = 14; y = 0; vy = 0; t = 0; gap = 26; duckHeld = false; flash = ''; flashT = 0; }
-    function start() { reset(); state = 'play'; h.confirm?.(); }
+    function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     const say = (s: string) => { flash = s; flashT = 1; };
     const ducking = () => duckHeld && y === 0;
     function sprite() {
@@ -92,7 +92,7 @@ export const trail: Game = {
           if (o.kind === 'gel') { if (!o.got) { o.got = true; bonus += 25; say('GEL +25'); h.blip?.(); } continue; }
           state = 'over'; cause = DNF[o.kind];
           env.saveBest(Math.floor(dist) + bonus);
-          h.error?.(); h.crash?.();
+          h.error?.(); h.crash?.(); env.music.over();
           return;
         }
       },

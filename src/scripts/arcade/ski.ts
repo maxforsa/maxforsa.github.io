@@ -64,11 +64,11 @@ export const ski: Game = {
       if (hit.k === 'tree' || hit.k === 'rock' || hit.k === 'gate') {
         state = 'crash';
         env.saveBest(dist + bonus);
-        h.error?.(); h.crash?.();
+        h.error?.(); h.crash?.(); env.music.over();
       }
     }
 
-    function start() { reset(); state = 'play'; h.confirm?.(); }
+    function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     reset();
 
     return {

@@ -3,6 +3,9 @@
  * input routing, best scores and the channel-back outro. Each game only
  * implements update / render / key / pointer. */
 
+import { playMusic, stopMusic, jingle, toggleMusic, musicMuted } from './chip';
+import { soundIsOn } from '../sound';
+
 export type Hooks = {
   channel?: () => void; blip?: () => void; confirm?: () => void; error?: () => void;
   crash?: () => void; onExit?: () => void;
@@ -10,6 +13,7 @@ export type Hooks = {
 export type Env = {
   cols: number; rows: number; hooks: Hooks; touch: boolean;
   best: () => number; saveBest: (n: number) => void;
+  music: { start: () => void; over: () => void; win: () => void }; // chiptune cues
 };
 export interface GameInstance {
   update(dt: number): void;
@@ -73,7 +77,9 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   const pre = document.createElement('pre');
   const xBtn = document.createElement('button');
   xBtn.type = 'button'; xBtn.className = 'arc-x';
-  el.append(pre, xBtn);
+  const mBtn = document.createElement('button');
+  mBtn.type = 'button'; mBtn.className = 'arc-x arc-m'; mBtn.setAttribute('aria-label', 'Toggle music');
+  el.append(pre, xBtn, mBtn);
   screen.appendChild(el);
   (document.activeElement as HTMLElement | null)?.blur();
 
@@ -114,13 +120,19 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
       cols: Math.min(FCOLS, g.maxCols ?? FCOLS), rows: ROWS, hooks: h, touch: isTouch(),
       best: () => bestOf(g),
       saveBest: (n) => { if (n > bestOf(g)) try { localStorage.setItem(bestKey(g), String(n)); } catch {} },
+      music: {
+        start: () => { playMusic(g.id); jingle('start'); },
+        over: () => { stopMusic(); jingle('over'); },
+        win: () => jingle('win'),
+      },
     });
     phase = 'game'; h.confirm?.();
+    playMusic(g.id);
   }
-  function toMenu() { cur = null; inst = null; phase = 'menu'; h.blip?.(); }
+  function toMenu() { cur = null; inst = null; phase = 'menu'; h.blip?.(); playMusic('menu'); }
   function endIntro() {
     if (startId && games.some((g) => g.id === startId)) launch(sel);
-    else { phase = 'menu'; h.confirm?.(); }
+    else { phase = 'menu'; h.confirm?.(); playMusic('menu'); }
   }
 
   /* ----- screens ----- */
@@ -182,7 +194,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
       const line = `${i === sel ? '▸' : ' '} ${i + 1}  ${g.name.padEnd(10)} ${g.blurb.padEnd(30)} ${String(bestOf(g)).padStart(5)}`;
       block.push([line, i === sel ? 'sk-sel' : 'sk-dim', i], ['', '']);
     });
-    block.push(['', ''], [isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', 'sk-dim']);
+    const musicHint = !soundIsOn() ? '♪ music: exit and type  sound on' : isTouch() ? '' : `m  music ${musicMuted() ? 'off' : 'on'}`;
+    block.push(['', ''], [isTouch() ? 'tap a game to play' : '↑↓ select · enter play · esc exit', 'sk-dim'], [musicHint, 'sk-dim']);
     const top = Math.max(1, Math.floor((ROWS - block.length) / 2));
     block.forEach(([t, cls, gi], i) => {
       const row = top + i;
@@ -198,6 +211,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     el.classList.toggle('edges', phase === 'game' && !!cur?.edges);
     xBtn.hidden = phase === 'intro' || phase === 'outro';
     xBtn.textContent = phase === 'game' ? '◂ menu' : '✕ exit';
+    mBtn.hidden = xBtn.hidden || !soundIsOn();
+    mBtn.textContent = musicMuted() ? '♪ off' : '♪ on';
     if (phase === 'intro') {
       if (introT < T_SWITCH) { el.classList.add('ski--pre'); pre.innerHTML = ''; return; }
       el.classList.remove('ski--pre');
@@ -229,6 +244,10 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
       else if (down && phase === 'intro' && introT >= T_STATIC) endIntro();
       e.stopPropagation(); e.preventDefault(); return;
     }
+    if ((k === 'm' || k === 'M') && (phase === 'menu' || phase === 'game')) {
+      if (down) { toggleMusic(); h.blip?.(); }
+      e.stopPropagation(); e.preventDefault(); return;
+    }
     if (phase === 'menu') {
       const n = games.length;
       if (!down) { /* nothing on key-up */ }
@@ -247,7 +266,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   }
 
   function onPointer(e: PointerEvent) {
-    if (e.target === xBtn) return;
+    if (e.target === xBtn || e.target === mBtn) return;
     e.preventDefault();
     if (phase === 'outro') return;
     if (phase === 'intro') { if (e.type === 'pointerdown' && introT >= T_STATIC) endIntro(); return; }
@@ -262,12 +281,14 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     inst!.pointer(e.type === 'pointerdown' ? 'down' : 'up', e.clientX < r.left + r.width / 2 ? 'l' : 'r');
   }
 
+  mBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); toggleMusic(); h.blip?.(); });
   xBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'game') toMenu(); else if (phase === 'menu') quit(); });
 
   // leaving switches the channel back: a short burst of static, then the page tunes back in
   function quit() {
     if (phase === 'outro') return;
     phase = 'outro'; outroT = 0; inst = null;
+    playMusic(null);
     h.channel?.();
     if (reduce) finish();
   }
