@@ -2,6 +2,7 @@ import { site } from '../site';
 import { works } from '../data/work';
 import { glitch } from './glitch';
 import { sfx, setSoundEnabled } from './sound';
+import { startSki } from './ski';
 
 type Settings = { color: string; mode: 'dark' | 'light' | 'auto'; fx: 'off' | 'lite' | 'full'; motion: 'on' | 'reduce'; sound: 'on' | 'off' };
 const KEY = 'crt-settings';
@@ -162,6 +163,9 @@ async function run(raw: string) {
     }
     case 'coffee': return coffee();
     case 'matrix': return matrix();
+    case 'ski': case 'skiing': case 'slalom': case 'ski.exe':
+      closeOut();
+      return startSki({ blip: sfx.blip, confirm: sfx.confirm, error: sfx.error, crash: () => { if (!reduced()) glitch(0.8, 'jolt'); } });
     case 'sound': case 'audio': case 'mute': {
       const want = cmd === 'mute' ? 'off' : arg === '' ? (settings.sound === 'on' ? 'off' : 'on') : arg;
       if (!['on', 'off'].includes(want)) return print(pre('usage: sound <on|off>'));

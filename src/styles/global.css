@@ -293,6 +293,20 @@ p{margin:0}
 @keyframes bootflick{0%{opacity:0}20%{opacity:1}30%{opacity:.2}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
 #rain{position:absolute;inset:0;z-index:4;pointer-events:none}
 
+/* ===== SKI.EXE easter egg ===== */
+.ski{position:absolute;inset:0;z-index:2;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default}
+.ski pre{margin:0;padding:6px 10px;font:400 15px/18px 'JetBrains Mono',monospace;color:var(--dim);white-space:pre;border-left:1px dashed rgba(var(--rgb),.25);border-right:1px dashed rgba(var(--rgb),.25)}
+.sk-hud{color:var(--ac)}
+.sk-me{color:#fff;font-weight:700;text-shadow:0 0 8px var(--glow)}
+.sk-boom{color:var(--hi);font-weight:700;animation:blinkc .25s steps(1) infinite}
+.sk-trail{color:rgba(var(--rgb),.35)}
+.sk-tree{color:var(--ac)}.sk-rock{color:var(--dim)}.sk-snow{color:rgba(var(--rgb),.25)}
+.sk-gate{color:var(--hi);font-weight:700}.sk-cup{color:var(--hi)}
+.sk-msg{color:var(--ac);font-weight:700}.sk-dim{color:var(--dim)}.sk-flash{color:var(--hi);font-weight:700}
+.sk-blink{color:var(--ac);animation:blinkc 1s steps(1) infinite}
+[data-mode=light] .sk-me{color:var(--tx)}
+@media (max-width:720px){.ski pre{font-size:12px;line-height:15px}}
+
 /* ===== signal glitches (scripts/glitch.ts) ===== */
 .glsvg{position:absolute;width:0;height:0;overflow:hidden}
 .screen.gl :is(.top,.scroller,.cmd){filter:url(#glitch) brightness(var(--gb,1));transform:translate(var(--gx,0px),var(--gy,0px)) skewX(var(--gsk,0deg))}
