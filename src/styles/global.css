@@ -300,7 +300,12 @@ p{margin:0}
 .sk-me{color:#fff;font-weight:700;text-shadow:0 0 8px var(--glow)}
 .sk-boom{color:var(--hi);font-weight:700;animation:blinkc .25s steps(1) infinite}
 .sk-trail{color:rgba(var(--rgb),.35)}
-.sk-tree{color:var(--ac)}.sk-rock{color:var(--dim)}.sk-snow{color:rgba(var(--rgb),.25)}
+.sk-tree{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow),0 0 1px var(--ac)}
+.sk-rock{color:rgba(var(--rgb),.5)}.sk-snow{color:rgba(var(--rgb),.16)}
+/* two glyphs (skis / twin tracks) squeezed into one character cell */
+.sk-pair{position:relative;display:inline-block;width:1ch}
+.sk-pair i{position:absolute;top:0;font-style:normal}
+.sk-pair i:first-child{left:-.2ch}.sk-pair i:last-child{left:.2ch}
 .sk-gate{color:var(--hi);font-weight:700}.sk-cup{color:var(--hi)}
 .sk-msg{color:var(--ac);font-weight:700}.sk-dim{color:var(--dim)}.sk-flash{color:var(--hi);font-weight:700}
 .sk-blink{color:var(--ac);animation:blinkc 1s steps(1) infinite}
