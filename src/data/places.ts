@@ -12,7 +12,7 @@ export const LIFE: Place[] = [
   { id: 'sunds', year: '2010', name: 'SUNDSGYMNASIET', sub: 'upper secondary', text: 'Started upper secondary school at Sundsgymnasiet.', lon: 13.0198, lat: 55.4716, kind: 'life', approx: true },
   { id: 'road', year: '2013–15', name: 'ON THE ROAD', sub: 'Däckcenter · Eltecno · travel', text: 'Worked at Däckcenter and Eltecno — and travelled.', kind: 'life' },
   { id: 'lulea', year: '2015–18', name: 'LULEÅ', sub: 'Luleå University of Technology', text: 'Studied at Luleå University of Technology, 2015–2018.', lon: 22.1366, lat: 65.6178, kind: 'life' },
-  { id: 'gbg', year: '2019 →', name: 'GOTHENBURG', sub: 'professional career', text: 'Moved to Gothenburg in January 2019 and started the “professional” career. Home base.', lon: 11.9746, lat: 57.7089, kind: 'life' },
+  { id: 'gbg', year: '2019 →', name: 'GOTHENBURG', sub: 'home & work', text: 'Moved here in January 2019. Home ever since — and where I work.', lon: 11.9746, lat: 57.7089, kind: 'life' },
 ];
 
 export const RACES: Place[] = [
