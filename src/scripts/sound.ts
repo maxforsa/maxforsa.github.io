@@ -9,7 +9,7 @@
  * first click/keypress of each page; UI sounds that can't play immediately are dropped. */
 
 const FILES = {
-  tab: 'tab', mode: 'mode', highlight: 'highlight', tuner: 'tuner', on: 'on', off: 'off',
+  tab: 'tab', mode: 'mode', highlight: 'highlight', tuner: 'tuner',
   enter: 'enter', key1: 'key1', key2: 'key2', key3: 'key3', error: 'error',
 } as const;
 type Name = keyof typeof FILES;
@@ -75,8 +75,8 @@ const vary = () => 0.94 + Math.random() * 0.12; // slight pitch variation so rep
 export const sfx = {
   nav: () => play('tab'),
   arrive: () => play('mode', { gain: 0.8, maxDelay: 350 }),
-  preview: () => play('on', { gain: 4, maxDelay: 2000 }), // first enable also downloads the samples
-  off: () => play('off', { gain: 4, maxDelay: 400 }),
+  preview: () => play('tuner', { maxDelay: 2000 }), // same click as the other switches; first enable also downloads the samples
+  off: () => play('tuner', { maxDelay: 400 }),
   key: () => play(keys[Math.floor(Math.random() * keys.length)], { gain: 0.7, rate: vary() }),
   tick: () => play('highlight', { gain: 0.45 }),
   blip: () => play('highlight', { gain: 0.8 }),

@@ -65,7 +65,7 @@ dd.addEventListener('click', (e) => {
 
 function toggleSound(on = settings.sound !== 'on') {
   if (on) { set('sound', 'on'); sfx.preview(); } // let people hear what they just turned on
-  else { sfx.off(); setTimeout(() => set('sound', 'off'), 600); }
+  else { sfx.off(); setTimeout(() => set('sound', 'off'), 200); }
 }
 
 /* ---------- page transitions ("screen refresh") ---------- */
