@@ -35,20 +35,32 @@ const SONGS: Record<string, Song> = {
       'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . h . s . h .',
       'k . h . s . h . k . h . s . h .', 'k . h . s . h . k . . . s s s s'),
   },
-  // SKI.EXE — bouncy C major, 150 bpm
+  // SKI.EXE — bright alpine run: D major, 168 bpm, rushing 16th arpeggios, sleigh bells (b) on the off-beats
   ski: {
-    bpm: 150,
+    bpm: 168,
     lead: bars(
-      'E5 . G5 . C6 . G5 . E5 . G5 . A5 - G5 .',
-      'F5 . A5 . C6 . A5 . G5 . E5 . D5 - . .',
-      'E5 . G5 . C6 . G5 . E5 . G5 . A5 - B5 .',
-      'C6 . B5 . A5 . G5 . F5 . D5 . C5 - - .'),
+      'D5 F#5 A5 F#5 D6 - A5 - F#5 A5 D6 A5 F#5 - E5 -',
+      'G5 B5 D6 B5 G5 - E5 - F#5 A5 D6 - A5 - F#5 -',
+      'E5 G5 B5 G5 E6 - B5 - G5 B5 E6 B5 G5 - A5 -',
+      'A5 - B5 - C#6 - D6 - E6 - - - . . . .',
+      'D6 . D6 C#6 B5 - A5 - B5 . B5 A5 G5 - F#5 -',
+      'G5 . G5 F#5 E5 - D5 - E5 F#5 G5 A5 B5 - A5 -',
+      'F#5 A5 D6 A5 G5 B5 E6 B5 A5 C#6 E6 C#6 A5 - G5 -',
+      'F#5 - E5 - D5 - - - D6 - - - . . . .'),
     bass: bars(
-      'C3 . C3 . G2 . C3 . A2 . A2 . E2 . A2 .',
-      'F2 . F2 . C3 . F2 . G2 . G2 . D3 . G2 .',
-      'C3 . C3 . G2 . C3 . A2 . A2 . E2 . A2 .',
-      'F2 . F2 . G2 . G2 . C3 . G2 . C3 - - .'),
-    drums: bars('k . h . s . h . k . h . s . h h', 'k . h . s . h . k . h . s . h h', 'k . h . s . h . k . h . s . h h', 'k . h . s . h . k k h . s s s s'),
+      'D2 - D3 - D2 - D3 - D2 - D3 - D2 - D3 -',
+      'G2 - G3 - G2 - G3 - D2 - D3 - D2 - D3 -',
+      'E2 - E3 - E2 - E3 - E2 - E3 - E2 - E3 -',
+      'A2 - A3 - A2 - A3 - A2 - A3 - A2 - A2 -',
+      'D2 - D3 - D2 - D3 - B1 - B2 - B1 - B2 -',
+      'G2 - G3 - G2 - G3 - A2 - A3 - A2 - A3 -',
+      'D2 - D3 - G2 - G3 - A2 - A3 - A2 - A3 -',
+      'D2 - - - A2 - - - D2 - D3 - D2 - . .'),
+    drums: bars(
+      'k . b . s . b h k . b . s . b h', 'k . b . s . b h k k b . s . b h',
+      'k . b . s . b h k . b . s . b h', 'k . b . s . b . k k s . s s s s',
+      'k . b . s . b h k . b . s . b h', 'k . b . s . b h k k b . s . b h',
+      'k . b . s . b h k . b . s . b h', 'k . b . s . . . k . . . s s s s'),
   },
   // TRAIL.EXE — driving A minor, 168 bpm, pumping eighths
   trail: {
@@ -122,6 +134,15 @@ function drum(ctx: AudioContext, dest: AudioNode, k: string, t: number) {
     o.frequency.setValueAtTime(160, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
     g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
     o.connect(g).connect(dest); o.start(t); o.stop(t + 0.16);
+    return;
+  }
+  if (k === 'b') { // sleigh bell: two quick, bright jingles
+    for (const [dt, v] of [[0, 0.16], [0.035, 0.1]] as const) {
+      const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+      src.buffer = noiseBuf(ctx); f.type = 'bandpass'; f.frequency.value = 9500; f.Q.value = 6;
+      g.gain.setValueAtTime(v, t + dt); g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.07);
+      src.connect(f).connect(g).connect(dest); src.start(t + dt); src.stop(t + dt + 0.08);
+    }
     return;
   }
   const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();

@@ -1,7 +1,7 @@
 /* SKI.EXE — endless downhill. ←/→ or A/D steer; touch: hold left/right half. */
 import { type Game, esc, overlay, rand } from './core';
 
-type Cell = { ch: string; k: 'tree' | 'rock' | 'gate' | 'cup' | 'snow' };
+type Cell = { ch: string; k: 'tree' | 'rock' | 'gate' | 'cup' | 'forest' | 'edge' };
 
 export const ski: Game = {
   id: 'ski', name: 'SKI.EXE', blurb: 'downhill · trees, gates, coffee', maxCols: 64, edges: true,
@@ -18,30 +18,44 @@ export const ski: Game = {
     const held = { l: false, r: false };
     const emptyRow = (): (Cell | null)[] => Array(COLS).fill(null);
 
+    // the run: a groomed piste that winds down the mountain and slowly narrows; forest on both sides
+    const pisteCenter = (d: number) => COLS / 2 + COLS * 0.16 * Math.sin(d * 0.028) + COLS * 0.04 * Math.sin(d * 0.071 + 1.3); // max drift stays below steering speed
+    const pisteWidth = (d: number) => Math.max(15, Math.min(COLS - 10, COLS * 0.55 - d / 90));
+    let genD = 0; // distance of the row being generated (rows are generated ahead of the skier)
+
     function genRow(): (Cell | null)[] {
       const row = emptyRow();
-      const density = Math.min(0.09, 0.018 + dist / 7000); // sparse at the top, busier further down
+      const d = genD++;
+      const cen = pisteCenter(d), half = pisteWidth(d) / 2;
+      const inside = Math.min(0.03, 0.004 + d / 14000); // obstacles on the piste: rare at the top, more further down
       for (let c = 0; c < COLS; c++) {
-        const r = Math.random();
-        if (r < density * 0.7) row[c] = { ch: Math.random() < 0.55 ? '^' : '▲', k: 'tree' };
-        else if (r < density) row[c] = { ch: 'o', k: 'rock' };
-        else if (r < density + 0.012) row[c] = { ch: Math.random() < 0.5 ? '.' : ',', k: 'snow' };
+        const off = Math.abs(c - cen) - half;
+        if (off > 0) {
+          // forest: thicker the further from the piste edge
+          if (Math.random() < Math.min(0.55, 0.12 + off * 0.06)) row[c] = { ch: Math.random() < 0.6 ? '^' : '▲', k: 'forest' };
+        } else if (off > -1.2) {
+          if (Math.random() < 0.18) row[c] = { ch: '·', k: 'edge' }; // piste markers
+        } else if (Math.random() < inside) {
+          row[c] = Math.random() < 0.65 ? { ch: '▲', k: 'tree' } : { ch: 'o', k: 'rock' };
+        }
       }
-      if (Math.random() < 0.045) {
-        const gap = 6, l = Math.floor(rand(2, COLS - gap - 3)), rr = l + gap;
+      if (d > 12 && Math.random() < 0.05) {
+        const gap = 6, l = Math.round(cen + rand(-half + 4, half - 4 - gap)), rr = l + gap;
         for (let c = l; c <= rr; c++) row[c] = null;
         row[l] = { ch: '|', k: 'gate' }; row[rr] = { ch: '|', k: 'gate' };
         pendingGate.push({ row: ROWS - 1, l, r: rr });
-      } else if (Math.random() < 0.018) {
-        row[Math.floor(rand(1, COLS - 1))] = { ch: 'c', k: 'cup' };
+      } else if (d > 12 && Math.random() < 0.02) {
+        row[Math.round(cen + rand(-half + 2, half - 2))] = { ch: 'c', k: 'cup' };
       }
       return row;
     }
 
     function reset() {
-      world = Array.from({ length: ROWS }, (_, i) => (i < SKIER_ROW + 3 ? emptyRow() : genRow()));
+      genD = -ROWS; // the rows already on screen are the run above the skier
+      world = Array.from({ length: ROWS }, () => genRow());
+      for (let r = SKIER_ROW - 1; r <= SKIER_ROW + 3; r++) world[r] = world[r].map((c) => (c && c.k !== 'forest' && c.k !== 'edge' ? null : c)); // clear start
       pendingGate = [];
-      x = COLS / 2; dir = 0; dist = 0; bonus = 0; speed = 7; boost = 0; acc = 0; trail = [];
+      x = pisteCenter(-ROWS + SKIER_ROW); dir = 0; dist = 0; bonus = 0; speed = 7; boost = 0; acc = 0; trail = [];
       flash = ''; flashT = 0;
     }
     const say = (t: string) => { flash = t; flashT = 1.1; };
@@ -62,7 +76,7 @@ export const ski: Game = {
       });
       if (!hit) return;
       if (hit.k === 'cup') { bonus += 50; boost = 2.5; say('COFFEE +50'); h.blip?.(); world[SKIER_ROW][col] = null; return; }
-      if (hit.k === 'tree' || hit.k === 'rock' || hit.k === 'gate') {
+      if (hit.k === 'tree' || hit.k === 'rock' || hit.k === 'gate' || hit.k === 'forest') {
         state = 'crash';
         env.saveBest(dist + bonus);
         h.error?.(); h.crash?.(); env.music.over();

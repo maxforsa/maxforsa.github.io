@@ -460,7 +460,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .sk-boom{color:var(--hi);font-weight:700;animation:blinkc .25s steps(1) infinite}
 .sk-trail{color:rgba(var(--rgb),.35)}
 .sk-tree{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow),0 0 1px var(--ac)}
-.sk-rock{color:rgba(var(--rgb),.5)}.sk-snow{color:rgba(var(--rgb),.16)}
+.sk-rock{color:var(--tx);font-weight:700}.sk-forest{color:rgba(var(--rgb),.42)}.sk-edge{color:rgba(var(--rgb),.3)}
 /* two glyphs (skis / twin tracks) squeezed into one character cell */
 .sk-pair{position:relative;display:inline-block;width:1ch}
 .sk-pair i{position:absolute;top:0;font-style:normal}
