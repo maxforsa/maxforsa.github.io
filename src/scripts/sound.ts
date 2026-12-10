@@ -97,6 +97,10 @@ export const sfx = {
 };
 
 /* unlock audio on the first gesture of each page */
+// iOS only lets audio start from a touch *release* or click (not touchstart/pointerdown),
+// so listen to every gesture type and resume on whichever counts on this browser.
 const unlock = () => { if (enabled) ensure()?.resume().catch(() => {}); };
-addEventListener('pointerdown', unlock, { capture: true });
-addEventListener('keydown', unlock, { capture: true });
+for (const type of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'])
+  addEventListener(type, unlock, { capture: true, passive: true });
+// iOS mutes Web Audio when the ring/silent switch is on silent; 'playback' makes it play like media.
+try { const s = (navigator as unknown as { audioSession?: { type: string } }).audioSession; if (s) s.type = 'playback'; } catch {}

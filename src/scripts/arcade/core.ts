@@ -297,7 +297,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     removeEventListener('keydown', onKey, true);
     removeEventListener('keyup', onKey, true);
     el.remove();
-    screen!.classList.remove('leaving'); // page content tunes back in
+    screen!.classList.remove('leaving', 'arcade-on'); // page content tunes back in
+    under.forEach((n) => { n.inert = false; });
     running = false;
     h.onExit?.();
   }
@@ -311,5 +312,9 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
 
   h.channel?.();
   if (!reduce) screen.classList.add('leaving'); // the page flickers off like a channel change
+  // the page underneath must be unreachable while the arcade is open (taps, focus, screen readers)
+  const under = Array.from(screen.querySelectorAll<HTMLElement>('.top, .scroller, .cmd, .out, .dd'));
+  under.forEach((n) => { n.inert = true; });
+  screen.classList.add('arcade-on');
   raf = requestAnimationFrame(frame);
 }

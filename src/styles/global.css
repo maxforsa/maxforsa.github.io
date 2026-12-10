@@ -311,6 +311,9 @@ p{margin:0}
 .sk-msg{color:var(--ac);font-weight:700}.sk-dim{color:var(--dim)}.sk-flash{color:var(--hi);font-weight:700}
 .sk-blink{color:var(--ac);animation:blinkc 1s steps(1) infinite}
 .ski--pre{background:transparent;pointer-events:none}
+/* while the arcade is open the page underneath is hidden and unclickable (it's also inert) */
+.arcade-on :is(.top,.scroller,.cmd,.out,.dd){visibility:hidden;pointer-events:none}
+.arcade-on.leaving :is(.top,.scroller,.cmd){visibility:visible}
 .ski--bare pre{border-color:transparent}
 .sk-static{color:rgba(var(--rgb),.55)}
 .sk-sel{background:var(--ac);color:var(--bg);text-shadow:none;font-weight:700}
