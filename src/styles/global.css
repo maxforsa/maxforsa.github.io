@@ -281,6 +281,39 @@ p{margin:0}
 .grp{margin-bottom:16px}.grp h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:var(--ac);font-weight:500}
 .now{padding:20px 18px 16px;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 26px var(--glow2)}
 .now li{list-style:none;font-size:15px;line-height:1.6;position:relative;padding:3px 0 3px 1.1em}.now ul{margin:0;padding:0}.now li::before{content:'▸';position:absolute;left:0;color:var(--ac)}
+/* ===== experience (git log) ===== */
+.xp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.xp-cv{display:flex;gap:10px;flex-wrap:wrap;padding-bottom:6px}
+.xp-cv .dimpdf{opacity:.6;margin-left:4px;font-size:.85em}
+.xp-profile{max-width:760px;font-size:16px;line-height:1.65;margin:14px 0 30px}
+.xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:48px;align-items:start}
+.xp-log{list-style:none;margin:0;padding:0}
+.xp-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:16px}
+.xp-rail{position:relative}
+.xp-rail::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);transform:translateX(-50%)}
+.xp-rail i{position:absolute;left:50%;top:6px;width:11px;height:11px;border:2px solid var(--ac);background:var(--bg);border-radius:50%;transform:translateX(-50%)}
+.xp-rail i.cur{background:var(--hi);border-color:var(--hi);box-shadow:0 0 10px var(--hi)}
+.xp-body{padding:0 0 34px}
+.xp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:12px;letter-spacing:.08em}
+.xp-hash{color:var(--hi)}.xp-date{color:var(--dim)}.xp-head-ref{color:var(--ac)}
+.xp-org{margin:8px 0 0;font:400 38px/1 'VT323',monospace;color:var(--ac)}
+.xp-role{margin-top:4px;font-size:13px;letter-spacing:.08em;color:var(--tx)}
+.xp-body>p{font-size:15px;line-height:1.6;margin:10px 0 0;max-width:720px}
+.xp-subs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:12px;max-width:720px}
+.xp-subs li{border-left:2px solid var(--line);padding:2px 0 2px 14px}
+.xp-sub-h{font-size:12.5px;letter-spacing:.05em;color:var(--ac)}.xp-sub-h b{font-weight:700}.xp-sub-h span{color:var(--tx)}
+.xp-sub-h em{font-style:normal;color:var(--dim);margin-left:10px}
+.xp-subs p{font-size:14.5px;line-height:1.6;margin:4px 0 0}
+.xp-body .tags{margin-top:12px}
+.xp-item.edu .xp-org{font-size:32px}
+.xp-root{font-size:12px;color:var(--dim);letter-spacing:.1em;padding-left:6px}
+.xp-side{display:grid;gap:26px;position:sticky;top:0}
+.xp-card{padding:22px 18px 16px}
+.xp-lang{margin:0}.xp-lang div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.xp-lang dt{color:var(--ac)}.xp-lang dd{margin:0;color:var(--dim)}
+.xp-cvcard p{font-size:14px;margin:0 0 12px}.xp-cvbtns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:960px){.xp{grid-template-columns:minmax(0,1fr)}.xp-side{position:static}}
+@media (max-width:720px){.xp-org{font-size:32px}.xp-item{grid-template-columns:18px minmax(0,1fr);gap:12px}.xp-cv .pill{flex:1 1 auto;text-align:center}}
 .tl{display:flex;flex-direction:column;gap:0;max-width:860px}
 .tl .it{display:grid;grid-template-columns:150px 1fr;gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
 .tl .yr{font-size:14px;color:var(--ac)}.tl h3{margin:0;font:400 32px/1 'VT323',monospace;color:var(--ac)}.tl p{font-size:15px;line-height:1.55;margin-top:6px}
