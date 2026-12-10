@@ -43,6 +43,44 @@ function init(root: HTMLElement) {
   const ov = document.getElementById('geo-ov')!, status = document.getElementById('geo-status')!;
   const coord = document.getElementById('geo-coord')!, zoomRo = document.getElementById('geo-zoom')!;
   const card = document.getElementById('geo-card')!;
+  const section = root.closest('.geo')!;
+
+  /* ----- phones: inline map is passive (page scrolls over it); tapping opens a fullscreen, interactive map ----- */
+  const touchUI = () => matchMedia('(hover: none) and (pointer: coarse)').matches;
+  let full = false, home: { parent: Node; next: Node | null } | null = null;
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button'; closeBtn.className = 'geo-close'; closeBtn.textContent = '✕ CLOSE';
+  const tapHint = document.createElement('div');
+  tapHint.className = 'geo-taphint'; tapHint.textContent = '⤢ TAP TO EXPLORE';
+  const chips = document.createElement('div');
+  chips.className = 'geo-chips';
+  chips.innerHTML = PINNED.map((p) => {
+    const i = JOURNEY.indexOf(p);
+    const n = p.kind === 'life' ? String(i + 1) : p.kind === 'next' ? '◎' : '⚑';
+    return `<button type="button" data-poi="${p.id}" class="k-${p.kind}"><i>${n}</i>${p.name}</button>`;
+  }).join('');
+  root.append(closeBtn, tapHint, chips);
+  function openFull() {
+    if (full) return;
+    full = true;
+    home = { parent: root.parentNode!, next: root.nextSibling };
+    document.body.appendChild(root); // out of the CRT screen so nothing (glitches, transforms) affects it
+    root.classList.add('geo-full');
+    document.documentElement.classList.add('geo-locked');
+    try { history.pushState({ geoFull: 1 }, ''); } catch {}
+    draw();
+  }
+  function closeFull(fromHistory = false) {
+    if (!full) return;
+    full = false;
+    root.classList.remove('geo-full');
+    document.documentElement.classList.remove('geo-locked');
+    if (home) home.parent.insertBefore(root, home.next);
+    if (!fromHistory && history.state?.geoFull) history.back();
+    draw();
+  }
+  addEventListener('popstate', () => { if (full) closeFull(true); });
+  closeBtn.addEventListener('click', (e) => { e.stopPropagation(); closeFull(); });
   const NS = 'http://www.w3.org/2000/svg';
   const reduce = () => document.documentElement.dataset.motion === 'reduce';
 
@@ -160,7 +198,7 @@ function init(root: HTMLElement) {
   /* ----- info card ----- */
   function openCard(id: string | null) {
     selected = id;
-    document.querySelectorAll<HTMLElement>('.geo-tl [data-poi]').forEach((b) => b.classList.toggle('sel', b.dataset.poi === id));
+    document.querySelectorAll<HTMLElement>('.geo-tl [data-poi], .geo-chips [data-poi]').forEach((b) => b.classList.toggle('sel', b.dataset.poi === id));
     const p = PLACES.find((x) => x.id === id);
     root.classList.toggle('carded', !!p);
     if (!p) { card.hidden = true; draw(); return; }
@@ -244,9 +282,10 @@ function init(root: HTMLElement) {
   const ptrs = new Map<number, [number, number]>();
   let pinch0 = 0, moved = false;
   root.addEventListener('pointerdown', (e) => {
-    if ((e.target as HTMLElement).closest('button, .geo-card')) return;
+    // drags may start anywhere on the map — even on a pin (a tap without movement still opens it)
+    if ((e.target as HTMLElement).closest('.geo-ctl, .geo-close, .geo-chips, .geo-card')) return;
+    if (touchUI() && !full) return; // inline on a phone: let the page scroll; a tap opens fullscreen
     ptrs.set(e.pointerId, local(e)); moved = false;
-    root.setPointerCapture(e.pointerId);
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     root.classList.add('dragging');
   });
@@ -254,7 +293,7 @@ function init(root: HTMLElement) {
     const p = local(e);
     if (!ptrs.has(e.pointerId)) { if (e.pointerType === 'mouse') { cursor = toGeo(...p); if (!locked) draw(); } return; }
     const prev = ptrs.get(e.pointerId)!; ptrs.set(e.pointerId, p);
-    if (!moved && Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 0.5) { moved = true; takeOver(); }
+    if (!moved && Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 0.5) { moved = true; takeOver(); try { root.setPointerCapture(e.pointerId); } catch {} }
     if (ptrs.size === 1) {
       view.lon -= ((p[0] - prev[0]) / W) * view.span; view.lat += ((p[1] - prev[1]) / H) * latRange();
       clampView(); draw();
@@ -278,17 +317,26 @@ function init(root: HTMLElement) {
     else if (k === 'ArrowRight') { takeOver(); view.lon += view.span * pan; }
     else if (k === 'ArrowUp') { takeOver(); view.lat += latRange() * pan; }
     else if (k === 'ArrowDown') { takeOver(); view.lat -= latRange() * pan; }
+    else if (k === 'Escape' && full) closeFull();
     else if (k === 'Escape' && selected) openCard(null);
     else handled = false;
     if (handled) { e.preventDefault(); e.stopPropagation(); clampView(); draw(); }
   });
 
-  // pins, timeline entries, zoom buttons, header buttons
-  root.closest('.geo')!.addEventListener('click', (e) => {
+  // pins, chips, timeline entries, zoom buttons, header buttons
+  function onClick(e: Event) {
     const t = e.target as HTMLElement;
-    if (t.closest('.gc-x')) return;
+    if (moved && root.contains(t) && !t.closest('.geo-ctl, .geo-close, .geo-chips, .geo-card')) { moved = false; return; }
+    if (t.closest('.gc-x, .geo-close')) return;
+    const inMap = root.contains(t);
+    if (inMap && touchUI() && !full) { // inline on a phone: any tap opens the fullscreen map (and a tapped pin too)
+      openFull();
+      const poi = t.closest<HTMLElement>('[data-poi]');
+      if (poi) goTo(poi.dataset.poi!);
+      return;
+    }
     const poi = t.closest<HTMLElement>('[data-poi]');
-    if (poi) { goTo(poi.dataset.poi!); return; }
+    if (poi) { if (touchUI() && !full) openFull(); goTo(poi.dataset.poi!); return; }
     const z = t.closest<HTMLElement>('[data-zoom]');
     if (z) {
       const v = z.dataset.zoom!;
@@ -297,7 +345,9 @@ function init(root: HTMLElement) {
       else if (v === 'out') { takeOver(); zoomAt(W / 2, H / 2, 1 / 0.6); }
       else jump(v as keyof typeof REGIONS);
     }
-  });
+  }
+  root.addEventListener('click', onClick);
+  section.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) onClick(e); });
 
   new ResizeObserver(() => draw()).observe(root);
   // live local time in Gothenburg
