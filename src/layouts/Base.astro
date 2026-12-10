@@ -74,12 +74,14 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
           <label for="cmd-input"><span class="pu">max@portfolio</span><span class="pd"> ~ </span><span class="ps">$</span></label>
           <input id="cmd-input" type="text" placeholder="type a command — try help" aria-label="Command" aria-keyshortcuts="/ Control+K Meta+K" enterkeyhint="go" autocapitalize="off" />
           <span class="kbdhint" aria-hidden="true">press <kbd>/</kbd></span>
+          <span class="menuhint" aria-hidden="true">☰ MENU</span>
         </div>
         <nav class="chips" aria-label="Main">
           {nav.map((n) => (
             <a class="chip" href={n.href} aria-current={active === n.label ? 'page' : undefined}><b class="kb">{n.k}</b>{n.label}</a>
           ))}
           <button type="button" class="chip" data-cmd="help"><b class="kb">?</b>help</button>
+          <button type="button" class="chip chip-games" data-cmd="games">▶ games</button>
         </nav>
       </form>
 

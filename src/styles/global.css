@@ -68,6 +68,8 @@ p{margin:0}
 .kbdhint{flex:none;margin-left:12px;font-size:12px;color:var(--dim);letter-spacing:.06em;white-space:nowrap;transition:opacity .15s}
 .kbdhint kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border:1px solid var(--line);color:var(--ac);font:500 12px 'JetBrains Mono',monospace;text-align:center}
 .prompt:focus-within .kbdhint{opacity:0}
+.menuhint,.chip-games{display:none}
+@media (max-width:720px){.menuhint{display:inline}.chip-games{display:flex}}
 @media (hover:none),(max-width:720px){.kbdhint{display:none}}
 .chips{display:flex;gap:8px;flex:none}
 .chip{font:500 13px 'JetBrains Mono',monospace;color:var(--tx);border:1px solid var(--line);padding:0 12px;height:32px;display:flex;align-items:center;gap:8px;cursor:pointer;background:transparent;text-shadow:inherit}
@@ -529,12 +531,19 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
   .chipbtn{width:36px;height:36px;padding:0;justify-content:center;letter-spacing:0}
   .chipbtn .ic{width:21px;height:21px}
   .chipbtn .lbl{display:none}
-  .scroller{padding-bottom:230px}
+  .scroller{padding-bottom:110px}
   .cmd{position:absolute;left:0;right:0;bottom:0;margin:0;padding:26px 14px 16px;flex-wrap:wrap;gap:10px;z-index:4;background:linear-gradient(to bottom,transparent,var(--bg) 24px);border-top:0}
   .cmd .prompt{flex:1 1 100%;border:1px solid var(--line);background:var(--panel);padding:0 12px;height:44px;font-size:14px}
   .cmd .prompt input{font-size:15px}
-  .chips{width:100%;overflow-x:auto;gap:8px;padding-bottom:2px}.chip{height:44px;flex:none}
-  .out{left:14px;right:14px;bottom:150px}
+  /* console = just the prompt; the menu expands above it while the prompt is focused */
+  .chips{display:none;width:100%;grid-template-columns:1fr 1fr;gap:8px;order:-1;padding:12px 0 4px}
+  .chip{height:48px;justify-content:center;font-size:14px}
+  .cmd.open{background:var(--bg);box-shadow:0 -18px 40px rgba(0,0,0,.6);border-top:1px solid var(--line);padding-top:6px}
+  .cmd.open .chips{display:grid;animation:menuUp .18s ease-out both}
+  @keyframes menuUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .menuhint{flex:none;margin-left:8px;font-size:11px;letter-spacing:.12em;color:var(--dim)}
+  .cmd.open .menuhint{color:var(--ac)}
+  .out{left:14px;right:14px;bottom:86px}
   .dd{left:14px;right:14px;top:auto;bottom:14px;width:auto;max-width:none;position:fixed}
   [data-fx=full] .scan{opacity:.55}[data-fx=full] .grain{opacity:.05}
   .tl .it{grid-template-columns:1fr;gap:4px}

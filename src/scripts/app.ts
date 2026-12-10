@@ -240,6 +240,14 @@ function matrix() {
 
 form.addEventListener('submit', (e) => { e.preventDefault(); const v = input.value; input.value = ''; run(v); });
 $$('[data-cmd]').forEach((b) => b.addEventListener('click', () => run(b.dataset.cmd!)));
+// phones: the console is just the prompt — focusing it expands the menu above it
+const chipNav = form.querySelector<HTMLElement>('.chips');
+const setOpen = (o: boolean) => form.classList.toggle('open', o);
+input.addEventListener('focus', () => setOpen(true));
+input.addEventListener('blur', () => setTimeout(() => { if (!form.contains(document.activeElement)) setOpen(false); }, 120));
+chipNav?.addEventListener('pointerdown', (e) => e.preventDefault()); // keep focus in the prompt so the tap isn't lost
+chipNav?.addEventListener('click', () => { setOpen(false); input.blur(); });
+document.addEventListener('pointerdown', (e) => { if (form.classList.contains('open') && !form.contains(e.target as Node)) { setOpen(false); input.blur(); } });
 input.addEventListener('keydown', (e) => {
   if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Delete') sfx.key();
   if (e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = history[hi] ?? ''; }
