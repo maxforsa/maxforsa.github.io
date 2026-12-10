@@ -11,6 +11,7 @@ interface Props { title?: string; path: string; active?: string; description?: s
 const { title, path, active = '', description = site.positioning } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const back = here === '/' ? null : /^\/work\/.+/.test(here) ? '/work' : '/';
+const page = here === '/' ? 'home' : here === '/work' ? 'work' : 'sub';
 const fullTitle = title ? `${title} — ${site.name}` : `${site.name} — ${site.role}`;
 const nav = [
   { k: '1', label: 'work', href: '/work' },
@@ -63,7 +64,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
       </header>
 
       <div class="scroller" id="scroller" tabindex="-1">
-        <main id="main" tabindex="-1"><slot /></main>
+        <main id="main" tabindex="-1" data-page={page}><slot /></main>
       </div>
 
       <section id="out" class="out card" role="log" aria-live="polite" hidden></section>
