@@ -73,7 +73,40 @@ const groups = [
       </div>
     </div>
   </section>
+
+  <section class="card geo" aria-labelledby="geo-h">
+    <span class="ct" id="geo-h">location.sys</span>
+    <div class="geo-head">
+      <span>BASE: GÖTEBORG, SVERIGE</span>
+      <span class="geo-btns" role="group" aria-label="Map zoom">
+        <button type="button" data-zoom="eur">EUR</button><button type="button" data-zoom="swe">SWE</button><button type="button" data-zoom="gbg">GBG</button><button type="button" data-zoom="replay" aria-label="Replay zoom">↻</button>
+      </span>
+    </div>
+    <div class="geo-body">
+    <div class="geo-map" id="geo-map" role="img" aria-label="Map zooming from Europe to Gothenburg, Sweden — 57.7089° N, 11.9746° E">
+      <svg id="geo-svg" preserveAspectRatio="none" aria-hidden="true"><g id="geo-grat"></g><g id="geo-lv"></g></svg>
+      <div class="geo-ov" id="geo-ov" aria-hidden="true"></div>
+      <div class="geo-ro tl" id="geo-status" aria-hidden="true">SCANNING…</div>
+      <div class="geo-ro bl" id="geo-coord" aria-hidden="true"></div>
+      <div class="geo-ro br" id="geo-zoom" aria-hidden="true"></div>
+    </div>
+    <dl class="geo-tel">
+      <div><dt>TARGET</dt><dd>GÖTEBORG</dd></div>
+      <div><dt>COUNTRY</dt><dd>SVERIGE · SE</dd></div>
+      <div><dt>LAT</dt><dd>57.7089° N</dd></div>
+      <div><dt>LON</dt><dd>11.9746° E</dd></div>
+      <div><dt>LOCAL TIME</dt><dd id="geo-time">--:--:--</dd></div>
+      <div><dt>STATUS</dt><dd class="live"><i></i>ON BASE · TAKING PROJECTS</dd></div>
+      <p class="sans dim">Sweden's west coast: harbour city at the mouth of the Göta älv, archipelago to the west, trails and lakes everywhere else.</p>
+    </dl>
+    </div>
+    <div class="geo-foot">map data: Natural Earth · public domain</div>
+  </section>
 </Base>
+
+<script>
+  import '../scripts/map.ts';
+</script>
 
 <script>
   // show the detail for whichever stat is selected (arrow keys, hover, tap or focus)
