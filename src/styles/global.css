@@ -83,7 +83,7 @@ p{margin:0}
 
 /* ===== cards, buttons, tags ===== */
 .card{position:relative;border:1px solid var(--line);background:var(--panel)}
-.ct{position:absolute;top:-9px;left:14px;background:var(--bg);padding:0 8px;font:500 12px 'JetBrains Mono',monospace;color:var(--ac);letter-spacing:.1em;text-transform:uppercase}
+.ct{position:absolute;z-index:5;top:-9px;left:14px;background:var(--bg);padding:0 8px;font:500 12px 'JetBrains Mono',monospace;color:var(--ac);letter-spacing:.1em;text-transform:uppercase}
 .tag{font:500 12px 'JetBrains Mono',monospace;color:var(--dim);border:1px solid rgba(var(--rgb),.28);padding:2px 7px;white-space:nowrap}
 .pill{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:.04em;border:1px solid var(--ac);color:var(--ac);background:transparent;cursor:pointer;text-shadow:inherit}
 .pill.fill{background:var(--ac);color:var(--bg);text-shadow:none}
