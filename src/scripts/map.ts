@@ -1,29 +1,38 @@
-/* location.sys — vector map on /about that scans Europe, then zooms to Sweden and locks onto Gothenburg.
- * Geometry: Natural Earth (public domain), pre-clipped/simplified into src/data/geo.json at three
- * resolutions. Equirectangular projection with cos(57.7°) x-scaling; units are 1/1000 degree. */
+/* location.sys — interactive vector map on /about.
+ * Plays an intro (Europe → Sweden → lock on Gothenburg), then it's yours: drag to pan, wheel/pinch/±
+ * to zoom, double-click to zoom in, arrows/± when focused. Life pins + a journey line, race flags,
+ * timeline buttons that fly to a place and open its card.
+ * Geometry: Natural Earth (public domain) — eur/swe levels bundled (src/data/geo.json), all-Sweden
+ * 10m detail lazy-loaded the first time you zoom in (src/data/geo-detail.json).
+ * Projection: equirectangular with cos(57.7°) x-scaling; units are 1/1000 degree. */
 import geo from '../data/geo.json';
+import { PLACES, LIFE, type Place } from '../data/places';
 
 const HOME = { lon: 11.9746, lat: 57.7089 };
 const K = geo.meta.k, Q = geo.meta.q;
 const X = (lon: number) => lon * K * Q, Y = (lat: number) => -lat * Q;
 type View = { lon: number; lat: number; span: number }; // span = visible degrees of longitude
-// each level frames a region (centre + lon/lat extent); fit() turns that into a span for the map's aspect
-const REGIONS: Record<'eur' | 'swe' | 'gbg', { lon: number; lat: number; lonR: number; latR: number }> = {
+const REGIONS = {
   eur: { lon: 10, lat: 54, lonR: 48, latR: 30 },
-  swe: { lon: 15.5, lat: 61.2, lonR: 15, latR: 12.5 },
+  swe: { lon: 16.5, lat: 61.6, lonR: 17, latR: 13.6 },
   gbg: { lon: HOME.lon, lat: HOME.lat, lonR: 0.9, latR: 0.5 },
 };
+const MIN_SPAN = 0.12, MAX_SPAN = 110;
 // listed in label priority: when labels would overlap, the earlier one wins
 const CITIES: { n: string; lon: number; lat: number; max: number; min?: number }[] = [
-  { n: 'OSLO', lon: 10.75, lat: 59.91, max: 99, min: 3 }, { n: 'STOCKHOLM', lon: 18.07, lat: 59.33, max: 99, min: 3 },
-  { n: 'KØBENHAVN', lon: 12.57, lat: 55.68, max: 99, min: 3 }, { n: 'HELSINKI', lon: 24.94, lat: 60.17, max: 99, min: 8 },
+  { n: 'OSLO', lon: 10.75, lat: 59.91, max: 99, min: 2 }, { n: 'STOCKHOLM', lon: 18.07, lat: 59.33, max: 99, min: 2 },
+  { n: 'KØBENHAVN', lon: 12.57, lat: 55.68, max: 99, min: 2 }, { n: 'HELSINKI', lon: 24.94, lat: 60.17, max: 99, min: 6 },
+  { n: 'MALMÖ', lon: 13.0, lat: 55.6, max: 8, min: 0.5 }, { n: 'UMEÅ', lon: 20.26, lat: 63.83, max: 12, min: 1 },
   { n: 'LONDON', lon: -0.13, lat: 51.51, max: 99, min: 20 }, { n: 'PARIS', lon: 2.35, lat: 48.86, max: 99, min: 20 },
   { n: 'BERLIN', lon: 13.4, lat: 52.52, max: 99, min: 12 }, { n: 'MADRID', lon: -3.7, lat: 40.42, max: 99, min: 30 },
   { n: 'ROMA', lon: 12.5, lat: 41.9, max: 99, min: 30 }, { n: 'WARSZAWA', lon: 21.01, lat: 52.23, max: 99, min: 20 },
-  { n: 'MALMÖ', lon: 13.0, lat: 55.6, max: 25 }, { n: 'ÅRE', lon: 13.08, lat: 63.4, max: 25 },
   { n: 'KUNGÄLV', lon: 11.98, lat: 57.87, max: 3 }, { n: 'KUNGSBACKA', lon: 12.08, lat: 57.49, max: 3 },
   { n: 'LERUM', lon: 12.27, lat: 57.77, max: 3 }, { n: 'ALINGSÅS', lon: 12.53, lat: 57.93, max: 3 },
+  { n: 'FALSTERBO', lon: 12.82, lat: 55.4, max: 2 }, { n: 'HÖLLVIKEN', lon: 12.95, lat: 55.42, max: 2 },
+  { n: 'BODEN', lon: 21.69, lat: 65.83, max: 3 }, { n: 'PITEÅ', lon: 21.48, lat: 65.32, max: 4 },
 ];
+const PINNED = PLACES.filter((p) => p.lon !== undefined && p.lat !== undefined) as (Place & { lon: number; lat: number })[];
+const JOURNEY = LIFE.filter((p) => p.lon !== undefined) as (Place & { lon: number; lat: number })[];
 
 const root = document.getElementById('geo-map');
 if (root) init(root);
@@ -33,49 +42,69 @@ function init(root: HTMLElement) {
   const gratG = svg.querySelector('#geo-grat')!, lvG = svg.querySelector('#geo-lv')!;
   const ov = document.getElementById('geo-ov')!, status = document.getElementById('geo-status')!;
   const coord = document.getElementById('geo-coord')!, zoomRo = document.getElementById('geo-zoom')!;
+  const card = document.getElementById('geo-card')!;
   const NS = 'http://www.w3.org/2000/svg';
   const reduce = () => document.documentElement.dataset.motion === 'reduce';
 
-  // build the three resolution layers once
+  /* ----- geometry layers ----- */
   const layers: Record<string, SVGGElement> = {};
-  for (const [name, kinds] of Object.entries(geo.levels)) {
+  function addLevel(name: string, kinds: Record<string, string[]>) {
     const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'lv'); layers[name] = g;
-    for (const [kind, paths] of Object.entries(kinds as Record<string, string[]>)) {
-      for (const d of paths) {
-        const p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', d); p.setAttribute('class', `g-${kind}`); p.setAttribute('vector-effect', 'non-scaling-stroke');
-        g.appendChild(p);
-      }
+    for (const [kind, paths] of Object.entries(kinds)) for (const d of paths) {
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('class', `g-${kind}`); p.setAttribute('vector-effect', 'non-scaling-stroke');
+      g.appendChild(p);
     }
     lvG.appendChild(g);
   }
-  // fade between resolutions by zoom (span in degrees of longitude)
-  const ramp = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
-  const levelAlpha = (s: number) => ({ eur: ramp(s, 14, 22), swe: Math.min(ramp(s, 2.6, 4.2), 1 - ramp(s, 24, 34)), gbg: 1 - ramp(s, 3, 4.5) });
+  for (const [name, kinds] of Object.entries(geo.levels)) addLevel(name, kinds as Record<string, string[]>);
+  // journey line through the life places, in order
+  const journey = document.createElementNS(NS, 'path');
+  journey.setAttribute('d', JOURNEY.map((p, i) => `${i ? 'L' : 'M'}${X(p.lon)},${Y(p.lat)}`).join(''));
+  journey.setAttribute('class', 'g-journey'); journey.setAttribute('vector-effect', 'non-scaling-stroke');
+  svg.appendChild(journey);
 
-  let W = root.clientWidth, H = root.clientHeight;
+  let detail: 'no' | 'loading' | 'yes' = 'no';
+  function needDetail() {
+    if (detail !== 'no') return;
+    detail = 'loading';
+    import('../data/geo-detail.json').then((m) => { addLevel('det', (m.default as { det: Record<string, string[]> }).det); detail = 'yes'; draw(); }).catch(() => { detail = 'no'; });
+  }
+  const ramp = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
+  const alpha = (s: number): Record<string, number> => detail === 'yes'
+    ? { eur: ramp(s, 14, 22), swe: Math.min(ramp(s, 1.4, 2.4), 1 - ramp(s, 24, 34)), det: 1 - ramp(s, 1.6, 2.6) }
+    : { eur: ramp(s, 14, 22), swe: 1 - ramp(s, 24, 34) };
+
+  /* ----- view ----- */
+  let W = root.clientWidth || 1, H = root.clientHeight || 1;
   const fit = (k: keyof typeof REGIONS): View => { const r = REGIONS[k]; return { lon: r.lon, lat: r.lat, span: Math.max(r.lonR, (r.latR * (W / H)) / K) }; };
-  let view: View = fit('eur'), locked = false, typed = 0;
+  let view: View = fit('eur'), locked = false, typed = 0, selected: string | null = null, cursor: [number, number] | null = null;
+  const latRange = (v = view) => v.span * K * (H / W);
+  const toGeo = (px: number, py: number): [number, number] => [view.lon + (px / W - 0.5) * view.span, view.lat - (py / H - 0.5) * latRange()];
+  const clampView = () => {
+    view.span = Math.max(MIN_SPAN, Math.min(MAX_SPAN, view.span));
+    view.lon = Math.max(-30, Math.min(50, view.lon)); view.lat = Math.max(30, Math.min(72, view.lat));
+  };
 
   function draw() {
-    W = root.clientWidth; H = root.clientHeight;
+    W = root.clientWidth || 1; H = root.clientHeight || 1;
+    if (view.span < 6) needDetail();
     const vw = X(view.span) - X(0), vh = vw * (H / W);
     const vx = X(view.lon) - vw / 2, vy = Y(view.lat) - vh / 2;
     svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
-    const a = levelAlpha(view.span);
-    for (const [k, g] of Object.entries(layers)) { const o = a[k as keyof typeof a]; g.style.opacity = String(o); g.style.display = o < 0.02 ? 'none' : ''; }
+    const a = alpha(view.span);
+    for (const [k, g] of Object.entries(layers)) { const o = a[k] ?? 0; g.style.opacity = String(o); g.style.display = o < 0.02 ? 'none' : ''; }
+    journey.style.opacity = String(view.span < 0.6 ? 0.35 : 1);
 
     const sx = (lon: number) => ((X(lon) - vx) / vw) * W, sy = (lat: number) => ((Y(lat) - vy) / vh) * H;
     const lon0 = view.lon - view.span / 2, lon1 = view.lon + view.span / 2;
-    const latSpan = vh / Q, lat1 = view.lat + latSpan / 2, lat0 = view.lat - latSpan / 2;
+    const lr = vh / Q, lat1 = view.lat + lr / 2, lat0 = view.lat - lr / 2;
 
-    // graticule (adaptive step) + edge labels
-    const step = view.span > 30 ? 10 : view.span > 9 ? 2 : view.span > 2.5 ? 0.5 : 0.1;
-    const dec = step < 1 ? (step < 0.5 ? 1 : 1) : 0;
-    let grat = '', html = '';
-    // label every n-th grid line so labels never collide on narrow maps
-    const px = (step / view.span) * W, every = Math.max(1, Math.ceil(52 / px)), everyLat = Math.max(1, Math.ceil(22 / ((step * Q / vh) * H)));
-    let n = 0;
+    // graticule (adaptive step); label every n-th line so labels never collide
+    const step = view.span > 30 ? 10 : view.span > 9 ? 2 : view.span > 2.5 ? 0.5 : view.span > 0.6 ? 0.1 : 0.05;
+    const dec = step >= 1 ? 0 : step >= 0.1 ? 1 : 2;
+    const every = Math.max(1, Math.ceil(52 / ((step / view.span) * W))), everyLat = Math.max(1, Math.ceil(22 / ((step / lr) * H)));
+    let grat = '', html = '', n = 0;
     for (let lo = Math.ceil(lon0 / step) * step; lo <= lon1; lo += step, n++) {
       grat += `M${X(lo)},${vy}v${vh}`;
       const x = sx(lo); if (n % every === 0 && x > 28 && x < W - 40) html += `<span class="g-lbl lon" style="left:${x}px">${Math.abs(lo).toFixed(dec)}°${lo >= 0 ? 'E' : 'W'}</span>`;
@@ -83,36 +112,62 @@ function init(root: HTMLElement) {
     n = 0;
     for (let la = Math.ceil(lat0 / step) * step; la <= lat1; la += step, n++) {
       grat += `M${vx},${Y(la)}h${vw}`;
-      const y = sy(la); if (n % everyLat === 0 && y > 24 && y < H - 64) html += `<span class="g-lbl lat" style="top:${y}px">${la.toFixed(dec)}°N</span>`;
+      const y = sy(la); if (n % everyLat === 0 && y > 110 && y < H - 64) html += `<span class="g-lbl lat" style="top:${y}px">${la.toFixed(dec)}°N</span>`;
     }
     gratG.innerHTML = `<path d="${grat}" class="g-grat" vector-effect="non-scaling-stroke"/>`;
 
-    // cities for this zoom level (skip any label that would overlap one already placed, or the lat labels)
     const placed: [number, number, number, number][] = [[W - 64, 0, W, H]];
+    const free = (b: [number, number, number, number]) => !placed.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
+    // pins (always shown; labels only where they fit)
+    let pins = '';
+    PINNED.forEach((p) => {
+      const x = sx(p.lon), y = sy(p.lat);
+      if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
+      const idx = JOURNEY.indexOf(p);
+      const glyph = p.kind === 'life' ? String(idx + 1) : p.kind === 'next' ? '◎' : '⚑';
+      const lw = p.name.length * 7.4 + 22, box: [number, number, number, number] = [x + 10, y - 9, x + 10 + lw, y + 9];
+      const showLbl = selected === p.id || (free(box) && x + 10 + lw < W - 4);
+      if (showLbl) placed.push(box);
+      pins += `<button type="button" class="g-pin k-${p.kind}${selected === p.id ? ' sel' : ''}" data-poi="${p.id}" style="left:${x}px;top:${y}px" aria-label="${p.year} ${p.name}"><i>${glyph}</i>${showLbl ? `<em>${p.name}</em>` : ''}</button>`;
+      placed.push([x - 9, y - 9, x + 9, y + 9]);
+    });
+    // cities for this zoom level
     for (const c of CITIES) {
       if (view.span > c.max || (c.min !== undefined && view.span < c.min)) continue;
-      const x = sx(c.lon), y = sy(c.lat);
-      const lw = c.n.length * 7.4 + 18; // keep the whole label inside the map, clear of the readouts and the home tag
+      const x = sx(c.lon), y = sy(c.lat), lw = c.n.length * 7.4 + 18;
       if (x < 6 || x + lw > W - 6 || y < 12 || y > H - 56) continue;
-      const hx0 = sx(HOME.lon), hy0 = sy(HOME.lat);
-      if (locked && Math.abs(y - hy0) < 30 && x + lw > hx0 && x < hx0 + 150) continue;
       const box: [number, number, number, number] = [x - 4, y - 9, x + lw, y + 9];
-      if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
+      if (!free(box)) continue;
       placed.push(box);
       html += `<span class="g-city" style="left:${x}px;top:${y}px"><i></i>${c.n}</span>`;
     }
-    // home: crosshair + pulsing marker (+ label once locked)
-    const hx = sx(HOME.lon), hy = sy(HOME.lat);
-    html += `<span class="g-xh h" style="top:${hy}px"></span><span class="g-xh v" style="left:${hx}px"></span>`;
-    html += `<span class="g-home${locked ? ' on' : ''}" style="left:${hx}px;top:${hy}px"><i></i><b></b>${locked ? '<em>GÖTEBORG</em>' : ''}</span>`;
-    ov.innerHTML = html;
+    // lock-on crosshair (intro / GBG button)
+    if (locked) {
+      const hx = sx(HOME.lon), hy = sy(HOME.lat);
+      html += `<span class="g-xh h" style="top:${hy}px"></span><span class="g-xh v" style="left:${hx}px"></span><span class="g-home on" style="left:${hx}px;top:${hy}px"><b></b></span>`;
+    }
+    ov.innerHTML = html + pins;
 
     // readouts
     const kmPerPx = (view.span * 111.32 * Math.cos((view.lat * Math.PI) / 180)) / W;
-    const km = kmPerPx * 90, nice = km > 100 ? Math.round(km / 100) * 100 : km > 10 ? Math.round(km / 10) * 10 : Math.max(1, Math.round(km));
+    const km = kmPerPx * 90, nice = km > 100 ? Math.round(km / 100) * 100 : km > 10 ? Math.round(km / 10) * 10 : km > 1 ? Math.round(km) : Math.max(0.1, Math.round(km * 10) / 10);
     zoomRo.innerHTML = `<span class="bar" style="width:${Math.round(nice / kmPerPx)}px"></span>${nice} km · ZOOM ×${Math.max(1, Math.round(fit('eur').span / view.span))}`;
     const full = `${HOME.lat.toFixed(4)}° N  ${HOME.lon.toFixed(4)}° E`;
-    coord.textContent = locked ? full.slice(0, typed) + (typed < full.length ? '█' : '') : `${view.lat.toFixed(2)}° N  ${view.lon.toFixed(2)}° E`;
+    if (locked) coord.textContent = full.slice(0, typed) + (typed < full.length ? '█' : '');
+    else { const [lo, la] = cursor ?? [view.lon, view.lat]; coord.textContent = `${cursor ? '⌖ ' : ''}${la.toFixed(view.span < 2 ? 4 : 2)}° N  ${lo.toFixed(view.span < 2 ? 4 : 2)}° E`; }
+  }
+
+  /* ----- info card ----- */
+  function openCard(id: string | null) {
+    selected = id;
+    document.querySelectorAll<HTMLElement>('.geo-tl [data-poi]').forEach((b) => b.classList.toggle('sel', b.dataset.poi === id));
+    const p = PLACES.find((x) => x.id === id);
+    root.classList.toggle('carded', !!p);
+    if (!p) { card.hidden = true; draw(); return; }
+    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
+    card.hidden = false;
+    card.querySelector('.gc-x')!.addEventListener('click', () => openCard(null));
+    draw();
   }
 
   /* ----- animation ----- */
@@ -121,6 +176,7 @@ function init(root: HTMLElement) {
   const sleep = (ms: number, my: number) => new Promise<boolean>((r) => setTimeout(() => r(my === token), ms));
   function flyTo(to: View, ms: number, my: number) {
     const from = { ...view }, l0 = Math.log(from.span), l1 = Math.log(to.span), t0 = performance.now();
+    if (reduce()) { view = { ...to }; draw(); return Promise.resolve(my === token); }
     return new Promise<boolean>((res) => {
       const step = (now: number) => {
         if (my !== token) return res(false);
@@ -132,32 +188,116 @@ function init(root: HTMLElement) {
       requestAnimationFrame(step);
     });
   }
+  const setStatus = (t: string, ok = false) => { status.textContent = t; status.classList.toggle('ok', ok); };
   async function lockOn(my: number) {
-    locked = true; typed = 0; status.textContent = 'LOCKED ▸ HOME BASE'; status.classList.add('ok');
+    locked = true; typed = 0; setStatus('LOCKED ▸ HOME BASE', true);
     const full = `${HOME.lat.toFixed(4)}° N  ${HOME.lon.toFixed(4)}° E`;
     while (typed < full.length) { if (!(await sleep(reduce() ? 0 : 38, my))) return; typed++; draw(); }
   }
   async function sequence() {
-    const my = ++token; locked = false; status.classList.remove('ok');
-    if (reduce()) { view = fit('gbg'); draw(); typed = 99; locked = true; status.textContent = 'LOCKED ▸ HOME BASE'; status.classList.add('ok'); draw(); return; }
-    view = fit('eur'); status.textContent = 'SCANNING EUROPE…'; draw();
+    const my = ++token; locked = false; openCard(null);
+    if (reduce()) { view = fit('gbg'); draw(); await lockOn(my); return; }
+    view = fit('eur'); setStatus('SCANNING EUROPE…'); draw();
     if (!(await sleep(1300, my))) return;
-    status.textContent = 'ACQUIRING ▸ SVERIGE…';
+    setStatus('ACQUIRING ▸ SVERIGE…');
     if (!(await flyTo(fit('swe'), 1700, my))) return;
-    if (!(await sleep(700, my))) return;
-    status.textContent = 'LOCKING ON…';
+    if (!(await sleep(900, my))) return;
+    setStatus('LOCKING ON…');
     if (!(await flyTo(fit('gbg'), 1900, my))) return;
     await lockOn(my);
   }
-  async function jump(k: 'eur' | 'swe' | 'gbg') {
-    const my = ++token; locked = false; status.classList.remove('ok');
-    status.textContent = k === 'eur' ? 'EUROPE' : k === 'swe' ? 'SVERIGE' : 'LOCKING ON…';
-    if (reduce()) { view = fit(k); draw(); } else if (!(await flyTo(fit(k), 1100, my))) return;
+  async function jump(k: keyof typeof REGIONS) {
+    const my = ++token; locked = false;
+    setStatus(k === 'eur' ? 'EUROPE' : k === 'swe' ? 'SVERIGE' : 'LOCKING ON…');
+    if (!(await flyTo(fit(k), 1100, my))) return;
     if (k === 'gbg') await lockOn(my);
   }
+  async function goTo(id: string) {
+    const p = PLACES.find((x) => x.id === id);
+    if (!p) return;
+    const my = ++token; locked = false; openCard(id);
+    if (p.lon === undefined || p.lat === undefined) { setStatus(`${p.year} · ${p.name}`); return; }
+    setStatus(`▸ ${p.name}`);
+    // on narrow screens the card sits at the bottom of the map, so put the pin in the upper part instead of the centre
+    const span = 1.1, shift = W < 560 ? 0.22 * span * K * (H / W) : 0;
+    await flyTo({ lon: p.lon, lat: p.lat - shift, span }, 1400, my);
+  }
+  /** the user took the controls: stop any animation */
+  const takeOver = () => { token++; if (locked) locked = false; setStatus('MANUAL'); };
 
-  root.parentElement!.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) =>
-    b.addEventListener('click', () => { const z = b.dataset.zoom!; z === 'replay' ? sequence() : jump(z as 'eur' | 'swe' | 'gbg'); }));
+  /* ----- input: pan / zoom ----- */
+  function zoomAt(px: number, py: number, factor: number) {
+    const [gx, gy] = toGeo(px, py);
+    view.span *= factor; clampView();
+    view.lon = gx - (px / W - 0.5) * view.span; view.lat = gy + (py / H - 0.5) * latRange();
+    clampView(); draw();
+  }
+  const local = (e: { clientX: number; clientY: number }) => { const r = root.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as [number, number]; };
+
+  root.addEventListener('wheel', (e) => {
+    e.preventDefault(); takeOver();
+    const [px, py] = local(e);
+    zoomAt(px, py, Math.exp(Math.max(-1, Math.min(1, e.deltaY * (e.deltaMode ? 0.05 : 0.0018)))));
+  }, { passive: false });
+  root.addEventListener('dblclick', (e) => { if ((e.target as HTMLElement).closest('button, .geo-card')) return; takeOver(); const [px, py] = local(e); zoomAt(px, py, 0.5); });
+
+  const ptrs = new Map<number, [number, number]>();
+  let pinch0 = 0, moved = false;
+  root.addEventListener('pointerdown', (e) => {
+    if ((e.target as HTMLElement).closest('button, .geo-card')) return;
+    ptrs.set(e.pointerId, local(e)); moved = false;
+    root.setPointerCapture(e.pointerId);
+    if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
+    root.classList.add('dragging');
+  });
+  root.addEventListener('pointermove', (e) => {
+    const p = local(e);
+    if (!ptrs.has(e.pointerId)) { if (e.pointerType === 'mouse') { cursor = toGeo(...p); if (!locked) draw(); } return; }
+    const prev = ptrs.get(e.pointerId)!; ptrs.set(e.pointerId, p);
+    if (!moved && Math.hypot(p[0] - prev[0], p[1] - prev[1]) > 0.5) { moved = true; takeOver(); }
+    if (ptrs.size === 1) {
+      view.lon -= ((p[0] - prev[0]) / W) * view.span; view.lat += ((p[1] - prev[1]) / H) * latRange();
+      clampView(); draw();
+    } else if (ptrs.size === 2) {
+      const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (pinch0 > 0 && d > 0) zoomAt((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, pinch0 / d);
+      pinch0 = d;
+    }
+  });
+  const up = (e: PointerEvent) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) root.classList.remove('dragging'); };
+  root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+  root.addEventListener('pointerleave', () => { if (cursor) { cursor = null; if (!locked) draw(); } });
+
+  // keyboard when the map is focused (arrows would otherwise move the stats selection)
+  root.addEventListener('keydown', (e) => {
+    const pan = 0.18, k = e.key;
+    let handled = true;
+    if (k === '+' || k === '=') { takeOver(); zoomAt(W / 2, H / 2, 0.7); }
+    else if (k === '-' || k === '_') { takeOver(); zoomAt(W / 2, H / 2, 1 / 0.7); }
+    else if (k === 'ArrowLeft') { takeOver(); view.lon -= view.span * pan; }
+    else if (k === 'ArrowRight') { takeOver(); view.lon += view.span * pan; }
+    else if (k === 'ArrowUp') { takeOver(); view.lat += latRange() * pan; }
+    else if (k === 'ArrowDown') { takeOver(); view.lat -= latRange() * pan; }
+    else if (k === 'Escape' && selected) openCard(null);
+    else handled = false;
+    if (handled) { e.preventDefault(); e.stopPropagation(); clampView(); draw(); }
+  });
+
+  // pins, timeline entries, zoom buttons, header buttons
+  root.closest('.geo')!.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('.gc-x')) return;
+    const poi = t.closest<HTMLElement>('[data-poi]');
+    if (poi) { goTo(poi.dataset.poi!); return; }
+    const z = t.closest<HTMLElement>('[data-zoom]');
+    if (z) {
+      const v = z.dataset.zoom!;
+      if (v === 'replay') sequence();
+      else if (v === 'in') { takeOver(); zoomAt(W / 2, H / 2, 0.6); }
+      else if (v === 'out') { takeOver(); zoomAt(W / 2, H / 2, 1 / 0.6); }
+      else jump(v as keyof typeof REGIONS);
+    }
+  });
 
   new ResizeObserver(() => draw()).observe(root);
   // live local time in Gothenburg
@@ -165,8 +305,19 @@ function init(root: HTMLElement) {
   const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Stockholm', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
   const tickClock = () => { if (clock) clock.textContent = fmt.format(new Date()).toUpperCase(); };
   tickClock(); setInterval(tickClock, 1000);
+
   draw();
-  // play the zoom the first time the map scrolls into view
-  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); sequence(); } }, { threshold: 0.35 });
+  // play the intro only once the visitor has actually scrolled to the map: most of it must be on screen
+  // (75%, or as much as fits on a short screen) and stay there for a moment — scrolling past doesn't count
+  let startTimer = 0;
+  const need = () => Math.min(0.75, (innerHeight * 0.7) / Math.max(1, root.getBoundingClientRect().height));
+  const io = new IntersectionObserver((es) => {
+    const e = es[es.length - 1];
+    if (e.intersectionRatio >= need()) {
+      if (!startTimer) startTimer = window.setTimeout(() => { io.disconnect(); sequence(); }, 450);
+    } else if (startTimer) { clearTimeout(startTimer); startTimer = 0; }
+  }, { threshold: [0, 0.2, 0.35, 0.5, 0.6, 0.75, 0.9, 1] });
   io.observe(root);
+  // if the visitor grabs the map before the intro starts, don't hijack it later
+  root.addEventListener('pointerdown', () => { if (startTimer || token === 0) { clearTimeout(startTimer); startTimer = 0; io.disconnect(); } }, { once: true });
 }

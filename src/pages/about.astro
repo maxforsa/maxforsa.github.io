@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import fs from 'node:fs';
 import { stats, statsMeta } from '../data/stats';
+import { LIFE, RACES } from '../data/places';
 const hasPortrait = fs.existsSync('public/portrait.jpg');
 const groups = [
   ['DESIGN', ['product design', 'ux research', 'design systems', 'prototyping']],
@@ -83,24 +84,44 @@ const groups = [
       </span>
     </div>
     <div class="geo-body">
-    <div class="geo-map" id="geo-map" role="img" aria-label="Map zooming from Europe to Gothenburg, Sweden — 57.7089° N, 11.9746° E">
+    <div class="geo-map" id="geo-map" tabindex="0" role="application" aria-roledescription="map" aria-label="Interactive map of Max's places, from Europe down to Gothenburg. Drag to pan, scroll or plus/minus to zoom, arrow keys to move.">
       <svg id="geo-svg" preserveAspectRatio="none" aria-hidden="true"><g id="geo-grat"></g><g id="geo-lv"></g></svg>
       <div class="geo-ov" id="geo-ov" aria-hidden="true"></div>
-      <div class="geo-ro tl" id="geo-status" aria-hidden="true">SCANNING…</div>
+      <div class="geo-ro tl" id="geo-status" aria-hidden="true">STANDBY</div>
       <div class="geo-ro bl" id="geo-coord" aria-hidden="true"></div>
       <div class="geo-ro br" id="geo-zoom" aria-hidden="true"></div>
+      <div class="geo-ctl" role="group" aria-label="Zoom"><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="swe" aria-label="Show Sweden">⌂</button></div>
+      <div class="geo-card" id="geo-card" hidden aria-live="polite"></div>
     </div>
-    <dl class="geo-tel">
-      <div><dt>TARGET</dt><dd>GÖTEBORG</dd></div>
-      <div><dt>COUNTRY</dt><dd>SVERIGE · SE</dd></div>
-      <div><dt>LAT</dt><dd>57.7089° N</dd></div>
-      <div><dt>LON</dt><dd>11.9746° E</dd></div>
-      <div><dt>LOCAL TIME</dt><dd id="geo-time">--:--:--</dd></div>
-      <div><dt>STATUS</dt><dd class="live"><i></i>ON BASE · TAKING PROJECTS</dd></div>
-      <p class="sans dim">Sweden's west coast: harbour city at the mouth of the Göta älv, archipelago to the west, trails and lakes everywhere else.</p>
-    </dl>
+    <div class="geo-side">
+      <dl class="geo-tel">
+        <div><dt>BASE</dt><dd>GÖTEBORG · SE</dd></div>
+        <div><dt>LOCAL TIME</dt><dd id="geo-time">--:--:--</dd></div>
+        <div><dt>STATUS</dt><dd class="live"><i></i>TAKING PROJECTS</dd></div>
+      </dl>
+      <div class="geo-tl">
+        <h3>TIMELINE</h3>
+        <ol>
+          {LIFE.map((p, i) => (
+            <li><button type="button" data-poi={p.id} class:list={[{ nopin: p.lon === undefined }]}>
+              <span class="tl-n">{p.lon === undefined ? '·' : String(LIFE.filter((x) => x.lon !== undefined).indexOf(p) + 1)}</span>
+              <span class="tl-y">{p.year}</span><span class="tl-t">{p.name}<small>{p.sub}</small></span>
+            </button></li>
+          ))}
+        </ol>
+        <h3>RACES</h3>
+        <ol>
+          {RACES.map((p) => (
+            <li><button type="button" data-poi={p.id} class={`k-${p.kind}`}>
+              <span class="tl-n">{p.kind === 'next' ? '◎' : '⚑'}</span>
+              <span class="tl-y">{p.year}</span><span class="tl-t">{p.name}<small>{p.sub}</small></span>
+            </button></li>
+          ))}
+        </ol>
+      </div>
     </div>
-    <div class="geo-foot">map data: Natural Earth · public domain</div>
+    </div>
+    <div class="geo-foot"><span class="kb">drag to pan · scroll or ± to zoom · click a pin or the timeline</span><span class="tc">drag sideways to pan · pinch or ± to zoom · tap a pin</span><span>map data: Natural Earth · public domain</span></div>
   </section>
 </Base>
 
