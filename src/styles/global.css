@@ -68,8 +68,6 @@ p{margin:0}
 .kbdhint{flex:none;margin-left:12px;font-size:12px;color:var(--dim);letter-spacing:.06em;white-space:nowrap;transition:opacity .15s}
 .kbdhint kbd{display:inline-block;min-width:20px;padding:1px 6px;margin-left:4px;border:1px solid var(--line);color:var(--ac);font:500 12px 'JetBrains Mono',monospace;text-align:center}
 .prompt:focus-within .kbdhint{opacity:0}
-.chip-games{display:none}
-@media (max-width:720px){.chip-games{display:flex}}
 @media (hover:none),(max-width:720px){.kbdhint{display:none}}
 .chips{display:flex;gap:8px;flex:none}
 .chip{font:500 13px 'JetBrains Mono',monospace;color:var(--tx);border:1px solid var(--line);padding:0 12px;height:32px;display:flex;align-items:center;gap:8px;cursor:pointer;background:transparent;text-shadow:inherit}
@@ -171,8 +169,14 @@ p{margin:0}
 /* hover the portrait: the phosphor tint + dither slowly fade out to reveal the real photo */
 .ph img{transition:filter 1.4s ease}
 .ph::before,.ph::after{transition:opacity 1.4s ease}
-.portrait:hover .ph img,.portrait.lit .ph img{filter:none}
-.portrait:hover .ph::before,.portrait:hover .ph::after,.portrait.lit .ph::before,.portrait.lit .ph::after{opacity:0}
+.portrait.lit .ph img{filter:none}
+.portrait.lit .ph::before,.portrait.lit .ph::after{opacity:0}
+.portrait .ph{cursor:pointer;outline:none}
+.portrait .ph:focus-visible{box-shadow:inset 0 0 0 2px var(--hi)}
+.ph-cap{padding:10px 14px;font-size:12px;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+.ph-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--dim);margin-right:2px;transition:background .3s,box-shadow .3s}
+.portrait.lit .ph-dot{background:var(--hi);border-color:var(--hi);box-shadow:0 0 8px var(--hi)}
+.portrait.lit .ph-state{color:var(--hi)}
 .about h2.lead{font:500 22px/1.4 'IBM Plex Sans',sans-serif;max-width:620px;margin:0}
 /* ===== stats panel (about) ===== */
 .strava{margin-top:44px;padding:26px 22px 22px}
