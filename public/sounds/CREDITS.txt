@@ -6,6 +6,8 @@ tab.wav        ui_pipboy_tab.wav
 mode.wav       ui_pipboy_mode.wav
 highlight.wav  ui_pipboy_highlight.wav
 tuner.wav      ui_pipboy_tuner.wav
+light-on.wav   ui_pipboy_light_on.wav
+light-off.wav  ui_pipboy_light_off.wav
 enter.wav      ui_hacking_charenter_01.wav
 key1-3.wav     ui_hacking_charsingle_01-03.wav
 error.wav      ui_hacking_passbad.wav

@@ -9,7 +9,7 @@
  * first click/keypress of each page; UI sounds that can't play immediately are dropped. */
 
 const FILES = {
-  tab: 'tab', mode: 'mode', highlight: 'highlight', tuner: 'tuner',
+  tab: 'tab', mode: 'mode', highlight: 'highlight', tuner: 'tuner', lightOn: 'light-on', lightOff: 'light-off',
   enter: 'enter', key1: 'key1', key2: 'key2', key3: 'key3', error: 'error',
 } as const;
 type Name = keyof typeof FILES;
@@ -83,27 +83,9 @@ export function setSoundEnabled(on: boolean) {
 const keys: Name[] = ['key1', 'key2', 'key3'];
 const vary = () => 0.94 + Math.random() * 0.12; // slight pitch variation so repeats don't sound robotic
 
-/** light switch: a short mechanical "clack" — a bright click transient plus a tiny body thump (generated, no sample) */
-function lightSwitch(on: boolean) {
-  const c = ensure();
-  if (!c || !out) return;
-  const fire = () => {
-    const t = c.currentTime + 0.005;
-    const len = Math.floor(c.sampleRate * 0.03), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.004));
-    const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-    src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = on ? 4200 : 3000; bp.Q.value = 1.2; g.gain.value = 0.9;
-    src.connect(bp).connect(g).connect(out!); src.start(t);
-    const o = c.createOscillator(), og = c.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(on ? 190 : 150, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.05);
-    og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-    o.connect(og).connect(out!); o.start(t); o.stop(t + 0.07);
-  };
-  c.state === 'running' ? fire() : c.resume().then(fire).catch(() => {});
-}
-
 export const sfx = {
-  lightSwitch,
+  // portrait light switch: the Pip-Boy's own light on/off sounds (samples load once sound is on)
+  lightSwitch: (on: boolean) => play(on ? 'lightOn' : 'lightOff', { gain: 1.6, maxDelay: 300 }),
   nav: () => play('tab'),
   arrive: () => play('mode', { gain: 0.8, maxDelay: 350 }),
   preview: () => play('tuner', { maxDelay: 2000 }), // same click as the other switches; first enable also downloads the samples
