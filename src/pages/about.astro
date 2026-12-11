@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import fs from 'node:fs';
 import { stats, statsMeta } from '../data/stats';
-import { LIFE, RACES } from '../data/places';
+import { LIFE, RACES, SKI } from '../data/places';
 const hasPortrait = fs.existsSync('public/portrait.jpg');
 import { skills as groups } from '../data/experience';
 ---
@@ -107,11 +107,22 @@ import { skills as groups } from '../data/experience';
             </button></li>
           ))}
         </ol>
-        <h3>RACES</h3>
-        <ol>
+        <div class="geo-tabs" role="tablist" aria-label="Show on the map">
+          <button type="button" role="tab" class="on" aria-selected="true" data-tab="races">RACES <small>{RACES.length}</small></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="ski">SKI TRIPS <small>{SKI.length}</small></button>
+        </div>
+        <ol data-list="races">
           {RACES.map((p) => (
             <li><button type="button" data-poi={p.id} class={`k-${p.kind}`}>
               <span class="tl-n">{p.kind === 'next' ? '◎' : '⚑'}</span>
+              <span class="tl-y">{p.year}</span><span class="tl-t">{p.name}<small>{p.sub}</small></span>
+            </button></li>
+          ))}
+        </ol>
+        <ol data-list="ski" hidden>
+          {SKI.map((p) => (
+            <li><button type="button" data-poi={p.id} class="k-ski">
+              <span class="tl-n">▲</span>
               <span class="tl-y">{p.year}</span><span class="tl-t">{p.name}<small>{p.sub}</small></span>
             </button></li>
           ))}

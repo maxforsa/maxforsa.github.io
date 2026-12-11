@@ -3,7 +3,7 @@
 
 export type Place = {
   id: string; year: string; name: string; sub: string; text: string;
-  lon?: number; lat?: number; kind: 'life' | 'race' | 'next'; approx?: boolean;
+  lon?: number; lat?: number; kind: 'life' | 'race' | 'next' | 'ski'; approx?: boolean;
 };
 
 export const LIFE: Place[] = [
@@ -21,4 +21,22 @@ export const RACES: Place[] = [
   { id: 'cph', year: 'next', name: 'COPENHAGEN MARATHON', sub: 'next objective', text: 'Next objective. End goal: Kullamannen 100 miles.', lon: 12.5683, lat: 55.6761, kind: 'next' },
 ];
 
-export const PLACES = [...LIFE, ...RACES];
+// Ski resorts visited. `year` holds the country code (shown in the list); pins sit at the resort area.
+export const SKI: Place[] = [
+  { id: 'ski-hallandsasen', year: 'SE', name: 'HALLANDSÅSEN', sub: 'Skåne / Halland', text: 'The ridge on the Skåne–Halland border — southern Sweden’s home hill.', lon: 13.03, lat: 56.38, kind: 'ski', approx: true },
+  { id: 'ski-salen', year: 'SE', name: 'SÄLEN', sub: 'Dalarna', text: 'Sälen in Dalarna — one of Sweden’s biggest ski areas.', lon: 13.21, lat: 61.16, kind: 'ski', approx: true },
+  { id: 'ski-are', year: 'SE', name: 'ÅRE', sub: 'Jämtland', text: 'Åre in Jämtland — Scandinavia’s best-known ski resort (and home of the KIA 45K).', lon: 13.0815, lat: 63.399, kind: 'ski', approx: true },
+  { id: 'ski-funas', year: 'SE', name: 'FUNÄSFJÄLLEN', sub: 'Härjedalen', text: 'Funäsfjällen in Härjedalen, up against the Norwegian border.', lon: 12.55, lat: 62.54, kind: 'ski', approx: true },
+  { id: 'ski-kabdalis', year: 'SE', name: 'KÅBDALIS', sub: 'Norrbotten', text: 'Kåbdalis in Norrbotten, near Jokkmokk — up near the Arctic Circle.', lon: 19.97, lat: 66.15, kind: 'ski', approx: true },
+  { id: 'ski-kittelfjall', year: 'SE', name: 'KITTELFJÄLL', sub: 'Lapland', text: 'Kittelfjäll in Swedish Lapland — big mountains, few people.', lon: 15.52, lat: 65.25, kind: 'ski', approx: true },
+  { id: 'ski-hemavan', year: 'SE', name: 'HEMAVAN TÄRNABY', sub: 'Lapland', text: 'Hemavan Tärnaby in the Swedish Lapland mountains.', lon: 15.09, lat: 65.82, kind: 'ski', approx: true },
+  { id: 'ski-riksgransen', year: 'SE', name: 'RIKSGRÄNSEN & BJÖRKLIDEN', sub: 'far north · Lapland', text: 'Riksgränsen and Björkliden — far above the Arctic Circle, right on the Norwegian border.', lon: 18.13, lat: 68.43, kind: 'ski', approx: true },
+  { id: 'ski-narvik', year: 'NO', name: 'NARVIK', sub: 'Nordland, Norway', text: 'Narvik, Norway — skiing straight down towards the fjord.', lon: 17.43, lat: 68.44, kind: 'ski', approx: true },
+  { id: 'ski-kirovsk', year: 'RU', name: 'KIROVSK', sub: 'Murmansk Oblast, Russia', text: 'Kirovsk in the Khibiny mountains, Russia’s Murmansk Oblast — Arctic skiing on the Kola Peninsula.', lon: 33.67, lat: 67.61, kind: 'ski', approx: true },
+  { id: 'ski-niseko', year: 'JP', name: 'NISEKO', sub: 'Hokkaido, Japan', text: 'Niseko on Hokkaido, Japan — famous for its deep powder.', lon: 140.69, lat: 42.86, kind: 'ski', approx: true },
+  { id: 'ski-laax', year: 'CH', name: 'LAAX', sub: 'Graubünden, Switzerland', text: 'Laax in Graubünden, Switzerland.', lon: 9.26, lat: 46.81, kind: 'ski', approx: true },
+  { id: 'ski-badgastein', year: 'AT', name: 'BAD GASTEIN', sub: 'Salzburg, Austria', text: 'Bad Gastein in the Gastein valley, Salzburg, Austria.', lon: 13.13, lat: 47.11, kind: 'ski', approx: true },
+  { id: 'ski-champoluc', year: 'IT', name: 'CHAMPOLUC', sub: 'Aosta Valley, Italy', text: 'Champoluc in the Aosta Valley, Italy — part of the Monterosa ski area.', lon: 7.73, lat: 45.83, kind: 'ski', approx: true },
+];
+
+export const PLACES = [...LIFE, ...RACES, ...SKI];

@@ -17,7 +17,7 @@ const REGIONS = {
   swe: { lon: 16.5, lat: 61.6, lonR: 17, latR: 13.6 },
   gbg: { lon: HOME.lon, lat: HOME.lat, lonR: 0.9, latR: 0.5 },
 };
-const MIN_SPAN = 0.12, MAX_SPAN = 110;
+const MIN_SPAN = 0.12, MAX_SPAN = 160;
 // listed in label priority: when labels would overlap, the earlier one wins
 const CITIES: { n: string; lon: number; lat: number; max: number; min?: number }[] = [
   { n: 'OSLO', lon: 10.75, lat: 59.91, max: 99, min: 2 }, { n: 'STOCKHOLM', lon: 18.07, lat: 59.33, max: 99, min: 2 },
@@ -54,11 +54,13 @@ function init(root: HTMLElement) {
   tapHint.className = 'geo-taphint'; tapHint.textContent = '⤢ TAP TO EXPLORE';
   const chips = document.createElement('div');
   chips.className = 'geo-chips';
-  chips.innerHTML = PINNED.map((p) => {
-    const i = JOURNEY.indexOf(p);
-    const n = p.kind === 'life' ? String(i + 1) : p.kind === 'next' ? '◎' : '⚑';
-    return `<button type="button" data-poi="${p.id}" class="k-${p.kind}"><i>${n}</i>${p.name}</button>`;
-  }).join('');
+  // which pins are on the map: life places always, plus the open tab (races or ski trips)
+  let tab: 'races' | 'ski' = 'races';
+  const shown = () => PINNED.filter((p) => p.kind === 'life' || (tab === 'ski' ? p.kind === 'ski' : p.kind === 'race' || p.kind === 'next'));
+  const glyphOf = (p: Place) => (p.kind === 'life' ? String(JOURNEY.indexOf(p as never) + 1) : p.kind === 'next' ? '◎' : p.kind === 'ski' ? '▲' : '⚑');
+  function buildChips() {
+    chips.innerHTML = shown().map((p) => `<button type="button" data-poi="${p.id}" class="k-${p.kind}${p.id === selected ? ' sel' : ''}"><i>${glyphOf(p)}</i>${p.name}</button>`).join('');
+  }
   root.append(closeBtn, tapHint, chips);
   function openFull() {
     if (full) return;
@@ -109,9 +111,11 @@ function init(root: HTMLElement) {
     import('../data/geo-detail.json').then((m) => { addLevel('det', (m.default as { det: Record<string, string[]> }).det); detail = 'yes'; draw(); }).catch(() => { detail = 'no'; });
   }
   const ramp = (v: number, a: number, b: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
-  const alpha = (s: number): Record<string, number> => detail === 'yes'
+  // the 10m detail only covers Sweden & surroundings; elsewhere (Alps, Kola, Japan) the 50m level stays on up close
+  const inDetail = () => view.lon > 4 && view.lon < 25.8 && view.lat > 54.6 && view.lat < 69.4;
+  const alpha = (s: number): Record<string, number> => detail === 'yes' && inDetail()
     ? { eur: ramp(s, 14, 22), swe: Math.min(ramp(s, 1.4, 2.4), 1 - ramp(s, 24, 34)), det: 1 - ramp(s, 1.6, 2.6) }
-    : { eur: ramp(s, 14, 22), swe: 1 - ramp(s, 24, 34) };
+    : { eur: ramp(s, 14, 22), swe: 1 - ramp(s, 24, 34), det: 0 };
 
   /* ----- view ----- */
   let W = root.clientWidth || 1, H = root.clientHeight || 1;
@@ -121,7 +125,7 @@ function init(root: HTMLElement) {
   const toGeo = (px: number, py: number): [number, number] => [view.lon + (px / W - 0.5) * view.span, view.lat - (py / H - 0.5) * latRange()];
   const clampView = () => {
     view.span = Math.max(MIN_SPAN, Math.min(MAX_SPAN, view.span));
-    view.lon = Math.max(-30, Math.min(50, view.lon)); view.lat = Math.max(30, Math.min(72, view.lat));
+    view.lon = Math.max(-30, Math.min(158, view.lon)); view.lat = Math.max(22, Math.min(76, view.lat));
   };
 
   function draw() {
@@ -158,11 +162,11 @@ function init(root: HTMLElement) {
     const free = (b: [number, number, number, number]) => !placed.some((p) => b[0] < p[2] && b[2] > p[0] && b[1] < p[3] && b[3] > p[1]);
     // pins (always shown; labels only where they fit)
     let pins = '';
-    PINNED.forEach((p) => {
+    shown().forEach((p) => {
       const x = sx(p.lon), y = sy(p.lat);
       if (x < -20 || x > W + 20 || y < -20 || y > H + 20) return;
       const idx = JOURNEY.indexOf(p);
-      const glyph = p.kind === 'life' ? String(idx + 1) : p.kind === 'next' ? '◎' : '⚑';
+      const glyph = glyphOf(p); void idx;
       const lw = p.name.length * 7.4 + 22, box: [number, number, number, number] = [x + 10, y - 9, x + 10 + lw, y + 9];
       const showLbl = selected === p.id || (free(box) && x + 10 + lw < W - 4);
       if (showLbl) placed.push(box);
@@ -202,7 +206,7 @@ function init(root: HTMLElement) {
     const p = PLACES.find((x) => x.id === id);
     root.classList.toggle('carded', !!p);
     if (!p) { card.hidden = true; draw(); return; }
-    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
+    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : p.kind === 'ski' ? ' · SKI TRIP' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
     card.hidden = false;
     card.querySelector('.gc-x')!.addEventListener('click', () => openCard(null));
     draw();
@@ -257,7 +261,13 @@ function init(root: HTMLElement) {
     if (p.lon === undefined || p.lat === undefined) { setStatus(`${p.year} · ${p.name}`); return; }
     setStatus(`▸ ${p.name}`);
     // on narrow screens the card sits at the bottom of the map, so put the pin in the upper part instead of the centre
-    const span = 1.1, shift = W < 560 ? 0.22 * span * K * (H / W) : 0;
+    // inside the fine-detail area zoom right in; elsewhere (Alps, Kola, Japan) show the region around it
+    const span = p.lon > 4 && p.lon < 25.8 && p.lat > 54.6 && p.lat < 69.4 ? 1.1 : 5.5, shift = W < 560 ? 0.22 * span * K * (H / W) : 0;
+    const far = Math.hypot((p.lon - view.lon) * K, p.lat - view.lat);
+    if (far > 18) { // zoom out, travel, zoom back in
+      const mid = { lon: (p.lon + view.lon) / 2, lat: (p.lat + view.lat) / 2, span: Math.min(MAX_SPAN, Math.max(view.span, Math.abs(p.lon - view.lon) * 1.5 + 12)) };
+      if (!(await flyTo(mid, 1100, my))) return;
+    }
     await flyTo({ lon: p.lon, lat: p.lat - shift, span }, 1400, my);
   }
   /** the user took the controls: stop any animation */
@@ -347,6 +357,16 @@ function init(root: HTMLElement) {
     }
   }
   root.addEventListener('click', onClick);
+  function setTab(t: 'races' | 'ski') {
+    tab = t;
+    section.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    section.querySelectorAll<HTMLElement>('[data-list]').forEach((l) => { l.hidden = l.dataset.list !== t; });
+    const sel = PLACES.find((x) => x.id === selected);
+    if (sel && sel.kind !== 'life' && (t === 'ski') !== (sel.kind === 'ski')) openCard(null);
+    buildChips(); draw();
+  }
+  section.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) setTab(b.dataset.tab as 'races' | 'ski'); });
+  buildChips();
   section.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) onClick(e); });
 
   new ResizeObserver(() => draw()).observe(root);
