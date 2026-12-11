@@ -125,6 +125,20 @@ import { skills as groups } from '../data/experience';
 
 <script>
   import '../scripts/map.ts';
+  // desktop: the portrait "lights up" on its own (same fade as hover) on a loop while it's on screen
+  const pic = document.querySelector<HTMLElement>('.portrait');
+  if (pic && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let visible = false, t = 0;
+    const reduce = () => document.documentElement.dataset.motion === 'reduce';
+    const cycle = (lit: boolean) => {
+      clearTimeout(t);
+      if (!visible || reduce() || document.hidden) { pic.classList.remove('lit'); return; }
+      pic.classList.toggle('lit', lit);
+      t = window.setTimeout(() => cycle(!lit), lit ? 3600 : 5200); // lit 3.6 s (plus 1.4 s fades), dim 5.2 s
+    };
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) t = window.setTimeout(() => cycle(true), 1200); else cycle(false); }, { threshold: 0.5 }).observe(pic);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) cycle(true); });
+  }
 </script>
 
 <script>

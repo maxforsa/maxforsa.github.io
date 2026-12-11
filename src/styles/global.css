@@ -171,8 +171,8 @@ p{margin:0}
 /* hover the portrait: the phosphor tint + dither slowly fade out to reveal the real photo */
 .ph img{transition:filter 1.4s ease}
 .ph::before,.ph::after{transition:opacity 1.4s ease}
-.portrait:hover .ph img{filter:none}
-.portrait:hover .ph::before,.portrait:hover .ph::after{opacity:0}
+.portrait:hover .ph img,.portrait.lit .ph img{filter:none}
+.portrait:hover .ph::before,.portrait:hover .ph::after,.portrait.lit .ph::before,.portrait.lit .ph::after{opacity:0}
 .about h2.lead{font:500 22px/1.4 'IBM Plex Sans',sans-serif;max-width:620px;margin:0}
 /* ===== stats panel (about) ===== */
 .strava{margin-top:44px;padding:26px 22px 22px}
