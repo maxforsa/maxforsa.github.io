@@ -2,6 +2,7 @@
  * Plays an intro (Europe → Sweden → lock on Gothenburg), then it's yours: drag to pan, wheel/pinch/±
  * to zoom, double-click to zoom in, arrows/± when focused. Life pins + a journey line, race flags,
  * timeline buttons that fly to a place and open its card.
+ * Relief contours: NOAA ETOPO1 (public domain), traced at build time.
  * Geometry: Natural Earth (public domain) — eur/swe levels bundled (src/data/geo.json), all-Sweden
  * 10m detail lazy-loaded the first time you zoom in (src/data/geo-detail.json).
  * Projection: equirectangular with cos(57.7°) x-scaling; units are 1/1000 degree. */
@@ -58,7 +59,8 @@ function init(root: HTMLElement) {
   type Tab = 'timeline' | 'races' | 'ski';
   let tab: Tab = 'timeline';
   const tabOf = (p: Place): Tab => (p.kind === 'life' ? 'timeline' : p.kind === 'ski' ? 'ski' : 'races');
-  const shown = () => PINNED.filter((p) => tabOf(p) === tab); // each tab shows only its own pins
+  let cty = 'all'; // slopes tab: country filter (ski places keep their country code in `year`)
+  const shown = () => PINNED.filter((p) => tabOf(p) === tab && (tab !== 'ski' || cty === 'all' || p.year === cty)); // each tab shows only its own pins
   const glyphOf = (p: Place) => (p.kind === 'life' ? String(JOURNEY.indexOf(p as never) + 1) : p.kind === 'next' ? '◎' : p.kind === 'ski' ? '▲' : '⚑');
   function buildChips() {
     chips.innerHTML = shown().map((p) => `<button type="button" data-poi="${p.id}" class="k-${p.kind}${p.id === selected ? ' sel' : ''}"><i>${glyphOf(p)}</i>${p.name}</button>`).join('');
@@ -69,7 +71,8 @@ function init(root: HTMLElement) {
   const ftabs = document.createElement('div');
   ftabs.className = 'geo-tabs geo-ftabs'; ftabs.setAttribute('role', 'tablist'); ftabs.setAttribute('aria-label', 'Show on the map');
   section.querySelectorAll('.geo-tabs [data-tab]').forEach((b) => ftabs.appendChild(b.cloneNode(true)));
-  dock.append(ftabs, chips);
+  const fcty = section.querySelector('[data-cty-bar]')!.cloneNode(true) as HTMLElement;
+  dock.append(ftabs, fcty, chips);
   root.append(closeBtn, tapHint, dock);
   function openFull() {
     if (full) return;
@@ -350,6 +353,8 @@ function init(root: HTMLElement) {
     const t = e.target as HTMLElement;
     if (moved && root.contains(t) && !t.closest('.geo-ctl, .geo-close, .geo-dock, .geo-card')) { moved = false; return; }
     if (t.closest('.gc-x, .geo-close')) return;
+    const cb = t.closest<HTMLElement>('.geo-dock [data-cty]');
+    if (cb) { setCty(cb.dataset.cty!); return; }
     const tb = t.closest<HTMLElement>('.geo-ftabs [data-tab]');
     if (tb) { setTab(tb.dataset.tab as Tab); return; }
     const inMap = root.contains(t);
@@ -377,9 +382,35 @@ function init(root: HTMLElement) {
     section.querySelectorAll<HTMLElement>('[data-list]').forEach((l) => { l.hidden = l.dataset.list !== t; });
     const sel = PLACES.find((x) => x.id === selected);
     if (sel && tabOf(sel) !== t) openCard(null);
+    [...section.querySelectorAll<HTMLElement>('[data-cty-bar]'), fcty].forEach((b) => { b.hidden = t !== 'ski'; });
     buildChips(); draw();
   }
-  section.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) setTab(b.dataset.tab as Tab); });
+  function setCty(c: string) {
+    cty = c;
+    [...section.querySelectorAll<HTMLElement>('[data-cty]'), ...root.querySelectorAll<HTMLElement>('[data-cty]')].forEach((b) => {
+      if (b.tagName === 'LI') { b.hidden = c !== 'all' && b.dataset.cty !== c; return; }
+      const on = b.dataset.cty === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    const sel = PLACES.find((x) => x.id === selected);
+    if (sel && sel.kind === 'ski' && c !== 'all' && sel.year !== c) openCard(null);
+    buildChips(); draw();
+    const group = shown();
+    if (group.length === 1) goTo(group[0].id); else if (group.length) showGroup(group);
+  }
+  // fly so a set of pins (a country's slopes) fits the view
+  async function showGroup(ps: Place[]) {
+    const my = ++token; locked = false; setStatus(`▸ ${cty === 'all' ? 'ALL SLOPES' : `SLOPES · ${cty}`}`);
+    const lons = ps.map((p) => p.lon!), lats = ps.map((p) => p.lat!);
+    const lo0 = Math.min(...lons), lo1 = Math.max(...lons), la0 = Math.min(...lats), la1 = Math.max(...lats);
+    const to = { lon: (lo0 + lo1) / 2, lat: (la0 + la1) / 2, span: Math.min(MAX_SPAN, Math.max(5.5, (lo1 - lo0) * 1.5, ((la1 - la0) * 1.5 * W) / (H * K))) };
+    const far = Math.hypot((to.lon - view.lon) * K, to.lat - view.lat);
+    if (far > 18) {
+      const mid = { lon: (to.lon + view.lon) / 2, lat: (to.lat + view.lat) / 2, span: Math.min(MAX_SPAN, Math.max(view.span, to.span, Math.abs(to.lon - view.lon) * 1.5 + 12)) };
+      if (!(await flyTo(mid, 1100, my))) return;
+    }
+    await flyTo(to, 1300, my);
+  }
+  section.addEventListener('click', (e) => { const el = e.target as HTMLElement, b = el.closest<HTMLElement>('[data-tab]'); if (b) setTab(b.dataset.tab as Tab); const c = el.closest<HTMLElement>('.geo-tl [data-cty]'); if (c && c.tagName === 'BUTTON') setCty(c.dataset.cty!); });
   buildChips();
   section.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) onClick(e); });
 

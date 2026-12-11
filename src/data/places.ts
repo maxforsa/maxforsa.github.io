@@ -16,6 +16,8 @@ export const LIFE: Place[] = [
 ];
 
 export const RACES: Place[] = [
+  { id: 'varvet', year: '2024', name: 'GÖTEBORGSVARVET', sub: 'half marathon', text: 'The big one at home: 21.1 km through Gothenburg in 1:58:13 — finished even after the Achilles gave out at Hisingsbron.', lon: 11.9424, lat: 57.6895, kind: 'race', approx: true },
+  { id: 'blod', year: '2024 · 2025', name: 'BLODOMLOPPET', sub: '5K · ran it twice', text: 'Gothenburg 5K, twice: 24:02 in 2024, then 22:15 in 2025 — despite colliding with a cyclist halfway through.', lon: 11.985, lat: 57.705, kind: 'race', approx: true },
   { id: 'are', year: '2025 · 2026', name: 'KIA 45K · ÅRE', sub: 'trail · ran it twice', text: 'Twice: 46.6 km / 1,851 m+ on a sprained ankle in 2025, then smashed that time in 2026.', lon: 13.0815, lat: 63.399, kind: 'race' },
   { id: 'kulla', year: '2026', name: 'KULLAMANNEN 50K', sub: 'trail ultra', text: '52.9 km and 884 m+ in north-west Skåne. Next time: the 100 miles.', lon: 12.85, lat: 56.43, kind: 'race', approx: true },
   { id: 'cph', year: 'next', name: 'COPENHAGEN MARATHON', sub: 'next objective', text: 'Next objective. End goal: Kullamannen 100 miles.', lon: 12.5683, lat: 55.6761, kind: 'next' },

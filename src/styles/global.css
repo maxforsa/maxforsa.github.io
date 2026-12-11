@@ -219,6 +219,9 @@ p{margin:0}
 .g-lake{stroke:var(--ac);stroke-width:1;opacity:.75}
 .g-river{stroke:var(--ac);stroke-width:1;opacity:.55}
 .g-border{stroke:var(--ac);stroke-width:.9;stroke-dasharray:3 3;opacity:.5}
+/* topography: thin elevation contours (NOAA ETOPO1), index lines a touch brighter */
+.g-topo{stroke:var(--ac);stroke-width:.6;opacity:.16}
+.g-topo2{stroke:var(--ac);stroke-width:.8;opacity:.3}
 .g-grat{stroke:rgba(var(--rgb),.13);stroke-width:1;stroke-dasharray:2 4}
 .geo-ov{position:absolute;inset:0;pointer-events:none;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em}
 .g-lbl{position:absolute;color:rgba(var(--rgb),.55);white-space:nowrap}
@@ -301,7 +304,17 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .geo-tl .geo-tabs button{display:flex;align-items:center;justify-content:center;grid-template-columns:none;width:auto;text-align:center;flex:1 1 0;min-width:0;padding:8px 4px;letter-spacing:.04em}
 .geo-tabs .tab-n{color:inherit;opacity:.65;margin-left:5px;font-size:10px;letter-spacing:0}
 .geo-tabs button.on{color:var(--bg);background:var(--ac);border-color:var(--ac);text-shadow:none}
-.geo-tl ol[hidden]{display:none}
+.geo-tl ol[hidden],.geo-tl li[hidden]{display:none}
+/* slopes: country filter */
+.geo-cty{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+.geo-cty[hidden]{display:none}
+.geo-cty button{font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.06em;padding:4px 7px;color:var(--dim);background:var(--bg);border:1px solid var(--line);cursor:pointer}
+.geo-tl .geo-cty button{display:inline-flex;width:auto;grid-template-columns:none;align-items:center}
+.geo-cty .tab-n{opacity:.65;margin-left:5px;font-size:9.5px}
+.geo-cty button.on{color:var(--bg);background:var(--hi);border-color:var(--hi);text-shadow:none}
+@media (hover:hover){.geo-cty button:not(.on):hover{color:var(--hi);border-color:rgba(var(--rgb),.45)}}
+.geo-full .geo-cty{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 12px 0}
+.geo-full .geo-cty button{flex:none;height:30px;padding:0 9px}
 .geo-tl .k-ski .tl-n{border-color:var(--tx);color:var(--tx)}
 .g-pin.k-ski i{border-color:var(--tx);color:var(--tx)}.geo-chips .k-ski i{border-color:var(--tx);color:var(--tx)}
 .geo-tl .tl-t{color:var(--ac)}.geo-tl small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.04em;margin-top:2px}

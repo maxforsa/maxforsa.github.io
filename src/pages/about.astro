@@ -119,9 +119,15 @@ import { skills as groups } from '../data/experience';
             </button></li>
           ))}
         </ol>
+        <div class="geo-cty" data-cty-bar role="group" aria-label="Filter slopes by country" hidden>
+          <button type="button" class="on" aria-pressed="true" data-cty="all">ALL <span class="tab-n">{SKI.length}</span></button>
+          {[...new Set(SKI.map((p) => p.year))].map((c) => (
+            <button type="button" aria-pressed="false" data-cty={c}>{c} <span class="tab-n">{SKI.filter((p) => p.year === c).length}</span></button>
+          ))}
+        </div>
         <ol data-list="ski" hidden>
           {SKI.map((p) => (
-            <li><button type="button" data-poi={p.id} class="k-ski">
+            <li data-cty={p.year}><button type="button" data-poi={p.id} class="k-ski">
               <span class="tl-n">▲</span>
               <span class="tl-y">{p.year}</span><span class="tl-t">{p.name}<small>{p.sub}</small></span>
             </button></li>
