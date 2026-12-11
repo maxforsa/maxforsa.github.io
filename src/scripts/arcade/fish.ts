@@ -13,9 +13,18 @@ const SPECIES: Species[] = [
 ];
 type Fish = { x: number; row: number; dir: 1 | -1; sp: Species; v: number };
 const ROUND = 60;
-// shark: fin row above the body; mirrored for swimming left
-const SHARK_R = ['     /\\     ', '>==(______°>'];
-const SHARK_L = ['     /\\     ', '<°______)==<'];
+// shark (facing right): forked tail, dorsal fin, eye, teeth. Mirrored for swimming left.
+const SHARK_R = [
+  '          /|        ',
+  '  \\______/ |_____   ',
+  '   >   __        °\\_',
+  '  /___/  \\__vvvv___/',
+];
+const MIRROR: Record<string, string> = { '/': '\\', '\\': '/', '<': '>', '>': '<', '(': ')', ')': '(' };
+const SHARK_L = SHARK_R.map((r) => [...r].reverse().map((c) => MIRROR[c] ?? c).join(''));
+const SH_W = SHARK_R[0].length, SH_H = SHARK_R.length;
+// per row: first..last drawn column (the body between them is solid — fish don't show through, the hook can't slip in)
+const span = (r: string) => [r.search(/\S/), r.length - 1 - [...r].reverse().join('').search(/\S/)] as const;
 
 export const fish: Game = {
   id: 'fish', name: 'FISH.EXE', blurb: "hook it, reel it, don't snap it", maxCols: 84,
@@ -55,21 +64,18 @@ export const fish: Game = {
       shark = null; sharkT = rand(6, 10); sharkSeen = false; eaten = false; chompT = 0;
     }
     function spawnShark() {
-      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1, len = SHARK_R[1].length;
-      const row = Math.min(BOT - 1, WS + 3 + Math.round(rand(0.3, 0.85) * (depthRows - 1)));
-      shark = { x: dir > 0 ? -len : C, row, dir, v: rand(3.5, 5.5) };
+      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1;
+      const row = Math.min(BOT - 1, Math.max(WS + SH_H + 1, WS + 3 + Math.round(rand(0.4, 0.9) * (depthRows - 1)))); // bottom row
+      shark = { x: dir > 0 ? -SH_W : C, row, dir, v: rand(3.5, 5.5) };
       if (state === 'play' && !sharkSeen) { sharkSeen = true; say('SHARK IN THE LAKE?!'); h.error?.(); }
     }
     // does the hook touch a non-space cell of the shark (fin or body)?
     function hookOnShark(lx: number, hr: number) {
       if (!shark) return false;
-      const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x);
-      for (let i = 0; i < 2; i++) {
-        if (hr !== shark.row - 1 + i) continue;
-        const ch = art[i][lx - x0];
-        if (ch && ch !== ' ') return true;
-      }
-      return false;
+      const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x), i = hr - (shark.row - SH_H + 1);
+      if (i < 0 || i >= SH_H) return false;
+      const [a, b] = span(art[i]);
+      return lx >= x0 + a && lx <= x0 + b;
     }
     function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     const say = (s: string) => { flash = s; flashT = 1.3; };
@@ -79,6 +85,7 @@ export const fish: Game = {
 
     return {
       dim: () => state === 'title' || state === 'over',
+      over: () => state === 'over',
       update(dt) {
         t += dt; flashT = Math.max(0, flashT - dt);
         // fish keep swimming on the title screen too
@@ -89,13 +96,13 @@ export const fish: Game = {
           // the shark charges up under the boat and swallows it
           chompT += dt;
           const k = Math.min(1, chompT / 0.8), e = 1 - (1 - k) ** 3;
-          shark!.x = chompFrom.x + (Math.round(bx) - 2 - chompFrom.x) * e;
-          shark!.row = Math.round(chompFrom.row + (WS - chompFrom.row) * e);
+          shark!.x = chompFrom.x + (Math.round(bx) - (SH_W - 8) / 2 - chompFrom.x) * e;
+          shark!.row = Math.round(chompFrom.row + (WS + 1 - chompFrom.row) * e); // breaches right under the boat
           if (chompT > 1.8) { state = 'over'; env.music.over(); }
           return;
         }
         // shark traffic (also on the title screen)
-        if (shark) { shark.x += shark.dir * shark.v * dt; if (shark.x < -SHARK_R[1].length - 1 || shark.x > C + 1) { shark = null; sharkT = rand(7, 13); } }
+        if (shark) { shark.x += shark.dir * shark.v * dt; if (shark.x < -SH_W - 1 || shark.x > C + 1) { shark = null; sharkT = rand(7, 13); } }
         else if ((sharkT -= dt) <= 0) spawnShark();
         if (state !== 'play') return;
         if (hookOnShark(LX(), Math.round(hy))) {
@@ -157,7 +164,10 @@ export const fish: Game = {
         // fish
         for (const f of fishes) g.text(Math.round(f.x), f.row, f.dir > 0 ? f.sp.r : f.sp.l, f.sp.cls);
         // shark
-        if (shark) { const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x); art.forEach((ln, i) => { for (let j = 0; j < ln.length; j++) if (ln[j] !== ' ') g.set(x0 + j, shark!.row - 1 + i, ln[j], 'fs-shark'); }); }
+        if (shark) {
+          const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x), top = shark.row - SH_H + 1;
+          art.forEach((ln, i) => { const [a, b] = span(ln); for (let j = a; j <= b; j++) g.set(x0 + j, top + i, ln[j], 'fs-shark'); });
+        }
         const gone = state === 'chomp' && chompT > 0.8 || (state === 'over' && eaten);
         if (gone) { if (state === 'chomp') g.text(Math.round(bx), WS - 1, ' * CHOMP * ', 'sk-boom'); }
         else {

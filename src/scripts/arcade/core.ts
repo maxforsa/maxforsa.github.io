@@ -20,6 +20,7 @@ export interface GameInstance {
   update(dt: number): void;
   render(): string[]; // exactly `rows` lines of HTML
   dim?(): boolean; // title / score screens: fade the playfield so the overlay text stands out
+  over?(): boolean; // game-over screen: show the PLAY AGAIN / MENU buttons
   key(key: string, down: boolean): boolean; // true = handled
   pointer(type: 'down' | 'up', side: 'l' | 'r'): void;
 }
@@ -92,7 +93,13 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   playBtn.type = 'button'; playBtn.className = 'arc-play';
   const pad = document.createElement('div');
   pad.className = 'arc-pad'; pad.setAttribute('role', 'group'); pad.setAttribute('aria-label', 'Game controls');
-  el.append(pre, xBtn, mBtn, playBtn, pad);
+  // game-over buttons (every game): play again (= Space) or back to the menu
+  const endBar = document.createElement('div');
+  endBar.className = 'arc-end'; endBar.setAttribute('role', 'group'); endBar.setAttribute('aria-label', 'Game over');
+  const againBtn = document.createElement('button'); againBtn.type = 'button'; againBtn.className = 'arc-again'; againBtn.textContent = '↻ PLAY AGAIN';
+  const menuBtn = document.createElement('button'); menuBtn.type = 'button'; menuBtn.className = 'arc-menu'; menuBtn.textContent = '◂ MENU';
+  endBar.append(againBtn, menuBtn);
+  el.append(pre, xBtn, mBtn, playBtn, pad, endBar);
   screen.appendChild(el);
   (document.activeElement as HTMLElement | null)?.blur();
 
@@ -271,7 +278,9 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     xBtn.textContent = phase === 'game' ? '◂ menu' : '✕ exit';
     mBtn.hidden = xBtn.hidden || !soundIsOn();
     playBtn.hidden = !(phase === 'menu' && isTouch());
-    pad.hidden = !(phase === 'game' && isTouch() && pad.childElementCount > 0);
+    const over = phase === 'game' && !!inst?.over?.();
+    endBar.hidden = !over;
+    pad.hidden = over || !(phase === 'game' && isTouch() && pad.childElementCount > 0);
     if (!playBtn.hidden) playBtn.textContent = `▶  PLAY ${games[sel].name}`;
     mBtn.textContent = musicMuted() ? '♪ off' : '♪ on';
     if (phase === 'intro') {
@@ -328,7 +337,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
   }
 
   function onPointer(e: PointerEvent) {
-    if (e.target === xBtn || e.target === mBtn || e.target === playBtn || pad.contains(e.target as Node)) return;
+    if (e.target === xBtn || e.target === mBtn || e.target === playBtn || pad.contains(e.target as Node) || endBar.contains(e.target as Node)) return;
     e.preventDefault();
     if (phase === 'outro') return;
     if (phase === 'intro') { if (e.type === 'pointerdown' && introT >= T_STATIC) endIntro(); return; }
@@ -348,6 +357,8 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
 
   playBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'menu') launch(sel); });
   mBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); toggleMusic(); h.blip?.(); });
+  againBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (inst?.over?.()) { inst.key(' ', true); inst.key(' ', false); } });
+  menuBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'game') toMenu(); });
   xBtn.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); if (phase === 'game') toMenu(); else if (phase === 'menu') quit(); });
 
   // leaving switches the channel back: a short burst of static, then the page tunes back in

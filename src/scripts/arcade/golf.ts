@@ -116,6 +116,7 @@ export const golf: Game = {
 
     return {
       dim: () => state === 'title' || state === 'card',
+      over: () => state === 'card',
       update(dt) {
         t += dt; msgT = Math.max(0, msgT - dt); swingT = Math.max(0, swingT - dt); shoutT = Math.max(0, shoutT - dt);
         if (state === 'power') { meter += dt * 0.95; if (meter >= 1.1) { meter = 1.1; tap(); } }

@@ -93,6 +93,7 @@ export const ski: Game = {
 
     return {
       dim: () => state !== 'play',
+      over: () => state === 'crash',
       update(dt) {
         if (state !== 'play') return;
         dir = held.l === held.r ? 0 : held.l ? -1 : 1;

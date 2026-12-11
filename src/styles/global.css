@@ -499,7 +499,8 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .sk-pair i{position:absolute;top:0;font-style:normal}
 .sk-pair i:first-child{left:-.2ch}.sk-pair i:last-child{left:.2ch}
 /* the bear: a 5-cell face, each glyph pinned to one column so fallback fonts can't break the grid */
-.sk-bear{display:inline-block;width:1ch;text-align:center;overflow:visible;color:var(--hi);font-weight:700;text-shadow:0 0 8px var(--glow)}
+.sk-bear{display:inline-block;width:1ch;text-align:center;overflow:visible;color:#ff4b3e;font-weight:700;text-shadow:0 0 8px rgba(255,60,50,.55)}
+[data-mode=light] .sk-bear{color:#c62828;text-shadow:none}
 /* title / score screens: fade the playfield, keep the overlay lines (and the HUD) bright */
 .ski pre.arc-dim{color:rgba(var(--rgb),.16)}
 .ski pre.arc-dim>:not(.ov):not(.sk-hud){opacity:.16;transition:opacity .25s}
@@ -525,7 +526,8 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 /* FISH.EXE */
 .fs-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.fs-bed{color:rgba(var(--rgb),.3)}.fs-weed{color:rgba(var(--rgb),.5)}
 .fs-boat{color:var(--tx)}.fs-line{color:rgba(var(--rgb),.55)}
-.fs-shark{color:var(--hi);font-weight:700;text-shadow:0 0 8px var(--glow)}
+.fs-shark{color:#ff4b3e;font-weight:700;text-shadow:0 0 8px rgba(255,60,50,.55)}
+[data-mode=light] .fs-shark{color:#c62828;text-shadow:none}
 .fs-perch{color:var(--ac)}.fs-trout{color:var(--tx);font-weight:700}.fs-pike{color:var(--hi);font-weight:700}
 .gf-green{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow)}.gf-tee{color:var(--ac)}
 .gf-sand{color:var(--hi)}.gf-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.gf-deep{color:rgba(var(--rgb),.18)}
@@ -540,6 +542,13 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .arc-pad button{flex:1 1 0;min-width:0;font:700 15px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--ac);background:var(--bg);border:1px solid var(--ac);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-shadow:0 0 6px var(--glow)}
 .arc-pad button.on{background:var(--ac);color:var(--bg);text-shadow:none;box-shadow:0 0 18px var(--glow)}
 @media (hover:none) and (pointer:coarse){.ski{padding-bottom:84px}}
+.arc-end{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:1;display:flex;gap:10px}
+.arc-end[hidden]{display:none}
+.arc-end button{height:46px;padding:0 22px;font:700 14px 'JetBrains Mono',monospace;letter-spacing:.14em;cursor:pointer;border:1px solid var(--ac);touch-action:manipulation}
+.arc-again{color:var(--bg);background:var(--ac);box-shadow:0 0 22px var(--glow);text-shadow:none}
+.arc-menu{color:var(--ac);background:var(--bg)}
+@media (hover:hover){.arc-menu:hover{color:var(--bg);background:var(--ac)}.arc-again:hover{filter:brightness(1.2)}}
+@media (max-width:720px){.arc-end{left:12px;right:12px;bottom:14px;transform:none}.arc-end button{flex:1 1 0;height:54px;padding:0}}
 .arc-play{position:absolute;left:12px;right:12px;bottom:14px;height:54px;font:700 15px 'JetBrains Mono',monospace;letter-spacing:.16em;color:var(--bg);background:var(--ac);border:0;cursor:pointer;box-shadow:0 0 22px var(--glow);text-shadow:none}
 .arc-play:active{filter:brightness(1.3)}
 .ski [data-gi]{cursor:pointer}

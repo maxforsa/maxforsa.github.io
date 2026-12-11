@@ -103,6 +103,7 @@ export const trail: Game = {
 
     return {
       dim: () => state === 'title' || state === 'over',
+      over: () => state === 'over',
       update(dt) {
         t += dt; flashT = Math.max(0, flashT - dt);
         if (state !== 'play') return;
