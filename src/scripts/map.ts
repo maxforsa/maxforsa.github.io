@@ -63,7 +63,14 @@ function init(root: HTMLElement) {
   function buildChips() {
     chips.innerHTML = shown().map((p) => `<button type="button" data-poi="${p.id}" class="k-${p.kind}${p.id === selected ? ' sel' : ''}"><i>${glyphOf(p)}</i>${p.name}</button>`).join('');
   }
-  root.append(closeBtn, tapHint, chips);
+  // fullscreen (phones): the timeline / races / slopes tabs sit in a dock above the place chips
+  const dock = document.createElement('div');
+  dock.className = 'geo-dock';
+  const ftabs = document.createElement('div');
+  ftabs.className = 'geo-tabs geo-ftabs'; ftabs.setAttribute('role', 'tablist'); ftabs.setAttribute('aria-label', 'Show on the map');
+  section.querySelectorAll('.geo-tabs [data-tab]').forEach((b) => ftabs.appendChild(b.cloneNode(true)));
+  dock.append(ftabs, chips);
+  root.append(closeBtn, tapHint, dock);
   function openFull() {
     if (full) return;
     full = true;
@@ -208,7 +215,7 @@ function init(root: HTMLElement) {
     const p = PLACES.find((x) => x.id === id);
     root.classList.toggle('carded', !!p);
     if (!p) { card.hidden = true; draw(); return; }
-    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : p.kind === 'ski' ? ' · SKI SLOPE' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
+    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : p.kind === 'ski' ? ' · SLOPE' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
     card.hidden = false;
     card.querySelector('.gc-x')!.addEventListener('click', () => openCard(null));
     draw();
@@ -295,7 +302,7 @@ function init(root: HTMLElement) {
   let pinch0 = 0, moved = false;
   root.addEventListener('pointerdown', (e) => {
     // drags may start anywhere on the map — even on a pin (a tap without movement still opens it)
-    if ((e.target as HTMLElement).closest('.geo-ctl, .geo-close, .geo-chips, .geo-card')) return;
+    if ((e.target as HTMLElement).closest('.geo-ctl, .geo-close, .geo-dock, .geo-card')) return;
     if (touchUI() && !full) return; // inline on a phone: let the page scroll; a tap opens fullscreen
     ptrs.set(e.pointerId, local(e)); moved = false;
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -316,6 +323,9 @@ function init(root: HTMLElement) {
     }
   });
   const up = (e: PointerEvent) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) root.classList.remove('dragging'); };
+  // iOS Safari can claim a one-finger drag that starts on SVG content (and cancel our pointer stream);
+  // in fullscreen the map owns every gesture, so keep the browser out of it (the chip row still scrolls)
+  root.addEventListener('touchmove', (e) => { if (full && !(e.target as HTMLElement).closest('.geo-dock')) e.preventDefault(); }, { passive: false });
   root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
   root.addEventListener('pointerleave', () => { if (cursor) { cursor = null; if (!locked) draw(); } });
 
@@ -338,8 +348,10 @@ function init(root: HTMLElement) {
   // pins, chips, timeline entries, zoom buttons, header buttons
   function onClick(e: Event) {
     const t = e.target as HTMLElement;
-    if (moved && root.contains(t) && !t.closest('.geo-ctl, .geo-close, .geo-chips, .geo-card')) { moved = false; return; }
+    if (moved && root.contains(t) && !t.closest('.geo-ctl, .geo-close, .geo-dock, .geo-card')) { moved = false; return; }
     if (t.closest('.gc-x, .geo-close')) return;
+    const tb = t.closest<HTMLElement>('.geo-ftabs [data-tab]');
+    if (tb) { setTab(tb.dataset.tab as Tab); return; }
     const inMap = root.contains(t);
     if (inMap && touchUI() && !full) { // inline on a phone: any tap opens the fullscreen map (and a tapped pin too)
       openFull();
@@ -361,7 +373,7 @@ function init(root: HTMLElement) {
   root.addEventListener('click', onClick);
   function setTab(t: Tab) {
     tab = t;
-    section.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    [...section.querySelectorAll<HTMLElement>('[data-tab]'), ...root.querySelectorAll<HTMLElement>('[data-tab]')].forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     section.querySelectorAll<HTMLElement>('[data-list]').forEach((l) => { l.hidden = l.dataset.list !== t; });
     const sel = PLACES.find((x) => x.id === selected);
     if (sel && tabOf(sel) !== t) openCard(null);
