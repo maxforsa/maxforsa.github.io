@@ -102,6 +102,7 @@ export const trail: Game = {
     const MTN = BASE - MAXH - 5;
 
     return {
+      dim: () => state === 'title' || state === 'over',
       update(dt) {
         t += dt; flashT = Math.max(0, flashT - dt);
         if (state !== 'play') return;

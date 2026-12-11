@@ -1,4 +1,6 @@
-/* SKI.EXE — endless downhill. ←/→ or A/D steer; touch: hold left/right half. */
+/* SKI.EXE — endless downhill. ←/→ or A/D steer; touch: hold left/right half.
+   Past BEAR_AT metres a bear comes out of the forest and gives chase: it closes in from above and tracks
+   you sideways (a bit slower than you can steer). Coffee makes you pull away, gates shove it back a little. */
 import { type Game, esc, overlay, rand } from './core';
 
 type Cell = { ch: string; k: 'tree' | 'rock' | 'gate' | 'cup' | 'forest' | 'edge' };
@@ -10,6 +12,9 @@ export const ski: Game = {
     const { cols: COLS, rows: ROWS, hooks: h } = env;
     const SKIER_ROW = Math.floor(ROWS * 0.28);
     let state: 'title' | 'play' | 'crash' = 'title';
+    const BEAR_AT = 1000, BEAR_X = 10.5, BEAR_CLOSE = 0.75; // metres · cols/s sideways · rows/s closing
+    const BEAR = ['ʕ', '•', 'ᴥ', '•', 'ʔ'];
+    let bear: { x: number; y: number } | null = null, warned = false, eaten = false;
     let world: (Cell | null)[][] = [];
     let x = COLS / 2, dir = 0, dist = 0, bonus = 0, speed = 7, boost = 0, acc = 0;
     let trail: number[] = [];
@@ -56,7 +61,7 @@ export const ski: Game = {
       for (let r = SKIER_ROW - 1; r <= SKIER_ROW + 3; r++) world[r] = world[r].map((c) => (c && c.k !== 'forest' && c.k !== 'edge' ? null : c)); // clear start
       pendingGate = [];
       x = pisteCenter(-ROWS + SKIER_ROW); dir = 0; dist = 0; bonus = 0; speed = 7; boost = 0; acc = 0; trail = [];
-      flash = ''; flashT = 0;
+      flash = ''; flashT = 0; bear = null; warned = false; eaten = false;
     }
     const say = (t: string) => { flash = t; flashT = 1.1; };
 
@@ -71,11 +76,11 @@ export const ski: Game = {
       const hit = world[SKIER_ROW][col]; // both skis are drawn inside one cell
       pendingGate = pendingGate.filter((g) => {
         if (g.row !== SKIER_ROW) return g.row > SKIER_ROW;
-        if (col > g.l && col < g.r) { bonus += 100; say('GATE +100'); h.confirm?.(); }
+        if (col > g.l && col < g.r) { bonus += 100; say(bear ? 'GATE +100 · BEAR SLOWED' : 'GATE +100'); h.confirm?.(); if (bear) bear.y = Math.max(1, bear.y - 1.5); }
         return false;
       });
       if (!hit) return;
-      if (hit.k === 'cup') { bonus += 50; boost = 2.5; say('COFFEE +50'); h.blip?.(); world[SKIER_ROW][col] = null; return; }
+      if (hit.k === 'cup') { bonus += 50; boost = 2.5; say(bear ? 'COFFEE +50 · OUTRUN IT!' : 'COFFEE +50'); h.blip?.(); world[SKIER_ROW][col] = null; return; }
       if (hit.k === 'tree' || hit.k === 'rock' || hit.k === 'gate' || hit.k === 'forest') {
         state = 'crash';
         env.saveBest(dist + bonus);
@@ -87,6 +92,7 @@ export const ski: Game = {
     reset();
 
     return {
+      dim: () => state !== 'play',
       update(dt) {
         if (state !== 'play') return;
         dir = held.l === held.r ? 0 : held.l ? -1 : 1;
@@ -95,6 +101,24 @@ export const ski: Game = {
         speed = Math.min(26, 7 + dist / 110) + (boost > 0 ? 5 : 0);
         acc += speed * dt;
         while (acc >= 1 && state === 'play') { acc -= 1; step(); }
+        if (state !== 'play') return;
+        // the bear
+        if (!warned && dist >= BEAR_AT - 120) { warned = true; say('…SOMETHING IN THE TREES'); }
+        if (!bear && dist >= BEAR_AT) {
+          const side = Math.random() < 0.5 ? -1 : 1;
+          bear = { x: Math.max(0, Math.min(COLS - 1, x + side * rand(8, 14))), y: 1 };
+          say('A BEAR!! RUN!'); h.error?.();
+        }
+        if (bear) {
+          bear.y = Math.max(1, Math.min(SKIER_ROW, bear.y + (boost > 0 ? -2.4 : BEAR_CLOSE) * dt));
+          const dx = x - bear.x;
+          bear.x += Math.sign(dx) * Math.min(Math.abs(dx), BEAR_X * dt);
+          if (bear.y >= SKIER_ROW - 0.5 && Math.abs(bear.x - x) < 1.5) {
+            state = 'crash'; eaten = true; bear.x = x;
+            env.saveBest(dist + bonus);
+            h.error?.(); h.crash?.(); env.music.over();
+          }
+        }
         flashT = Math.max(0, flashT - dt);
       },
       render() {
@@ -113,6 +137,10 @@ export const ski: Game = {
               else if (r === SKIER_ROW - 1 && c === col && state === 'play') out = '<b class="sk-me">o</b>';
               else if (r < SKIER_ROW - 1 && r > 0) { if (trail[SKIER_ROW - 1 - r] === c) out = '<span class="sk-trail sk-pair">&nbsp;<i>:</i><i>:</i></span>'; }
             }
+            if ((!out || out.includes('sk-trail')) && state !== 'title' && bear && r === Math.round(bear.y)) {
+              const k = c - Math.round(bear.x) + 2; // 5-cell face centred on the bear
+              if (k >= 0 && k < BEAR.length) out = `<b class="sk-bear">${BEAR[k]}</b>`;
+            }
             if (!out) { const cell = world[r]?.[c]; out = cell ? `<span class="sk-${cell.k}">${esc(cell.ch)}</span>` : ' '; }
             line += out;
           }
@@ -124,10 +152,11 @@ export const ski: Game = {
           put(m, '╔══════════════════════╗'); put(m + 1, '║       SKI.EXE        ║'); put(m + 2, '╚══════════════════════╝');
           put(m + 4, env.touch ? 'hold ◀ ▶ (or the screen sides) to steer' : '←/→ or A/D to steer', 'sk-dim');
           put(m + 5, 'ski through | | gates +100 · grab c coffee +50', 'sk-dim');
-          put(m + 7, env.touch ? 'TAP TO START' : 'PRESS SPACE TO START', 'sk-blink');
+          put(m + 6, `past ${BEAR_AT} m, watch your back…`, 'sk-dim');
+          put(m + 8, env.touch ? 'TAP TO START' : 'PRESS SPACE TO START', 'sk-blink');
         } else if (state === 'crash') {
           const m = Math.floor(ROWS / 2) - 2;
-          put(m, '* * *  W I P E O U T  * * *');
+          put(m, eaten ? '* * *  EATEN BY A BEAR  * * *' : '* * *  W I P E O U T  * * *');
           put(m + 2, `score ${dist + bonus}   ·   best ${best}`, 'sk-dim');
           put(m + 4, env.touch ? 'TAP TO RETRY' : 'R / SPACE TO RETRY · ESC FOR MENU', 'sk-blink');
         } else if (flashT > 0) put(SKIER_ROW + 2, flash, 'sk-flash');

@@ -498,6 +498,12 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .sk-pair{position:relative;display:inline-block;width:1ch}
 .sk-pair i{position:absolute;top:0;font-style:normal}
 .sk-pair i:first-child{left:-.2ch}.sk-pair i:last-child{left:.2ch}
+/* the bear: a 5-cell face, each glyph pinned to one column so fallback fonts can't break the grid */
+.sk-bear{display:inline-block;width:1ch;text-align:center;overflow:visible;color:var(--hi);font-weight:700;text-shadow:0 0 8px var(--glow)}
+/* title / score screens: fade the playfield, keep the overlay lines (and the HUD) bright */
+.ski pre.arc-dim{color:rgba(var(--rgb),.16)}
+.ski pre.arc-dim>:not(.ov):not(.sk-hud){opacity:.16;transition:opacity .25s}
+.ski pre.arc-dim>.ov{text-shadow:0 0 10px var(--glow),0 0 2px var(--bg)}
 .sk-gate{color:var(--hi);font-weight:700}.sk-cup{color:var(--hi)}
 .sk-msg{color:var(--ac);font-weight:700}.sk-dim{color:var(--dim)}.sk-flash{color:var(--hi);font-weight:700}
 .sk-blink{color:var(--ac);animation:blinkc 1s steps(1) infinite}

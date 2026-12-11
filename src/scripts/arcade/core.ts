@@ -19,6 +19,7 @@ export type Env = {
 export interface GameInstance {
   update(dt: number): void;
   render(): string[]; // exactly `rows` lines of HTML
+  dim?(): boolean; // title / score screens: fade the playfield so the overlay text stands out
   key(key: string, down: boolean): boolean; // true = handled
   pointer(type: 'down' | 'up', side: 'l' | 'r'): void;
 }
@@ -40,7 +41,7 @@ export const center = (s: string, cols: number) => ' '.repeat(Math.max(0, Math.f
 export function overlay(lines: string[], row: number, text: string, cols: number, cls = 'sk-msg') {
   if (row <= 0 || row >= lines.length) return;
   const t = text.length > cols ? text.slice(0, cols - 1) + '…' : text; // narrow screens: never wider than the playfield
-  lines[row] = `<span class="${cls}">${esc(center(t, cols).padEnd(cols))}</span>`;
+  lines[row] = `<span class="ov ${cls}">${esc(center(t, cols).padEnd(cols))}</span>`;
 }
 /** character grid with a CSS class per cell; html() merges runs of the same class */
 export class Grid {
@@ -282,6 +283,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     if (phase === 'outro') return drawStatic('CH 01 ▸ MAXOS');
     if (phase === 'menu') return drawMenu();
     pre.innerHTML = inst!.render().join('\n');
+    pre.classList.toggle('arc-dim', !!inst!.dim?.());
   }
 
   /* ----- loop ----- */

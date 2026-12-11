@@ -54,6 +54,7 @@ export const fish: Game = {
     function lose(msg: string) { hooked = null; tension = 0; slackT = 0; say(msg); h.error?.(); }
 
     return {
+      dim: () => state === 'title' || state === 'over',
       update(dt) {
         t += dt; flashT = Math.max(0, flashT - dt);
         // fish keep swimming on the title screen too

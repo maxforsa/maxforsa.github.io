@@ -115,6 +115,7 @@ export const golf: Game = {
     function nudgeAngle(d: number) { if (state === 'aim' && !onGreen()) { angle = Math.max(10, Math.min(70, angle + d)); h.blip?.(); } }
 
     return {
+      dim: () => state === 'title' || state === 'card',
       update(dt) {
         t += dt; msgT = Math.max(0, msgT - dt); swingT = Math.max(0, swingT - dt); shoutT = Math.max(0, shoutT - dt);
         if (state === 'power') { meter += dt * 0.95; if (meter >= 1.1) { meter = 1.1; tap(); } }
