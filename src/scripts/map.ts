@@ -307,6 +307,7 @@ function init(root: HTMLElement) {
     // drags may start anywhere on the map — even on a pin (a tap without movement still opens it)
     if ((e.target as HTMLElement).closest('.geo-ctl, .geo-close, .geo-dock, .geo-card')) return;
     if (touchUI() && !full) return; // inline on a phone: let the page scroll; a tap opens fullscreen
+    if (e.pointerType === 'touch' && full) return; // fullscreen touch gestures are handled with touch events below
     ptrs.set(e.pointerId, local(e)); moved = false;
     if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); }
     root.classList.add('dragging');
@@ -326,9 +327,37 @@ function init(root: HTMLElement) {
     }
   });
   const up = (e: PointerEvent) => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0; if (!ptrs.size) root.classList.remove('dragging'); };
-  // iOS Safari can claim a one-finger drag that starts on SVG content (and cancel our pointer stream);
-  // in fullscreen the map owns every gesture, so keep the browser out of it (the chip row still scrolls)
-  root.addEventListener('touchmove', (e) => { if (full && !(e.target as HTMLElement).closest('.geo-dock')) e.preventDefault(); }, { passive: false });
+  /* fullscreen touch: raw touch events (pointer streams can be cancelled by iOS Safari mid-drag).
+     Baseline = centroid + finger spread of the current touches; reset whenever a finger lands or lifts. */
+  const UI = '.geo-ctl, .geo-close, .geo-dock, .geo-card';
+  let tOn = false, tc: [number, number] = [0, 0], td = 0, tn = 0, tStart: [number, number] = [0, 0];
+  const tBase = (ts: TouchList) => {
+    tn = ts.length; if (!tn) return;
+    let x = 0, y = 0; for (const t of ts) { const p = local(t); x += p[0]; y += p[1]; }
+    tc = [x / tn, y / tn];
+    td = tn >= 2 ? Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY) : 0;
+  };
+  root.addEventListener('touchstart', (e) => {
+    if (!full) return;
+    if (e.touches.length === 1) { tOn = !(e.target as HTMLElement).closest(UI); moved = false; tStart = local(e.touches[0]); }
+    if (tOn) tBase(e.touches);
+  }, { passive: true });
+  root.addEventListener('touchmove', (e) => {
+    if (!full) return;
+    if (!tOn) { if (!(e.target as HTMLElement).closest('.geo-dock')) e.preventDefault(); return; } // the chip row still scrolls
+    e.preventDefault();
+    if (e.touches.length !== tn) { tBase(e.touches); return; }
+    const prevC = tc, prevD = td; tBase(e.touches);
+    if (!moved) {
+      if (Math.hypot(tc[0] - tStart[0], tc[1] - tStart[1]) < 4 && tn < 2) return; // still a tap
+      moved = true; takeOver(); root.classList.add('dragging');
+    }
+    view.lon -= ((tc[0] - prevC[0]) / W) * view.span; view.lat += ((tc[1] - prevC[1]) / H) * latRange();
+    clampView();
+    if (tn >= 2 && prevD > 0 && td > 0) zoomAt(tc[0], tc[1], prevD / td); else draw();
+  }, { passive: false });
+  const tEnd = (e: TouchEvent) => { if (!full) return; tBase(e.touches); if (!e.touches.length) { tOn = false; root.classList.remove('dragging'); } };
+  root.addEventListener('touchend', tEnd); root.addEventListener('touchcancel', tEnd);
   root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
   root.addEventListener('pointerleave', () => { if (cursor) { cursor = null; if (!locked) draw(); } });
 
