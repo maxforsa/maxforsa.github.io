@@ -13,18 +13,35 @@ const SPECIES: Species[] = [
 ];
 type Fish = { x: number; row: number; dir: 1 | -1; sp: Species; v: number };
 const ROUND = 60;
-// shark (facing right): forked tail, dorsal fin, eye, teeth. Mirrored for swimming left.
+// shark (facing right): crescent tail, dorsal fin, gill slits, eye, pointed snout, pectoral fin. Mirrored for swimming left.
 const SHARK_R = [
-  '          /|        ',
-  '  \\______/ |_____   ',
-  '   >   __        °\\_',
-  '  /___/  \\__vvvv___/',
+  " \\`.              /|",
+  "  \\ `.          ,' |",
+  "   )  `-.____.-'   '------.._",
+  "  /                     o    `.",
+  " /_.-' `-.    )))   ______.--'",
+  "          `---.__/ /-''",
+  "                '-'",
 ];
-const MIRROR: Record<string, string> = { '/': '\\', '\\': '/', '<': '>', '>': '<', '(': ')', ')': '(' };
-const SHARK_L = SHARK_R.map((r) => [...r].reverse().map((c) => MIRROR[c] ?? c).join(''));
-const SH_W = SHARK_R[0].length, SH_H = SHARK_R.length;
-// per row: first..last drawn column (the body between them is solid — fish don't show through, the hook can't slip in)
-const span = (r: string) => [r.search(/\S/), r.length - 1 - [...r].reverse().join('').search(/\S/)] as const;
+const SH_W = Math.max(...SHARK_R.map((r) => r.length)), SH_H = SHARK_R.length;
+const MIRROR: Record<string, string> = { '/': '\\', '\\': '/', '<': '>', '>': '<', '(': ')', ')': '(', '`': "'", "'": '`' };
+const SHARK_L = SHARK_R.map((r) => [...r.padEnd(SH_W)].reverse().map((c) => MIRROR[c] ?? c).join(''));
+// solid body: a cell is inside when the shark has ink on both sides of it in its row AND above and below it in its column
+// (so the open water between the tail tip and the fin stays see-through, but fish can't show through the body)
+const solid = (art: string[]) => {
+  const rows = art.map((r) => r.padEnd(SH_W));
+  const ink = (i: number, j: number) => rows[i][j] !== ' ';
+  return rows.map((r, i) => [...r].map((_, j) => {
+    if (ink(i, j)) return true;
+    let L = false, Rt = false, U = false, D = false;
+    for (let k = 0; k < j && !L; k++) L = ink(i, k);
+    for (let k = j + 1; k < SH_W && !Rt; k++) Rt = ink(i, k);
+    for (let k = 0; k < i && !U; k++) U = ink(k, j);
+    for (let k = i + 1; k < SH_H && !D; k++) D = ink(k, j);
+    return L && Rt && U && D;
+  }));
+};
+const MASK_R = solid(SHARK_R), MASK_L = solid(SHARK_L);
 
 export const fish: Game = {
   id: 'fish', name: 'FISH.EXE', blurb: "hook it, reel it, don't snap it", maxCols: 84,
@@ -72,10 +89,8 @@ export const fish: Game = {
     // does the hook touch a non-space cell of the shark (fin or body)?
     function hookOnShark(lx: number, hr: number) {
       if (!shark) return false;
-      const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x), i = hr - (shark.row - SH_H + 1);
-      if (i < 0 || i >= SH_H) return false;
-      const [a, b] = span(art[i]);
-      return lx >= x0 + a && lx <= x0 + b;
+      const mask = shark.dir > 0 ? MASK_R : MASK_L, i = hr - (shark.row - SH_H + 1), j = lx - Math.round(shark.x);
+      return i >= 0 && i < SH_H && j >= 0 && j < SH_W && mask[i][j];
     }
     function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     const say = (s: string) => { flash = s; flashT = 1.3; };
@@ -165,8 +180,8 @@ export const fish: Game = {
         for (const f of fishes) g.text(Math.round(f.x), f.row, f.dir > 0 ? f.sp.r : f.sp.l, f.sp.cls);
         // shark
         if (shark) {
-          const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x), top = shark.row - SH_H + 1;
-          art.forEach((ln, i) => { const [a, b] = span(ln); for (let j = a; j <= b; j++) g.set(x0 + j, top + i, ln[j], 'fs-shark'); });
+          const art = shark.dir > 0 ? SHARK_R : SHARK_L, mask = shark.dir > 0 ? MASK_R : MASK_L, x0 = Math.round(shark.x), top = shark.row - SH_H + 1;
+          mask.forEach((m, i) => m.forEach((on, j) => { if (on) g.set(x0 + j, top + i, art[i][j] === ' ' || !art[i][j] ? '\u00a0' : art[i][j], 'fs-shark'); })); // nbsp: blank but still covers what's behind
         }
         const gone = state === 'chomp' && chompT > 0.8 || (state === 'over' && eaten);
         if (gone) { if (state === 'chomp') g.text(Math.round(bx), WS - 1, ' * CHOMP * ', 'sk-boom'); }
