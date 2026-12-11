@@ -126,6 +126,7 @@ import { skills as groups } from '../data/experience';
 <script>
   import '../scripts/map.ts';
   // the portrait is a light bulb: off by default, click/tap/Enter/Space to switch it off and on (remembered)
+  import { sfx } from '../scripts/sound';
   const pic = document.querySelector<HTMLElement>('.portrait');
   const ph = pic?.querySelector<HTMLElement>('.ph');
   if (pic && ph) {
@@ -140,7 +141,7 @@ import { skills as groups } from '../data/experience';
     };
     let saved = 'off'; try { saved = localStorage.getItem('portrait-light') ?? 'off'; } catch {}
     set(saved === 'on', false);
-    const flip = () => set(!pic.classList.contains('lit'));
+    const flip = () => { const on = !pic.classList.contains('lit'); set(on); sfx.lightSwitch(on); }; // clack (only if sound is on)
     ph.addEventListener('click', flip);
     ph.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
   }
