@@ -55,8 +55,10 @@ function init(root: HTMLElement) {
   const chips = document.createElement('div');
   chips.className = 'geo-chips';
   // which pins are on the map: life places always, plus the open tab (races or ski trips)
-  let tab: 'races' | 'ski' = 'races';
-  const shown = () => PINNED.filter((p) => p.kind === 'life' || (tab === 'ski' ? p.kind === 'ski' : p.kind === 'race' || p.kind === 'next'));
+  type Tab = 'timeline' | 'races' | 'ski';
+  let tab: Tab = 'timeline';
+  const tabOf = (p: Place): Tab => (p.kind === 'life' ? 'timeline' : p.kind === 'ski' ? 'ski' : 'races');
+  const shown = () => PINNED.filter((p) => tabOf(p) === tab); // each tab shows only its own pins
   const glyphOf = (p: Place) => (p.kind === 'life' ? String(JOURNEY.indexOf(p as never) + 1) : p.kind === 'next' ? '◎' : p.kind === 'ski' ? '▲' : '⚑');
   function buildChips() {
     chips.innerHTML = shown().map((p) => `<button type="button" data-poi="${p.id}" class="k-${p.kind}${p.id === selected ? ' sel' : ''}"><i>${glyphOf(p)}</i>${p.name}</button>`).join('');
@@ -136,7 +138,7 @@ function init(root: HTMLElement) {
     svg.setAttribute('viewBox', `${vx} ${vy} ${vw} ${vh}`);
     const a = alpha(view.span);
     for (const [k, g] of Object.entries(layers)) { const o = a[k] ?? 0; g.style.opacity = String(o); g.style.display = o < 0.02 ? 'none' : ''; }
-    journey.style.opacity = String(view.span < 0.6 ? 0.35 : 1);
+    journey.style.opacity = tab !== 'timeline' ? '0' : String(view.span < 0.6 ? 0.35 : 1); // journey line belongs to the timeline
 
     const sx = (lon: number) => ((X(lon) - vx) / vw) * W, sy = (lat: number) => ((Y(lat) - vy) / vh) * H;
     const lon0 = view.lon - view.span / 2, lon1 = view.lon + view.span / 2;
@@ -206,7 +208,7 @@ function init(root: HTMLElement) {
     const p = PLACES.find((x) => x.id === id);
     root.classList.toggle('carded', !!p);
     if (!p) { card.hidden = true; draw(); return; }
-    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : p.kind === 'ski' ? ' · SKI TRIP' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
+    card.innerHTML = `<div class="gc-y">${p.year}${p.kind === 'race' ? ' · RACE' : p.kind === 'next' ? ' · NEXT' : p.kind === 'ski' ? ' · SKI SLOPE' : ''}</div><div class="gc-n">${p.name}</div><div class="gc-s">${p.sub}</div><p class="sans">${p.text}</p>${p.lat !== undefined ? `<div class="gc-c">${p.lat.toFixed(4)}° N ${p.lon!.toFixed(4)}° E${p.approx ? ' · approx.' : ''}</div>` : ''}<button type="button" class="gc-x" aria-label="Close">✕</button>`;
     card.hidden = false;
     card.querySelector('.gc-x')!.addEventListener('click', () => openCard(null));
     draw();
@@ -357,15 +359,15 @@ function init(root: HTMLElement) {
     }
   }
   root.addEventListener('click', onClick);
-  function setTab(t: 'races' | 'ski') {
+  function setTab(t: Tab) {
     tab = t;
     section.querySelectorAll<HTMLElement>('[data-tab]').forEach((b) => { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
     section.querySelectorAll<HTMLElement>('[data-list]').forEach((l) => { l.hidden = l.dataset.list !== t; });
     const sel = PLACES.find((x) => x.id === selected);
-    if (sel && sel.kind !== 'life' && (t === 'ski') !== (sel.kind === 'ski')) openCard(null);
+    if (sel && tabOf(sel) !== t) openCard(null);
     buildChips(); draw();
   }
-  section.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) setTab(b.dataset.tab as 'races' | 'ski'); });
+  section.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-tab]'); if (b) setTab(b.dataset.tab as Tab); });
   buildChips();
   section.addEventListener('click', (e) => { if (!root.contains(e.target as Node)) onClick(e); });
 

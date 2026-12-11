@@ -291,9 +291,11 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .geo-tl .k-race .tl-n,.geo-tl .k-next .tl-n{border-color:var(--ac);color:var(--ac)}.geo-tl .nopin .tl-n{border-style:dashed;border-color:var(--dim);color:var(--dim)}
 .geo-tl .tl-y{color:var(--dim);font-size:11px}
 .geo-tabs{display:flex;gap:0;margin:0 0 6px;border-bottom:1px solid var(--line)}
-.geo-tabs button{flex:1;white-space:nowrap;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.12em;color:var(--dim);background:none;border:1px solid var(--line);border-bottom:0;padding:8px 10px;cursor:pointer;margin-bottom:-1px}
+.geo-tabs button{flex:1 1 auto;white-space:nowrap;font:500 11px 'JetBrains Mono',monospace;letter-spacing:.08em;padding:8px 8px;color:var(--dim);background:none;border:1px solid var(--line);border-bottom:0;padding:8px 10px;cursor:pointer;margin-bottom:-1px}
 .geo-tabs button+button{border-left:0}
-.geo-tabs button small{display:inline;color:inherit;opacity:.65;margin:0 0 0 8px;font-size:10px;letter-spacing:0}
+/* the tab bar lives inside .geo-tl, whose list buttons are a 3-column grid — the tabs need their own layout */
+.geo-tl .geo-tabs button{display:flex;align-items:center;justify-content:center;grid-template-columns:none;width:auto;text-align:center}
+.geo-tabs .tab-n{color:inherit;opacity:.65;margin-left:8px;font-size:10px;letter-spacing:0}
 .geo-tabs button.on{color:var(--bg);background:var(--ac);border-color:var(--ac);text-shadow:none}
 .geo-tl ol[hidden]{display:none}
 .geo-tl .k-ski .tl-n{border-color:var(--tx);color:var(--tx)}

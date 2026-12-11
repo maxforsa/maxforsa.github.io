@@ -98,8 +98,12 @@ import { skills as groups } from '../data/experience';
         <div><dt>STATUS</dt><dd class="live"><i></i>TAKING PROJECTS</dd></div>
       </dl>
       <div class="geo-tl">
-        <h3>TIMELINE</h3>
-        <ol>
+        <div class="geo-tabs" role="tablist" aria-label="Show on the map">
+          <button type="button" role="tab" class="on" aria-selected="true" data-tab="timeline">TIMELINE <span class="tab-n">{LIFE.length}</span></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="races">RACES <span class="tab-n">{RACES.length}</span></button>
+          <button type="button" role="tab" aria-selected="false" data-tab="ski">SKI SLOPES <span class="tab-n">{SKI.length}</span></button>
+        </div>
+        <ol data-list="timeline">
           {LIFE.map((p, i) => (
             <li><button type="button" data-poi={p.id} class:list={[{ nopin: p.lon === undefined }]}>
               <span class="tl-n">{p.lon === undefined ? '·' : String(LIFE.filter((x) => x.lon !== undefined).indexOf(p) + 1)}</span>
@@ -107,11 +111,7 @@ import { skills as groups } from '../data/experience';
             </button></li>
           ))}
         </ol>
-        <div class="geo-tabs" role="tablist" aria-label="Show on the map">
-          <button type="button" role="tab" class="on" aria-selected="true" data-tab="races">RACES <small>{RACES.length}</small></button>
-          <button type="button" role="tab" aria-selected="false" data-tab="ski">SKI TRIPS <small>{SKI.length}</small></button>
-        </div>
-        <ol data-list="races">
+        <ol data-list="races" hidden>
           {RACES.map((p) => (
             <li><button type="button" data-poi={p.id} class={`k-${p.kind}`}>
               <span class="tl-n">{p.kind === 'next' ? '◎' : '⚑'}</span>
