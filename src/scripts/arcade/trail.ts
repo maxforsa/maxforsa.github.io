@@ -61,7 +61,12 @@ export const trail: Game = {
       gap = rand(speed * 1.05, speed * 2.3) + 8;
     }
     /** top row of an obstacle on screen */
-    const obTop = (o: Ob) => BASE - groundUnder(o.wx, o.art[0].length) - o.lift - o.art.length;
+    // branches hang relative to the highest ground under them *plus a runner's width either side*, so a ducking
+    // runner standing anywhere underneath (even on the next step up the hill) always clears them
+    const obTop = (o: Ob) => {
+      const pad = o.kind === 'branch' ? 3 : 0;
+      return BASE - groundUnder(o.wx - pad, o.art[0].length + pad * 2) - o.lift - o.art.length;
+    };
 
     function reset() { obs = []; dist = 0; bonus = 0; speed = 14; alt = 0; vy = 0; t = 0; scroll = 0; gap = 26; duckHeld = false; flash = ''; flashT = 0; }
     function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
