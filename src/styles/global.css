@@ -303,7 +303,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
   .geo-card .gc-c{display:none}
   .geo-map.carded .geo-ro.bl{display:none}
 }
-@media (max-width:720px){.geo{padding:24px 14px 12px}.geo-ro.bl{bottom:28px}.geo-ro{font-size:10px}.geo-ro.br{display:none}}
+@media (max-width:720px){.about .portrait{max-width:none;width:100%}.geo{padding:24px 14px 12px}.geo-ro.bl{bottom:28px}.geo-ro{font-size:10px}.geo-ro.br{display:none}}
 .about .bio p{font-size:16px;line-height:1.65;max-width:620px;margin-top:14px}
 .grp{margin-bottom:16px}.grp h3{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:var(--ac);font-weight:500}
 .now{padding:20px 18px 16px;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 26px var(--glow2)}
