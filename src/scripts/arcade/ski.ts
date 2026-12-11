@@ -12,7 +12,7 @@ export const ski: Game = {
     const { cols: COLS, rows: ROWS, hooks: h } = env;
     const SKIER_ROW = Math.floor(ROWS * 0.28);
     let state: 'title' | 'play' | 'crash' = 'title';
-    const BEAR_AT = 500, BEAR_X = 10.5, BEAR_CLOSE = 0.75; // metres · cols/s sideways · rows/s closing
+    const BEAR_AT = 300, BEAR_X = 10.5, BEAR_CLOSE = 0.75; // metres · cols/s sideways · rows/s closing
     const BEAR = ['ʕ', '•', 'ᴥ', '•', 'ʔ'];
     let bear: { x: number; y: number } | null = null, warned = false, eaten = false;
     let world: (Cell | null)[][] = [];
