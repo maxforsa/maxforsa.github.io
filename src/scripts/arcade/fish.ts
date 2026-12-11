@@ -1,6 +1,7 @@
 /* FISH.EXE — 60 seconds on the lake. ↓ lower the hook, ↑/Space reel, ←/→ move the boat.
  * Hooked fish fight back: keep LINE tension out of the red or it snaps.
- * Touch: hold left half to lower, hold right half to reel. */
+ * Touch: hold left half to lower, hold right half to reel.
+ * A shark cruises through now and then: if the hook touches it, it swallows the boat (game over). */
 import { type Game, Grid, overlay, rand, hud } from './core';
 
 type Species = { name: string; r: string; l: string; pts: number; str: number; depth: [number, number]; speed: [number, number]; weight: number; cls: string; label: string };
@@ -12,6 +13,9 @@ const SPECIES: Species[] = [
 ];
 type Fish = { x: number; row: number; dir: 1 | -1; sp: Species; v: number };
 const ROUND = 60;
+// shark: fin row above the body; mirrored for swimming left
+const SHARK_R = ['     /\\     ', '>==(______°>'];
+const SHARK_L = ['     /\\     ', '<°______)==<'];
 
 export const fish: Game = {
   id: 'fish', name: 'FISH.EXE', blurb: "hook it, reel it, don't snap it", maxCols: 84,
@@ -23,7 +27,9 @@ export const fish: Game = {
     const depthRows = BOT - WS - 2;
     const weeds = Array.from({ length: Math.floor(C / 7) }, () => Math.floor(rand(1, C - 1)));
 
-    let state: 'title' | 'play' | 'over' = 'title';
+    let state: 'title' | 'play' | 'chomp' | 'over' = 'title';
+    let shark: { x: number; row: number; dir: 1 | -1; v: number } | null = null, sharkT = 8, sharkSeen = false, eaten = false, chompT = 0;
+    let chompFrom = { x: 0, row: 0 };
     let bx = Math.floor(C / 2) - 4, hy = WS + 1, timeLeft = ROUND, score = 0, t = 0;
     let fishes: Fish[] = [], hooked: Fish | null = null, tension = 0, slackT = 0, surgeT = 1;
     let flash = '', flashT = 0;
@@ -46,6 +52,24 @@ export const fish: Game = {
       fishes = []; hooked = null; tension = 0; slackT = 0; flash = ''; flashT = 0;
       for (const k of Object.keys(catches)) delete catches[k];
       for (let i = 0; i < 7; i++) spawnFish(true);
+      shark = null; sharkT = rand(6, 10); sharkSeen = false; eaten = false; chompT = 0;
+    }
+    function spawnShark() {
+      const dir: 1 | -1 = Math.random() < 0.5 ? 1 : -1, len = SHARK_R[1].length;
+      const row = Math.min(BOT - 1, WS + 3 + Math.round(rand(0.3, 0.85) * (depthRows - 1)));
+      shark = { x: dir > 0 ? -len : C, row, dir, v: rand(3.5, 5.5) };
+      if (state === 'play' && !sharkSeen) { sharkSeen = true; say('SHARK IN THE LAKE?!'); h.error?.(); }
+    }
+    // does the hook touch a non-space cell of the shark (fin or body)?
+    function hookOnShark(lx: number, hr: number) {
+      if (!shark) return false;
+      const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x);
+      for (let i = 0; i < 2; i++) {
+        if (hr !== shark.row - 1 + i) continue;
+        const ch = art[i][lx - x0];
+        if (ch && ch !== ' ') return true;
+      }
+      return false;
     }
     function start() { reset(); state = 'play'; h.confirm?.(); env.music.start(); }
     const say = (s: string) => { flash = s; flashT = 1.3; };
@@ -61,7 +85,24 @@ export const fish: Game = {
         fishes.forEach((f) => (f.x += f.dir * f.v * dt));
         fishes = fishes.filter((f) => f.x > -f.sp.r.length - 1 && f.x < C + 1);
         while (fishes.length < (C > 60 ? 8 : 6)) spawnFish();
+        if (state === 'chomp') {
+          // the shark charges up under the boat and swallows it
+          chompT += dt;
+          const k = Math.min(1, chompT / 0.8), e = 1 - (1 - k) ** 3;
+          shark!.x = chompFrom.x + (Math.round(bx) - 2 - chompFrom.x) * e;
+          shark!.row = Math.round(chompFrom.row + (WS - chompFrom.row) * e);
+          if (chompT > 1.8) { state = 'over'; env.music.over(); }
+          return;
+        }
+        // shark traffic (also on the title screen)
+        if (shark) { shark.x += shark.dir * shark.v * dt; if (shark.x < -SHARK_R[1].length - 1 || shark.x > C + 1) { shark = null; sharkT = rand(7, 13); } }
+        else if ((sharkT -= dt) <= 0) spawnShark();
         if (state !== 'play') return;
+        if (hookOnShark(LX(), Math.round(hy))) {
+          state = 'chomp'; eaten = true; chompT = 0; chompFrom = { x: shark!.x, row: shark!.row }; hooked = null;
+          say('CHOMP!'); env.saveBest(score); h.error?.(); h.crash?.();
+          return;
+        }
 
         timeLeft -= dt;
         if (timeLeft <= 0) {
@@ -115,6 +156,11 @@ export const fish: Game = {
         weeds.forEach((c, i) => { const sway = Math.floor(t * 2 + i) % 2; g.set(c, BOT - 1, sway ? ')' : '(', 'fs-weed'); if (i % 2) g.set(c, BOT - 2, sway ? '(' : ')', 'fs-weed'); });
         // fish
         for (const f of fishes) g.text(Math.round(f.x), f.row, f.dir > 0 ? f.sp.r : f.sp.l, f.sp.cls);
+        // shark
+        if (shark) { const art = shark.dir > 0 ? SHARK_R : SHARK_L, x0 = Math.round(shark.x); art.forEach((ln, i) => { for (let j = 0; j < ln.length; j++) if (ln[j] !== ' ') g.set(x0 + j, shark!.row - 1 + i, ln[j], 'fs-shark'); }); }
+        const gone = state === 'chomp' && chompT > 0.8 || (state === 'over' && eaten);
+        if (gone) { if (state === 'chomp') g.text(Math.round(bx), WS - 1, ' * CHOMP * ', 'sk-boom'); }
+        else {
         // boat + angler + rod
         const b = Math.round(bx);
         g.text(b, WS - 1, '\\______/', 'fs-boat');
@@ -128,6 +174,7 @@ export const fish: Game = {
           const x0 = hooked.dir > 0 ? lx - art.length + 1 : lx;
           g.text(x0 + (wig ? 1 : 0), hr, art, hooked.sp.cls);
         } else g.set(lx, hr, 'J', 'sk-me');
+        }
 
         const lines = g.html();
         const best = env.best();
@@ -145,11 +192,13 @@ export const fish: Game = {
           put(m + 4, env.touch ? (narrow ? '◀ ▶ boat · ▼ lower · ▲ REEL' : 'hold ◀ ▶ to move the boat · ▼ lower · ▲ REEL') : '↓ lower hook  ·  ↑ / SPACE reel  ·  ←/→ move boat', 'sk-dim');
           put(m + 5, narrow ? 'reel in bursts · red LINE = snap' : 'hooked? reel in bursts — if LINE hits the red, it snaps', 'sk-dim');
           put(m + 6, narrow ? '><> 10 · ><(((°> 30 · >=={{{{°> 80' : '><> perch 10 · ><(((°> trout 30 · >=={{{{°> pike 80', 'sk-dim');
+          put(m + 7, narrow ? "…and don't hook the shark" : "…and whatever you do, don't hook the shark", 'sk-dim');
           put(m + 8, env.touch ? 'TAP TO START · 60 SECONDS' : 'PRESS SPACE TO START · 60 SECONDS', 'sk-blink');
         } else if (state === 'over') {
           const m = WS + 3;
           const summary = Object.entries(catches).map(([k, n]) => `${n} ${k === 'boot' ? (n > 1 ? 'old boots' : 'old boot') : k}`).join(' · ') || 'nothing. the fish send their regards';
-          put(m, "*  T I M E ' S   U P  *");
+          put(m, eaten ? '*  S W A L L O W E D  *' : "*  T I M E ' S   U P  *");
+          if (eaten) put(m + 1, 'the shark ate the boat', 'sk-dim');
           put(m + 2, summary, 'sk-dim');
           put(m + 3, `score ${score}   ·   best ${best}`, 'sk-dim');
           put(m + 5, env.touch ? 'TAP TO FISH AGAIN' : 'R / SPACE TO FISH AGAIN · ESC FOR MENU', 'sk-blink');
@@ -157,7 +206,8 @@ export const fish: Game = {
         return lines;
       },
       key(k, down) {
-        if ((k === ' ' || k === 'Enter') && state !== 'play') { if (down) start(); return true; }
+        if ((k === ' ' || k === 'Enter') && (state === 'title' || state === 'over')) { if (down) start(); return true; }
+        if (state === 'chomp') return true;
         if ((k === 'r' || k === 'R') && state === 'over') { if (down) start(); return true; }
         if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' ') { held.up = down; return true; }
         if (k === 'ArrowDown' || k === 's' || k === 'S') { held.down = down; return true; }
@@ -166,6 +216,7 @@ export const fish: Game = {
         return false;
       },
       pointer(type, side) {
+        if (state === 'chomp') return;
         if (type === 'down' && state !== 'play') { start(); return; }
         held.down = type === 'down' && side === 'l';
         held.up = type === 'down' && side === 'r';

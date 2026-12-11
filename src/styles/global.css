@@ -525,6 +525,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 /* FISH.EXE */
 .fs-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.fs-bed{color:rgba(var(--rgb),.3)}.fs-weed{color:rgba(var(--rgb),.5)}
 .fs-boat{color:var(--tx)}.fs-line{color:rgba(var(--rgb),.55)}
+.fs-shark{color:var(--hi);font-weight:700;text-shadow:0 0 8px var(--glow)}
 .fs-perch{color:var(--ac)}.fs-trout{color:var(--tx);font-weight:700}.fs-pike{color:var(--hi);font-weight:700}
 .gf-green{color:var(--ac);font-weight:700;text-shadow:0 0 6px var(--glow)}.gf-tee{color:var(--ac)}
 .gf-sand{color:var(--hi)}.gf-water{color:var(--ac);text-shadow:0 0 6px var(--glow)}.gf-deep{color:rgba(var(--rgb),.18)}
