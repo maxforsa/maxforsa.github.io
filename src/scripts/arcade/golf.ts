@@ -28,7 +28,7 @@ export const golf: Game = {
     let holes: Hole[] = [], hi = 0, strokes: number[] = [], shots = 0;
     let bx = 4, by = 0, vx = 0, vy = 0, rolling = false, lastX = 4, dir = 1;
     let angle = 35, meter = 0, power = 0, t = 0, msg = '', msgT = 0, cam = 0, trailPts: [number, number][] = [];
-    let swingT = 0;
+    let swingT = 0, shoutT = 0; // shoutT: golfer celebrating a birdie or better
 
     function makeHole(len: number, par: number, withWater: boolean): Hole {
       const L = Math.round(len), pin = L - 10;
@@ -91,6 +91,7 @@ export const golf: Game = {
       const diff = shots - hole().par;
       strokes.push(shots);
       say(shots === 1 ? 'HOLE IN ONE!!' : NAMES[diff] ?? `+${diff}`, 2.4);
+      if (diff <= -1 || shots === 1) shoutT = 2.4; // birdie or better: the golfer shouts
       state = 'holed'; t = 0;
       if (diff <= 0) env.music.win(); else h.confirm?.();
     }
@@ -115,7 +116,7 @@ export const golf: Game = {
 
     return {
       update(dt) {
-        t += dt; msgT = Math.max(0, msgT - dt); swingT = Math.max(0, swingT - dt);
+        t += dt; msgT = Math.max(0, msgT - dt); swingT = Math.max(0, swingT - dt); shoutT = Math.max(0, shoutT - dt);
         if (state === 'power') { meter += dt * 0.95; if (meter >= 1.1) { meter = 1.1; tap(); } }
         else if (state === 'acc') { meter -= dt * 0.95; if (meter <= -0.08) { swing(Math.min(1, power) * 0.3, 0.4); say('DUFFED IT', 1); } }
         else if (state === 'holed') { if (t > 2.4) { if (hi < holes.length - 1) { hi++; startHole(); } else { state = 'card'; env.saveBest(totalPoints()); } } }
@@ -186,9 +187,19 @@ export const golf: Game = {
         g.set(fc, fr, '◘', 'gf-cup');
         // golfer at the tee/last spot
         const gx = Math.round((state === 'flight' || state === 'holed' ? lastX : bx) - cx), gr = BASE - hAt(state === 'flight' || state === 'holed' ? lastX : bx);
-        const art = swingT > 0 ? ['\\o ', ' |\\', '/ \\'] : onGreen() && state !== 'flight' ? [' o ', ' |\\', '/ \\'] : [' o ', '/|_', '/ \\'];
+        const art = shoutT > 0 ? ['\\o/', ' | ', '/ \\'] : swingT > 0 ? ['\\o ', ' |\\', '/ \\'] : onGreen() && state !== 'flight' ? [' o ', ' |\\', '/ \\'] : [' o ', '/|_', '/ \\'];
         const left = dir > 0 ? gx - 3 : gx + 1;
         art.forEach((line, j) => g.text(left, gr - 3 + j, dir > 0 ? line : [...line].reverse().join('').replace(/[\\/]/g, (m) => (m === '/' ? '\\' : '/')), 'gf-golfer'));
+        // birdie or better: speech bubble above the golfer's head
+        if (shoutT > 0) {
+          const say2 = ' ALL HEART! ', w = say2.length;
+          const bx0 = Math.max(0, Math.min(C - w - 2, left + 1 - Math.floor(w / 2)));
+          const top = Math.max(2, gr - 7);
+          g.text(bx0, top, '.' + '-'.repeat(w) + '.', 'gf-shout');
+          g.text(bx0, top + 1, '|' + say2 + '|', 'gf-shout');
+          g.text(bx0, top + 2, "'" + '-'.repeat(w) + "'", 'gf-shout');
+          g.set(Math.max(0, Math.min(C - 1, left + 1)), top + 3, '\\', 'gf-shout');
+        }
         // ball trail + ball + aim guide
         for (const [px, py] of trailPts) g.set(Math.round(px) - cx, BASE - 1 - Math.round(py), '·', 'sk-trail');
         const ballRow = BASE - 1 - Math.round(by), ballCol = Math.round(bx) - cx;

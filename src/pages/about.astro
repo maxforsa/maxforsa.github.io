@@ -8,10 +8,10 @@ import { skills as groups } from '../data/experience';
 ---
 <Base title="About" path="~/about" active="about">
   <div class="about">
-    <div class="card portrait lit">
+    <div class="card portrait">
       <span class="ct">portrait.img</span>
-      <div class="ph" role="button" tabindex="0" aria-pressed="true" aria-label="Portrait light: on. Press to switch off">{hasPortrait && <img src="/portrait.jpg" alt="Portrait of Max Forslund" />}<span>{hasPortrait ? '' : 'ADD public/portrait.jpg'}</span></div>
-      <div class="ph-cap dim" aria-hidden="true"><span class="ph-dot"></span><span class="ph-state">LIGHT ON</span> · <span class="ph-act">click to switch off</span></div>
+      <div class="ph" role="button" tabindex="0" aria-pressed="false" aria-label="Portrait light: off. Press to switch on">{hasPortrait && <img src="/portrait.jpg" alt="Portrait of Max Forslund" />}<span>{hasPortrait ? '' : 'ADD public/portrait.jpg'}</span></div>
+      <div class="ph-cap dim" aria-hidden="true"><span class="ph-dot"></span><span class="ph-state">LIGHT OFF</span> · <span class="ph-act">click to switch on</span></div>
     </div>
     <div class="bio">
       <div class="crumb">$ cat about.md</div>
@@ -125,7 +125,7 @@ import { skills as groups } from '../data/experience';
 
 <script>
   import '../scripts/map.ts';
-  // the portrait is a light bulb: lit by default, click/tap/Enter/Space to switch it off and on (remembered)
+  // the portrait is a light bulb: off by default, click/tap/Enter/Space to switch it off and on (remembered)
   const pic = document.querySelector<HTMLElement>('.portrait');
   const ph = pic?.querySelector<HTMLElement>('.ph');
   if (pic && ph) {
@@ -138,8 +138,8 @@ import { skills as groups } from '../data/experience';
       pic.querySelector('.ph-act')!.textContent = `${touch ? 'tap' : 'click'} to switch ${on ? 'off' : 'on'}`;
       if (save) try { localStorage.setItem('portrait-light', on ? 'on' : 'off'); } catch {}
     };
-    let saved = 'on'; try { saved = localStorage.getItem('portrait-light') ?? 'on'; } catch {}
-    set(saved !== 'off', false);
+    let saved = 'off'; try { saved = localStorage.getItem('portrait-light') ?? 'off'; } catch {}
+    set(saved === 'on', false);
     const flip = () => set(!pic.classList.contains('lit'));
     ph.addEventListener('click', flip);
     ph.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); flip(); } });
