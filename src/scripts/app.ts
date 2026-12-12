@@ -297,8 +297,8 @@ document.addEventListener('keydown', (e) => {
   const el = $('#boot')!;
   if (root.dataset.boot !== '1') return;
   const seq = $('#boot-seq')!, box = $('#boot-lines')!, form = $<HTMLFormElement>('#login')!;
-  const maxBtn = $<HTMLButtonElement>('#lg-max')!, guest = $<HTMLButtonElement>('#lg-guest')!, auth = $('#lg-auth')!;
-  const pass = $<HTMLInputElement>('#lg-pass')!, msg = $('#lg-msg')!, clock = $('#lg-clock')!;
+  const user = $<HTMLInputElement>('#lg-user')!, pass = $<HTMLInputElement>('#lg-pass')!, guest = $<HTMLButtonElement>('#lg-guest')!;
+  const msg = $('#lg-msg')!, clock = $('#lg-clock')!;
   // everything behind the overlay is unreachable until we're in
   const behind = $$('.top, .scroller, #out, .cmd, #settings');
   behind.forEach((n) => n.setAttribute('inert', ''));
@@ -327,31 +327,13 @@ document.addEventListener('keydown', (e) => {
     guest.focus({ preventScroll: true });
   };
 
-  const pick = (who: 'max' | 'guest') => {
-    maxBtn.classList.toggle('on', who === 'max'); guest.classList.toggle('on', who === 'guest');
-    const open = who === 'max';
-    maxBtn.setAttribute('aria-expanded', String(open)); auth.hidden = !open;
-    if (open) { say(''); pass.focus(); sfx.blip(); }
+  const onEsc = (e: KeyboardEvent) => {
+    if (e.key !== 'Escape' || phase !== 'login' || busy) return;
+    e.preventDefault(); e.stopImmediatePropagation(); finish();
   };
-
-  const keys = (e: KeyboardEvent) => {
-    if (phase !== 'login' || busy) return;
-    const t = e.target as HTMLElement;
-    if (e.key === 'Escape') {
-      e.preventDefault(); e.stopImmediatePropagation();
-      if (!auth.hidden && t === pass && pass.value) { pass.value = ''; return; }
-      finish(); return;
-    }
-    if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && t !== pass) {
-      e.preventDefault(); e.stopImmediatePropagation();
-      const to = e.key === 'ArrowLeft' ? maxBtn : guest; to.focus(); sfx.tick();
-      maxBtn.classList.toggle('on', to === maxBtn); guest.classList.toggle('on', to === guest);
-    }
-  };
-
   const finish = async (note?: string) => {
     if (phase === 'done') return; phase = 'done'; busy = true;
-    pick('guest'); say(note ?? 'WELCOME, GUEST · loading session …', 'ok');
+    say(note ?? 'WELCOME, GUEST · loading session …', 'ok');
     try { sessionStorage.setItem('booted', '1'); sessionStorage.setItem('user', 'guest'); } catch {}
     root.dataset.user = 'guest';
     sfx.blip();
@@ -359,30 +341,33 @@ document.addEventListener('keydown', (e) => {
     clearInterval(tick);
     el.classList.add('off'); delete root.dataset.boot;
     behind.forEach((n) => n.removeAttribute('inert'));
-    removeEventListener('keydown', keys, true);
+    removeEventListener('keydown', onEsc, true);
     $('#main')?.focus({ preventScroll: true });
   };
 
+  const deny = (text: string) => {
+    say(text, 'err'); pass.value = '';
+    form.classList.remove('shake'); void form.offsetWidth; if (!reduced()) form.classList.add('shake');
+    (user.value ? pass : user).focus();
+  };
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (busy || phase !== 'login' || auth.hidden) return;
-    const pw = pass.value;
-    if (!pw) { say('PASSWORD REQUIRED · or come in as guest', 'err'); pass.focus(); return; }
+    if (busy || phase !== 'login') return;
+    const u = user.value.trim().toLowerCase(), pw = pass.value;
+    if (!u) { say('USER REQUIRED · or just enter as guest ↓', 'err'); user.focus(); return; }
+    if (u === 'guest') return finish();
     busy = true; say('verifying');
     for (let i = 0; i < 3 && !reduced(); i++) { await sleep(220); msg.textContent += ' .'; }
     busy = false; tries++;
     if (tries >= 3) return finish('TOO MANY ATTEMPTS · fine, logging you in as guest …');
-    pass.value = '';
-    say(/^(password|1234|12345|123456|admin|qwerty)$/i.test(pw)
-      ? `ACCESS DENIED · really? “${pw}”?`
-      : tries === 1 ? 'ACCESS DENIED · incorrect password' : 'ACCESS DENIED · hint: you are not max', 'err');
-    form.classList.remove('shake'); void form.offsetWidth; if (!reduced()) form.classList.add('shake');
-    pass.focus();
+    if (/^(max|maxforslund|max forslund|maxforsa)$/.test(u)) return deny('ACCESS DENIED · the real max would know there is no password');
+    if (/^(admin|root|sudo|administrator)$/.test(u)) return deny('ACCESS DENIED · nice try. this incident will be reported (it won’t)');
+    if (/^(password|1234|12345|123456|qwerty)$/i.test(pw)) return deny(`ACCESS DENIED · really? “${pw}”?`);
+    deny(tries === 1 ? 'ACCESS DENIED · unknown user or wrong password' : 'ACCESS DENIED · still no. hint: there is no password');
   });
-  maxBtn.addEventListener('click', () => { if (!busy && phase === 'login') pick('max'); });
   guest.addEventListener('click', () => { if (!busy && phase === 'login') finish(); });
-  pass.addEventListener('input', () => sfx.key());
-  addEventListener('keydown', keys, true);
+  [user, pass].forEach((i) => i.addEventListener('input', () => sfx.key()));
+  addEventListener('keydown', onEsc, true);
 
   if (reduced()) { toLogin(); return; }
   addEventListener('keydown', skip, true); el.addEventListener('click', skip);

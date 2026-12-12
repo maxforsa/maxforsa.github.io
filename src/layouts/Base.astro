@@ -133,32 +133,20 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
             <div class="lg-bar"><span>LOGIN.SYS</span><span class="lg-sec"><i></i>secure link</span></div>
             <div class="lg-body">
               <div class="lg-brand"><span class="lg-logo">MAXOS</span><span class="lg-ver">1.0</span></div>
-              <p class="lg-sub">Portfolio terminal of Max Forslund. Choose a user to continue.</p>
-              <div class="lg-users">
-                <button type="button" class="lg-user" id="lg-max" aria-expanded="false" aria-controls="lg-auth">
-                  <span class="lg-av" aria-hidden="true">MF</span>
-                  <span class="lg-nm">MAX</span>
-                  <span class="lg-rl"><span class="lg-lock" aria-hidden="true">■</span> admin · locked</span>
-                </button>
-                <button type="button" class="lg-user on" id="lg-guest">
-                  <span class="lg-av" aria-hidden="true">:)</span>
-                  <span class="lg-nm">GUEST</span>
-                  <span class="lg-rl">open access ▸</span>
-                </button>
-              </div>
-              <div class="lg-auth" id="lg-auth" hidden>
-                <label class="lg-row" for="lg-pass"><span class="ps">max@maxos</span><span class="pd">:~$ password</span></label>
-                <div class="lg-field">
-                  <input id="lg-pass" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" aria-label="Password for max" />
-                  <button type="submit" class="chipbtn lg-submit">UNLOCK</button>
-                </div>
+              <p class="lg-sub">Portfolio terminal of Max Forslund. Log in, or come in as a guest.</p>
+              <div class="lg-fields">
+                <label class="lg-row"><span class="lg-lab">user</span><span class="lg-in"><span class="lg-pr" aria-hidden="true">&gt;</span><input id="lg-user" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="username" /></span></label>
+                <label class="lg-row"><span class="lg-lab">password</span><span class="lg-in"><span class="lg-pr" aria-hidden="true">&gt;</span><input id="lg-pass" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="••••••••" /></span></label>
+                <button type="submit" class="chipbtn lg-submit">LOG IN</button>
               </div>
               <div class="lg-msg" id="lg-msg" role="alert"></div>
+              <div class="lg-or"><span>or</span></div>
+              <button type="button" class="pill fill lg-guest" id="lg-guest">▸ ENTER AS GUEST<span class="lg-cur" aria-hidden="true"></span></button>
             </div>
             <div class="lg-foot">
               <span id="lg-clock">--:--:--</span>
               <span id="lg-sess">SESSION 0x0000</span>
-              <span class="kb">←→ choose · ↵ select · esc guest</span><span class="tc">tap a user</span>
+              <span class="kb">↵ / esc = guest</span><span class="tc">no account needed</span>
             </div>
           </div>
         </form>
