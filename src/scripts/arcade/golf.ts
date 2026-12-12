@@ -218,19 +218,32 @@ export const golf: Game = {
         const total = strokes.reduce((a, b) => a + b, 0) + (state === 'card' || state === 'holed' ? 0 : shots); // holed strokes are already in `strokes`
         const shotN = shots + (state === 'aim' || state === 'power' || state === 'acc' ? 1 : 0);
         lines[0] = `<span class="sk-hud">${hud(C, ` GOLF.EXE  HOLE ${hi + 1}/3  PAR ${H.par}  SHOT ${shotN}  TOTAL ${total}  PIN ${toPin} m  WIND ${windTxt}`, ` H${hi + 1}/3 P${H.par} SHOT ${shotN} TOT ${total} ${toPin}m ${H.wind === 0 ? 'CALM' : (H.wind > 0 ? '→' : '←') + Math.abs(H.wind)}`)}</span>`;
-        // swing meter
+        // swing meter: centred above the course on desktop; on phones it sits in the two bottom rows
+        // (always underground, so nothing of the hole is hidden), right above the touch controls
         if (state === 'aim' || state === 'power' || state === 'acc') {
-          const W = Math.min(40, C - 26), mark = (v: number) => Math.max(0, Math.min(W, Math.round((v / 1.1) * W)));
+          const bottom = env.touch || portrait;
+          const label = onGreen() ? 'PUTT ' : `${String(angle).padStart(2)}° `;
+          const W = bottom ? Math.max(10, Math.min(48, C - label.length - 4)) : Math.min(40, C - 26);
+          const mark = (v: number) => Math.max(0, Math.min(W, Math.round((v / 1.1) * W)));
           const bar = Array(W + 1).fill('░');
           const fill = state === 'acc' ? mark(power) : mark(meter);
           for (let i = 0; i < fill; i++) bar[i] = '█';
           if (!onGreen()) bar[mark(ACC)] = '┃';
           bar[mark(1)] = '|';
           if (state === 'acc') bar[mark(Math.max(0, meter))] = '▼';
-          const label = onGreen() ? ' PUTT ' : ` ${String(angle).padStart(2)}°  `;
           const key = env.touch ? 'SWING' : 'SPACE', narrow = C < 60;
           const hint = state === 'aim' ? (env.touch ? 'tap SWING' : `${key}: swing`) : state === 'power' ? (narrow ? `${key}: power` : `${key}: set power`) : (narrow ? `${key}: ┃ mark` : `${key}: on the ┃ mark!`);
-          lines[1] = `<span class="${meter > 1 ? 'fs-danger' : 'sk-hud'}">${esc(`${label}[${bar.join('')}]  ${hint}`.slice(0, C).padEnd(C))}</span>`;
+          const cls = meter > 1 ? 'fs-danger' : 'sk-hud';
+          const centre = (txt: string) => { const pad = Math.max(0, Math.floor((C - txt.length) / 2)); return (' '.repeat(pad) + txt).slice(0, C).padEnd(C); };
+          if (bottom) {
+            lines[R - 2] = `<span class="sk-hud">${esc(centre(hint))}</span>`;
+            lines[R - 1] = `<span class="${cls}">${esc(centre(`${label}[${bar.join('')}]`))}</span>`;
+          } else {
+            // in the open sky, centred above the course (the hole banner flashes two rows higher)
+            const row = Math.max(3, Math.floor((BASE - MAXH) / 2) - 2) + 2;
+            lines[row] = `<span class="${cls}">${esc(centre(`${label}[${bar.join('')}]`))}</span>`;
+            lines[row + 1] = `<span class="sk-dim">${esc(centre(hint))}</span>`;
+          }
         }
         const put = (row: number, txt: string, cls?: string) => overlay(lines, row, txt, C, cls);
         const mid = Math.max(3, Math.floor((BASE - MAXH) / 2) - 2);
