@@ -493,31 +493,47 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .boot.off{display:none!important}
 .boot-seq[hidden],.login[hidden]{display:none}
 /* login */
-.login{align-self:center;width:min(440px,100%);display:flex;flex-direction:column;cursor:default;font-size:14px}
-.lg-brand{display:flex;align-items:center;gap:12px;font:400 clamp(44px,6vw,64px)/1 'VT323',monospace;color:var(--ac);letter-spacing:.04em}
-.lg-brand .dot{width:12px;height:12px}
-.lg-sub{margin:8px 0 30px;font-size:11px;letter-spacing:.2em;color:var(--dim)}
-.lg-card{padding:24px 18px 18px;display:grid;gap:12px}
-.lg-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;color:var(--dim)}
-.lg-row input{min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--tx);font:500 14px 'JetBrains Mono',monospace;letter-spacing:.06em;text-shadow:inherit;caret-color:var(--ac);border-radius:0}
-.lg-row input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 12px var(--glow2)}
-.lg-msg{min-height:1.4em;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.login{align-self:center;width:min(580px,100%);cursor:default;font-size:14px}
+.lg-win{border:1px solid var(--line);background:var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 40px var(--halo),inset 0 0 60px rgba(var(--rgb),.05)}
+.lg-bar{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 14px;background:var(--ac);color:var(--bg);font:700 12px 'JetBrains Mono',monospace;letter-spacing:.16em;text-shadow:none}
+.lg-sec{display:flex;align-items:center;gap:8px;font-weight:500;text-transform:uppercase}
+.lg-sec i{width:7px;height:7px;border-radius:50%;background:var(--bg)}
+[data-motion=on] .lg-sec i{animation:lg-blink 1.4s steps(2) infinite}
+.lg-body{padding:28px clamp(18px,4vw,36px) 22px}
+.lg-brand{display:flex;align-items:flex-start;gap:8px;line-height:.8}
+.lg-logo{font:400 clamp(64px,10vw,96px)/.8 'VT323',monospace;color:var(--ac);letter-spacing:.06em;text-shadow:0 0 14px var(--glow),0 0 2px var(--ac)}
+.lg-ver{font:500 12px 'JetBrains Mono',monospace;color:var(--hi);border:1px solid var(--hi);padding:2px 6px;letter-spacing:.1em;margin-top:4px}
+.lg-sub{margin:16px 0 22px;font:400 15px/1.45 'IBM Plex Sans',sans-serif;color:var(--tx)}
+.lg-users{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lg-user{display:grid;justify-items:center;gap:4px;padding:20px 12px 16px;border:1px solid var(--line);background:transparent;color:var(--tx);cursor:pointer;text-shadow:inherit;transition:border-color .15s,background .15s}
+.lg-av{display:grid;place-items:center;width:68px;height:68px;margin-bottom:8px;border:1px solid var(--line);font:400 38px/1 'VT323',monospace;color:var(--ac);background:repeating-linear-gradient(0deg,rgba(var(--rgb),.07) 0 2px,transparent 2px 4px)}
+.lg-nm{font:400 30px/1 'VT323',monospace;letter-spacing:.08em;color:var(--ac)}
+.lg-rl{font-size:11px;letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
+.lg-lock{font-size:8px;vertical-align:1px}
+.lg-user.on,.lg-user:focus-visible{border-color:var(--ac);background:var(--tint);outline:none;box-shadow:0 0 0 1px var(--ac),0 0 18px var(--glow2)}
+.lg-user.on .lg-av{border-color:var(--ac)}
+#lg-guest.on .lg-av,#lg-guest:focus-visible .lg-av{background:var(--ac);color:var(--bg);text-shadow:none}
+#lg-guest.on .lg-rl{color:var(--ac)}
+@media (hover:hover){.lg-user:hover{border-color:var(--ac)}}
+.lg-auth{margin-top:18px}
+.lg-auth[hidden]{display:none}
+.lg-row{display:block;font-size:13px;margin-bottom:8px}
+.lg-field{display:flex;gap:10px}
+.lg-field input{flex:1;min-width:0;height:38px;padding:0 12px;border:1px solid var(--ac);background:var(--bg);color:var(--tx);font:500 15px 'JetBrains Mono',monospace;letter-spacing:.2em;text-shadow:inherit;caret-color:var(--ac);border-radius:0}
+.lg-field input:focus{outline:none;box-shadow:0 0 0 1px var(--ac),0 0 14px var(--glow2)}
+.lg-submit{flex:none;height:38px;padding:0 16px;white-space:nowrap}
+.lg-msg{min-height:1.5em;margin-top:14px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.lg-msg:empty{min-height:0;margin-top:0}
 .lg-msg.err{color:var(--hi)}.lg-msg.ok{color:var(--ac)}
-.lg-submit{justify-self:start;height:32px;padding:0 14px;white-space:nowrap}
-.lg-or{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
-.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line)}
-.lg-guest{justify-content:center;height:52px;font-size:16px;letter-spacing:.1em}
-.lg-guest:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
-.lg-cur{width:9px;height:17px;background:currentColor;margin-left:2px}
-[data-motion=on] .lg-cur{animation:lg-blink 1s steps(2) infinite}
+.lg-foot{display:flex;justify-content:space-between;gap:14px;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
+.lg-foot .tc{text-align:right}
 @keyframes lg-blink{50%{opacity:0}}
-.login .hint{text-align:center;margin-top:14px}
 .login.shake{animation:lg-shake .32s linear 1}
 @keyframes lg-shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+@media (max-width:720px){.lg-sub{font-size:14px}.lg-av{width:56px;height:56px;font-size:32px}.lg-nm{font-size:26px}.lg-field input{font-size:16px}#lg-sess,.lg-foot .kb{display:none!important}.lg-users{gap:10px}.lg-user{padding:16px 8px 14px}.lg-rl{font-size:10px;letter-spacing:.06em;white-space:nowrap}.lg-field{gap:8px}.lg-submit{padding:0 10px}.lg-foot{white-space:nowrap}}
 /* prompt user name: max until you log in as guest */
 .u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}
-@media (max-width:720px){.lg-row{grid-template-columns:minmax(0,1fr);gap:6px}.lg-row input{font-size:16px;height:40px}.lg-sub{margin-bottom:24px}}
-.boot.flick-on{animation:bootflick .5s steps(2) 1}
+.boot .flick-on{animation:bootflick .5s steps(2) 1}
 @keyframes bootflick{0%{opacity:0}20%{opacity:1}30%{opacity:.2}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
 #rain{position:absolute;inset:0;z-index:4;pointer-events:none}
 
