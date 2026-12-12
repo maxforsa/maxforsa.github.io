@@ -62,7 +62,7 @@ const toc: [string, string, boolean?][] = [
 ];
 ---
 <Base title="Soap Labs — case file (draft)" description="Case study: the soaplabs.com website and the Soap AML platform." path="~/work/soaplabs" active="work" noindex>
-  <div class="case cs">
+  <div class="case cs" data-calm>
     <nav class="toc card" aria-label="On this page">
       <span class="ct">case index</span>
       {toc.map(([id, l, g]) => <a href={`#${id}`} class={g ? 'grp' : undefined}>{l}</a>)}

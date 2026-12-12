@@ -9,7 +9,7 @@ const { w, prev, next } = Astro.props;
 const toc = [['tldr', 'tl;dr'], ['problem', 'problem'], ['process', 'process'], ['screens', 'key screens'], ['results', 'results']];
 ---
 <Base title={w.title} description={w.lead} path={`~/work/${w.slug}`} active="work">
-  <div class="case">
+  <div class="case" data-calm>
     <nav class="toc card" aria-label="On this page">
       <span class="ct">index</span>
       {toc.map(([id, l]) => <a href={`#${id}`}>{l}</a>)}
