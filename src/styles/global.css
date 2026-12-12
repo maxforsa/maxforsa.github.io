@@ -491,6 +491,32 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 [data-boot='1'] .boot{display:flex}
 .boot .l{min-height:1.5em}.boot .ok{color:var(--ac)}.boot .hint{margin-top:26px;font-size:13px;color:var(--dim)}
 .boot.off{display:none!important}
+.boot-seq[hidden],.login[hidden]{display:none}
+/* login */
+.login{align-self:center;width:min(440px,100%);display:flex;flex-direction:column;cursor:default;font-size:14px}
+.lg-brand{display:flex;align-items:center;gap:12px;font:400 clamp(44px,6vw,64px)/1 'VT323',monospace;color:var(--ac);letter-spacing:.04em}
+.lg-brand .dot{width:12px;height:12px}
+.lg-sub{margin:8px 0 30px;font-size:11px;letter-spacing:.2em;color:var(--dim)}
+.lg-card{padding:24px 18px 18px;display:grid;gap:12px}
+.lg-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.lg-row input{min-width:0;height:36px;padding:0 10px;border:1px solid var(--line);background:transparent;color:var(--tx);font:500 14px 'JetBrains Mono',monospace;letter-spacing:.06em;text-shadow:inherit;caret-color:var(--ac);border-radius:0}
+.lg-row input:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 12px var(--glow2)}
+.lg-msg{min-height:1.4em;font-size:12px;letter-spacing:.06em;color:var(--dim)}
+.lg-msg.err{color:var(--hi)}.lg-msg.ok{color:var(--ac)}
+.lg-submit{justify-self:start;height:32px;padding:0 14px;white-space:nowrap}
+.lg-or{display:flex;align-items:center;gap:12px;margin:20px 0;font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line)}
+.lg-guest{justify-content:center;height:52px;font-size:16px;letter-spacing:.1em}
+.lg-guest:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
+.lg-cur{width:9px;height:17px;background:currentColor;margin-left:2px}
+[data-motion=on] .lg-cur{animation:lg-blink 1s steps(2) infinite}
+@keyframes lg-blink{50%{opacity:0}}
+.login .hint{text-align:center;margin-top:14px}
+.login.shake{animation:lg-shake .32s linear 1}
+@keyframes lg-shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+/* prompt user name: max until you log in as guest */
+.u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}
+@media (max-width:720px){.lg-row{grid-template-columns:minmax(0,1fr);gap:6px}.lg-row input{font-size:16px;height:40px}.lg-sub{margin-bottom:24px}}
 .boot.flick-on{animation:bootflick .5s steps(2) 1}
 @keyframes bootflick{0%{opacity:0}20%{opacity:1}30%{opacity:.2}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
 #rain{position:absolute;inset:0;z-index:4;pointer-events:none}
