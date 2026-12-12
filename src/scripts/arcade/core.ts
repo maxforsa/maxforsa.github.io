@@ -283,6 +283,7 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     pad.hidden = over || !(phase === 'game' && isTouch() && pad.childElementCount > 0);
     if (!playBtn.hidden) playBtn.textContent = `▶  PLAY ${games[sel].name}`;
     mBtn.textContent = musicMuted() ? '♪ off' : '♪ on';
+    pre.classList.toggle('arc-dim', phase === 'game' && !!inst?.dim?.());
     if (phase === 'intro') {
       if (introT < T_SWITCH) { el.classList.add('ski--pre'); pre.innerHTML = ''; return; }
       el.classList.remove('ski--pre');
@@ -292,7 +293,6 @@ export function runArcade(games: Game[], h: Hooks = {}, startId?: string) {
     if (phase === 'outro') return drawStatic('CH 01 ▸ MAXOS');
     if (phase === 'menu') return drawMenu();
     pre.innerHTML = inst!.render().join('\n');
-    pre.classList.toggle('arc-dim', !!inst!.dim?.());
   }
 
   /* ----- loop ----- */
