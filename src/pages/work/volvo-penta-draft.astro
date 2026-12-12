@@ -1,0 +1,68 @@
+---
+// DRAFT — Volvo Penta case study (via Annevo), framed as a ship's logbook.
+import CaseDraft from '../../components/CaseDraft.astro';
+import type { Section } from '../../lib/case-draft';
+
+const sections: Section[] = [
+  { id: 'brief', n: '01', title: 'Setting course', toc: 'brief', blocks: [
+    { t: 'prose', quoteLabel: 'the brief', quote: 'One platform for the boat owner and the dealer who services the engine.', quoteSrc: '[[rewrite as the real brief]]', text: [
+      'Volvo Penta makes engines and power systems for boats and industry, sold and serviced through a dealer network that spans the world.',
+      'As a consultant through Annevo, I **led UX for the redesign of their global e-commerce platform**, working with two development teams.',
+      '[[What was wrong with the old platform? What did the business need?]]',
+    ] },
+    { t: 'cards', items: [
+      { label: 'constraint 01', title: 'GLOBAL', text: 'Many markets, languages and price lists. [[how many markets?]]' },
+      { label: 'constraint 02', title: 'DEALERS', text: 'A complex dealer network with its own needs, on the same platform as the customers.' },
+      { label: 'constraint 03', title: 'TWO TEAMS', text: 'Two development teams building in parallel. The design had to keep both moving in the same direction.' },
+    ] },
+  ] },
+  { id: 'research', n: '02', title: 'Sounding the depths', toc: 'research', blocks: [
+    { t: 'prose', text: ['The direction came from the people using it, not from a mood board. [[a key insight from the research]]'] },
+    { t: 'flow', items: [
+      { title: 'WORKSHOPS', text: 'Stakeholder workshops to align the business on goals. [[who, how many]]' },
+      { title: 'INTERVIEWS', text: 'User interviews with customers and dealers. [[what you learned]]' },
+      { title: 'USABILITY TESTS', text: 'Testing prototypes with real users before they were built. [[what changed]]' },
+      { title: 'DIRECTION', text: 'A design direction both teams could build on.' },
+    ] },
+  ] },
+  { id: 'counter', n: '03', title: 'Both sides of the counter', toc: 'two platforms', blocks: [
+    { t: 'prose', text: ['I designed both the customer-facing store and the internal dealer platform, two very different users on one system. [[how they connect]]'] },
+    { t: 'frames', kind: 'browser', items: [
+      { name: 'customer · storefront', cap: 'The customer store', note: '[[finding the right part for your engine]]' },
+      { name: 'dealer · platform', cap: 'The dealer platform', note: '[[orders, service, stock]]' },
+      { name: 'customer · product', cap: 'Product page', note: '[[a key screen]]' },
+      { name: 'dealer · orders', cap: 'Order handling', note: '[[a key screen]]' },
+    ] },
+  ] },
+  { id: 'system', n: '04', title: 'The design system', toc: 'system', blocks: [
+    { t: 'prose', text: [
+      'I contributed components to Volvo Penta’s new design system, so the patterns from the platform could be reused across the brand.',
+      '[[Which components? How did you work with the design system team?]]',
+    ] },
+  ] },
+  { id: 'arrival', n: '05', title: 'Arrival', toc: 'results', blocks: [
+    { t: 'nums', items: [
+      { label: 'voyage', v: '3.5 yrs', d: 'Apr 2022 → Sep 2025' },
+      { label: 'crew', v: '2', d: 'development teams, one design direction' },
+      { label: 'result 03', v: '[[00]]', d: '[[conversion, orders, dealer adoption…]]' },
+    ] },
+  ] },
+  { id: 'log', n: '∎', title: 'Captain’s log', toc: 'credits', blocks: [
+    { t: 'cards', items: [
+      { label: 'my role', title: 'UX LEAD', text: 'UX lead and UI/UX designer: research, customer UI, dealer platform, design system components.' },
+      { label: 'via', title: 'ANNEVO', text: 'Consultant for Annevo × Volvo Penta, plus branding and marketing work for Annevo.' },
+      { label: 'what I took with me', title: 'LEADING UX', text: '[[What leading UX across two teams taught you.]]' },
+    ] },
+  ] },
+];
+---
+<CaseDraft
+  slug="volvo-penta" title="VOLVO PENTA" file="logbook.md" kicker="LOGBOOK · 2022 → 2025"
+  lead="Leading UX for the redesign of a global e-commerce platform for marine and industrial engines, built for both customers and a worldwide dealer network."
+  tags={['e-commerce', 'B2B', 'research', 'design system']}
+  card={{ label: 'vessel.log', stamp: '⚓ VOYAGE COMPLETE', rows: [
+    ['VESSEL', 'Volvo Penta e-commerce'], ['VIA', 'Annevo · consultant'], ['MY ROLE', 'UX Lead / UI/UX Designer'],
+    ['CREW', '2 development teams'], ['ROUTE', 'global · dealer network'], ['VOYAGE', 'Apr 2022 → Sep 2025'],
+  ] }}
+  tocLabel="logbook" sections={sections} closing={{ label: 'end of log' }}
+/>

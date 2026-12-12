@@ -1,0 +1,63 @@
+---
+// DRAFT — Jio / AKQA case study (MyJio), framed as a network status readout.
+import CaseDraft from '../../components/CaseDraft.astro';
+import type { Section } from '../../lib/case-draft';
+
+const sections: Section[] = [
+  { id: 'scale', n: '01', title: 'The scale', blocks: [
+    { t: 'prose', quoteLabel: 'the brief', quote: 'One app for everything Jio does.', quoteSrc: '[[rewrite as the real brief]]', text: [
+      'Jio is one of India’s largest telecom and digital platforms. AKQA was redesigning the experience across its whole digital ecosystem, and I was on the team.',
+      'My focus was **MyJio**: the all-in-one app where people manage their mobile and home services, pay, and get to Jio’s entertainment.',
+      '[[How many users? What made the old app hard to use?]]',
+    ] },
+    { t: 'cards', items: [
+      { label: 'constraint 01', title: 'EVERY SERVICE', text: 'Mobile, home broadband, payments and entertainment under one roof, without it feeling like four apps glued together.' },
+      { label: 'constraint 02', title: 'EVERY USER', text: 'A first-time smartphone owner and a power user on the same home screen. [[languages, devices, connection speeds?]]' },
+      { label: 'constraint 03', title: 'A NEW SYSTEM', text: 'A brand-new design system, built alongside the app.' },
+    ] },
+  ] },
+  { id: 'services', n: '02', title: 'One app, four services', toc: 'myjio', blocks: [
+    { t: 'prose', text: ['[[The structure: how the app ties the services together, and the key decisions behind it.]]'] },
+    { t: 'frames', kind: 'phone', items: [
+      { name: 'home', cap: 'Home', note: '[[your plan and services at a glance]]' },
+      { name: 'recharge', cap: 'Recharge', note: '[[the most common task]]' },
+      { name: 'pay', cap: 'Payments', note: '[[bills and payments]]' },
+      { name: 'entertainment', cap: 'Entertainment', note: '[[getting to content]]' },
+    ] },
+  ] },
+  { id: 'system', n: '03', title: 'The design system', toc: 'system', blocks: [
+    { t: 'prose', text: [
+      'I contributed to a brand-new design system for Jio, shared across the products AKQA was redesigning.',
+      '[[Which parts did you work on? Components, patterns, guidelines?]]',
+    ] },
+    { t: 'frames', kind: 'browser', items: [
+      { name: 'figma · components', cap: 'Components', note: '[[component sheet]]' },
+      { name: 'figma · patterns', cap: 'Patterns', note: '[[a key pattern]]' },
+    ] },
+  ] },
+  { id: 'signal', n: '04', title: 'Signal strength', toc: 'results', blocks: [
+    { t: 'nums', items: [
+      { label: 'result 01', v: '[[00M]]', d: '[[users / downloads]]' },
+      { label: 'result 02', v: '[[00]]', d: '[[a result]]' },
+      { label: 'result 03', v: '[[00]]', d: '[[a result, or a quote]]' },
+    ] },
+  ] },
+  { id: 'credits', n: '∎', title: 'Connection log', toc: 'credits', blocks: [
+    { t: 'cards', items: [
+      { label: 'my role', title: 'PRODUCT DESIGNER', text: 'MyJio app · design system contributions.' },
+      { label: 'studio', title: 'AKQA', text: 'For Jio Platforms (India). [[team, duration, remote?]]' },
+      { label: 'what I took with me', title: 'DESIGN FOR EVERYONE', text: '[[What designing for this scale and range of users taught you.]]' },
+    ] },
+  ] },
+];
+---
+<CaseDraft
+  slug="jio" title="MYJIO" file="network.status" kicker="NETWORK STATUS · JIO · 2022"
+  lead="Redesigning MyJio, the all-in-one app for Jio’s telecom and home services, payments and entertainment, on one of India’s largest digital platforms."
+  tags={['telecom', 'mobile', 'super app', 'design system']}
+  card={{ label: 'network.status', stamp: '● CONNECTED', rows: [
+    ['CARRIER', 'Jio · IN'], ['STUDIO', 'AKQA'], ['MY ROLE', 'Product Designer'], ['APP', 'MyJio'],
+    ['SCOPE', 'telecom · home · payments · entertainment'], ['YEAR', '2022'], ['SIGNAL', '▮▮▮▮▮ full'],
+  ] }}
+  tocLabel="channels" sections={sections} closing={{ label: 'connection closed' }}
+/>

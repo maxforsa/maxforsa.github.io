@@ -1,0 +1,158 @@
+---
+// Reusable layout for draft case studies (unlisted, noindex, no random glitches).
+// Strings support two inline marks:  [[text]] → amber TODO marker,  **text** → accent.
+// Media slots render as empty device frames ("awaiting material") until real files exist.
+import Base from '../layouts/Base.astro';
+
+import type { Section } from '../lib/case-draft';
+
+interface Props {
+  slug: string; title: string; file: string; kicker: string; lead: string; tags: string[];
+  card: { label: string; rows: [string, string][]; stamp: string };
+  sections: Section[]; tocLabel?: string; closing: { label: string; title?: string };
+}
+const { slug, title, file, kicker, lead, tags, card, sections, tocLabel = 'index', closing } = Astro.props;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const fmt = (s: string) => esc(s).replace(/\[\[(.+?)\]\]/g, '<mark class="todo">$1</mark>').replace(/\*\*(.+?)\*\*/g, '<span class="ac">$1</span>');
+---
+<Base title={`${title} — case study (draft)`} description={lead} path={`~/work/${slug}`} active="work" noindex>
+  <div class="case cd" data-calm>
+    <nav class="toc card" aria-label="On this page">
+      <span class="ct">{tocLabel}</span>
+      {sections.map((s) => <a href={`#${s.id}`}>{s.n} · {s.toc ?? s.title.toLowerCase()}</a>)}
+    </nav>
+
+    <article>
+      <div class="draft-bar">⚠ DRAFT · unlisted preview · <mark class="todo">amber</mark> = needs your words, facts or material</div>
+
+      <header class="cd-head">
+        <div>
+          <div class="crumb">~/work/{slug}/{file}</div>
+          <div class="cd-kick">{kicker}</div>
+          <h1 class="pagetitle cd-title">{title}</h1>
+          <p class="sans lead" set:html={fmt(lead)} />
+          <div class="tags" style="margin-top:16px">{tags.map((t) => <span class="tag">{t}</span>)}</div>
+        </div>
+        <div class="card info">
+          <span class="ct">{card.label}</span>
+          <dl>{card.rows.map(([k, v], i) => <div style={`--i:${i}`}><dt>{k}</dt><dd set:html={fmt(v)} /></div>)}</dl>
+          <div class="stamp" style={`--i:${card.rows.length}`}>{card.stamp}</div>
+        </div>
+      </header>
+
+      {sections.map((s) => (
+        <section id={s.id}>
+          <div class="sh"><span class="sn">{s.n}</span><h2>{s.title}</h2><span class="rl"></span></div>
+          {s.blocks.map((b) => {
+            if (b.t === 'prose') return (
+              <div class={b.quote ? 'two' : ''}>
+                <div class="sans prose">{b.text.map((p) => <p set:html={fmt(p)} />)}</div>
+                {b.quote && <div class="card quote"><span class="ct">{b.quoteLabel ?? 'pull quote'}</span>“{b.quote}”{b.quoteSrc && <div class="dim qsrc" set:html={fmt(b.quoteSrc)} />}</div>}
+              </div>
+            );
+            if (b.t === 'cards') return (
+              <div class="steps">{b.items.map((c) => <div class="card step"><span class="ct">{c.label}</span><div class="vt">{c.title}</div><p class="sans" set:html={fmt(c.text)} /></div>)}</div>
+            );
+            if (b.t === 'frames') return (
+              <div class={`frames ${b.kind}s`}>
+                {b.items.map((f) => (
+                  <figure>
+                    <div class={`dev ${b.kind}`}>
+                      {b.kind === 'phone' ? <div class="notch"></div> : <div class="bchrome"><i></i><i></i><i></i><span>{f.name}</span></div>}
+                      <div class="slot">{f.src ? <img src={f.src} alt={f.cap} loading="lazy" /> : <span class="await"><b>NO SIGNAL</b><span>awaiting material</span></span>}</div>
+                    </div>
+                    <figcaption><div class="vt">{f.cap}</div>{f.note && <p class="sans" set:html={fmt(f.note)} />}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            );
+            if (b.t === 'nums') return (
+              <div class="nums">{b.items.map((n) => <div class="card"><span class="ct">{n.label}</span><b class="vt" set:html={fmt(n.v)} /><p class="sans" set:html={fmt(n.d)} /></div>)}</div>
+            );
+            if (b.t === 'flow') return (
+              <ol class="flow">{b.items.map((f, i) => <li class="card"><span class="ct">0{i + 1}</span><b class="vt">{f.title}</b><p class="sans" set:html={fmt(f.text)} /></li>)}</ol>
+            );
+          })}
+        </section>
+      ))}
+
+      <a class="next" href="/work" style="margin-top:34px"><div class="dim" style="font-size:12px">{closing.label}</div><div class="vt">{closing.title ?? 'ALL WORK ▸'}</div></a>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .draft-bar{font-size:12px;color:var(--hi);margin-bottom:14px;letter-spacing:.06em}
+  :global(mark.todo){background:transparent;color:var(--hi);border:1px dashed var(--hi);padding:0 4px;font:500 .85em 'JetBrains Mono',monospace;text-shadow:none}
+  .cd-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:36px;align-items:end;margin-bottom:10px}
+  .cd-kick{font:500 13px 'JetBrains Mono',monospace;letter-spacing:.24em;color:var(--hi);margin-top:6px}
+  .cd-title{font-size:clamp(64px,9vw,120px)}
+  .cd-head .lead{font-size:20px;line-height:1.4;max-width:580px;margin-top:14px}
+  .info{padding:22px 18px 16px}
+  .info dl{margin:0;display:grid;gap:6px;font-size:13px}
+  .info dl>div{display:grid;grid-template-columns:110px 1fr;gap:10px}
+  .info dt{color:var(--dim);letter-spacing:.08em}.info dd{margin:0}
+  .stamp{margin-top:14px;display:inline-block;padding:4px 10px;border:2px solid var(--ac);color:var(--ac);font:700 14px 'JetBrains Mono',monospace;letter-spacing:.12em;transform:rotate(-3deg)}
+  [data-motion=on] .info [style*="--i"]{opacity:0;animation:cd-in .01s steps(1) forwards;animation-delay:calc(var(--i) * 140ms + 300ms)}
+  [data-motion=on] .info .stamp{animation:cd-stamp .35s cubic-bezier(.2,1.6,.4,1) forwards;animation-delay:calc(var(--i) * 140ms + 500ms)}
+  @keyframes cd-in{to{opacity:1}}
+  @keyframes cd-stamp{0%{opacity:0;transform:rotate(-3deg) scale(1.8)}100%{opacity:1;transform:rotate(-3deg) scale(1)}}
+
+  section+section{margin-top:12px}
+  .prose p+p{margin-top:12px}
+  .qsrc{font:400 12px 'JetBrains Mono',monospace;margin-top:10px}
+  .steps,.nums,.frames,.flow{margin-top:20px}
+  .two+.steps{margin-top:0}
+
+  /* device frames */
+  figure{margin:0}
+  .frames{display:grid;gap:24px}
+  .frames.phones{grid-template-columns:repeat(auto-fit,minmax(170px,240px));justify-content:start}
+  .frames.browsers{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+  .dev{border:1px solid var(--line);background:var(--panel);overflow:hidden}
+  .dev.phone{border:2px solid var(--line);border-radius:28px;padding:12px 8px}
+  .notch{width:64px;height:6px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+  .bchrome{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+  .bchrome i{width:9px;height:9px;border-radius:50%;border:1px solid var(--line)}
+  .bchrome span{margin-left:10px;padding:2px 10px;border:1px solid var(--line);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot{position:relative;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(var(--rgb),.06) 10px 20px)}
+  .phone .slot{aspect-ratio:9/19.5;border-radius:16px;overflow:hidden}
+  .browser .slot{aspect-ratio:16/10}
+  .slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+  .await{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--dim);letter-spacing:.1em}
+  .await b{font:400 28px 'VT323',monospace;color:var(--ac);letter-spacing:.08em}
+  [data-motion=on] .await b{animation:cd-blink 1.6s steps(2) infinite}
+  @keyframes cd-blink{50%{opacity:.35}}
+  figcaption{margin-top:10px}
+  figcaption .vt{font-size:24px;color:var(--ac);line-height:1.05}
+  figcaption p{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.45}
+
+  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+  .nums>div{padding:18px 16px 14px}
+  .nums b.vt{display:block;font-size:56px;line-height:.95;color:var(--ac);font-weight:400}
+  .nums p{font-size:13px;color:var(--dim);margin-top:6px}
+  .flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:26px}
+  .flow li{position:relative;padding:18px 16px 14px}
+  .flow li+li::before{content:'▶';position:absolute;left:-20px;top:50%;transform:translateY(-50%);color:var(--ac);font-size:12px}
+  .flow b.vt{display:block;font-size:30px;color:var(--ac);font-weight:400;line-height:1}
+  .flow p{font-size:14px;line-height:1.5;margin-top:8px}
+
+  @media (max-width:960px){.cd-head{grid-template-columns:minmax(0,1fr)}.info{max-width:420px}}
+  @media (max-width:720px){
+    .frames.phones{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .flow{grid-template-columns:minmax(0,1fr)}.flow li::before{display:none}
+  }
+</style>
+
+<script>
+  const scroller = document.getElementById('scroller')!;
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.cd .toc a'));
+  const secs = links.map((a) => document.querySelector(a.getAttribute('href')!) as HTMLElement).filter(Boolean);
+  const upd = () => {
+    let cur = 0;
+    secs.forEach((s, i) => { if (s.offsetTop - scroller.scrollTop < 160) cur = i; });
+    links.forEach((a, i) => a.classList.toggle('on', i === cur));
+  };
+  scroller.addEventListener('scroll', upd, { passive: true }); upd();
+</script>

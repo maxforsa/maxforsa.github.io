@@ -1,0 +1,63 @@
+---
+// DRAFT — RTL+ / AKQA case study, framed as a streaming "broadcast": the sections are episodes.
+import CaseDraft from '../../components/CaseDraft.astro';
+import type { Section } from '../../lib/case-draft';
+
+const sections: Section[] = [
+  { id: 'pilot', n: 'E01', title: 'The pilot', blocks: [
+    { t: 'prose', quoteLabel: 'the brief', quote: 'Build a streaming service a whole country opens every night.', quoteSrc: '[[rewrite as the real brief]]', text: [
+      'In 2021 RTL Media Group rebuilt its streaming service from the ground up and relaunched it under a new name: **RTL+**.',
+      'I was part of AKQA’s team on the rebrand and the build, designing the mobile streaming experience and contributing to the new design system.',
+      '[[What was broken before? What did RTL want viewers to feel?]]',
+    ] },
+    { t: 'cards', items: [
+      { label: 'constraint 01', title: 'A NEW NAME', text: 'A rebrand people already had in their pockets, so the change had to feel like an upgrade, not a stranger.' },
+      { label: 'constraint 02', title: 'PHONE FIRST', text: 'The phone is where people browse, decide and watch on the go. [[share of viewing on mobile?]]' },
+      { label: 'constraint 03', title: 'ONE SYSTEM', text: 'TV, web and mobile from one design system, built at the same time as the product.' },
+    ] },
+  ] },
+  { id: 'mobile', n: 'E02', title: 'Mobile streaming', toc: 'mobile', blocks: [
+    { t: 'prose', text: ['From opening the app to pressing play, in as few decisions as possible. [[the key ideas behind the mobile experience]]'] },
+    { t: 'frames', kind: 'phone', items: [
+      { name: 'home', cap: 'Home', note: '[[what the home screen solves]]' },
+      { name: 'title', cap: 'Title page', note: '[[deciding what to watch]]' },
+      { name: 'player', cap: 'Player', note: '[[playback, continue watching]]' },
+      { name: 'downloads', cap: 'Downloads', note: '[[offline, or another key flow]]' },
+    ] },
+  ] },
+  { id: 'system', n: 'E03', title: 'The design system', toc: 'system', blocks: [
+    { t: 'prose', text: [
+      'A new brand needed a new system, designed while the product was being built on top of it.',
+      '[[Which parts did you own? Components, tokens, mobile patterns?]]',
+    ] },
+    { t: 'frames', kind: 'browser', items: [
+      { name: 'figma · components', cap: 'Components', note: '[[component sheet]]' },
+      { name: 'figma · tokens', cap: 'Type & colour', note: '[[foundations]]' },
+    ] },
+  ] },
+  { id: 'ratings', n: 'E04', title: 'Ratings', blocks: [
+    { t: 'nums', items: [
+      { label: 'audience', v: '10.7M', d: 'monthly average cumulative net streaming users today' },
+      { label: 'result 02', v: '[[00]]', d: '[[app store rating, downloads…]]' },
+      { label: 'result 03', v: '[[00]]', d: '[[another result, or a quote]]' },
+    ] },
+  ] },
+  { id: 'credits', n: '∎', title: 'End credits', toc: 'credits', blocks: [
+    { t: 'cards', items: [
+      { label: 'my role', title: 'PRODUCT DESIGNER', text: 'Mobile streaming experience · design system contributions.' },
+      { label: 'studio', title: 'AKQA', text: 'For RTL Media Group (Germany). [[team size, your lead, duration]]' },
+      { label: 'what I took with me', title: 'SCALE', text: '[[What designing for millions of viewers taught you.]]' },
+    ] },
+  ] },
+];
+---
+<CaseDraft
+  slug="rtl-plus" title="RTL+" file="broadcast.nfo" kicker="BROADCAST LOG · S01 · 2021"
+  lead="Helping RTL Media Group rebrand and build its new streaming service, RTL+, from the ground up, and designing how it feels on a phone."
+  tags={['streaming', 'mobile', 'rebrand', 'design system']}
+  card={{ label: 'now_playing.nfo', stamp: '▶ NOW STREAMING', rows: [
+    ['TITLE', 'RTL+'], ['NETWORK', 'RTL Media Group · DE'], ['STUDIO', 'AKQA'], ['MY ROLE', 'Product Designer'],
+    ['FOCUS', 'mobile streaming app'], ['SEASON', '2021'], ['AUDIENCE', '10.7M / month'],
+  ] }}
+  tocLabel="episodes" sections={sections} closing={{ label: 'roll credits' }}
+/>
