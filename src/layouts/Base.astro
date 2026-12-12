@@ -7,8 +7,8 @@ import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
 import '../styles/global.css';
 import { site } from '../site';
-interface Props { title?: string; path: string; active?: string; description?: string }
-const { title, path, active = '', description = site.positioning } = Astro.props;
+interface Props { title?: string; path: string; active?: string; description?: string; noindex?: boolean }
+const { title, path, active = '', description = site.positioning, noindex = false } = Astro.props;
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
 const back = here === '/' ? null : /^\/work\/.+/.test(here) ? '/work' : '/';
 const page = here === '/' ? 'home' : here === '/work' ? 'work' : 'sub';
@@ -29,6 +29,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
   <title>{fullTitle}</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <meta name="description" content={description} />
+  {noindex && <meta name="robots" content="noindex,nofollow" />}
   <meta property="og:title" content={fullTitle} />
   <meta property="og:description" content={description} />
   <!-- apply saved settings before first paint (no flash) -->
