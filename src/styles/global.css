@@ -226,8 +226,12 @@ p{margin:0}
 .geo-ov{position:absolute;inset:0;pointer-events:none;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em}
 .g-lbl{position:absolute;color:rgba(var(--rgb),.55);white-space:nowrap}
 .g-lbl.lon{bottom:6px;transform:translateX(-50%)}.g-lbl.lat{right:8px;transform:translateY(-50%)}
-.g-city{position:absolute;color:var(--dim);white-space:nowrap;transform:translate(-3px,-50%)}
-.g-city i{display:inline-block;width:5px;height:5px;margin-right:6px;background:var(--dim);vertical-align:middle}
+.g-city{position:absolute;display:flex;align-items:center;gap:5px;font-size:9.5px;letter-spacing:.06em;color:rgba(var(--rgb),.42);white-space:nowrap;transform:translate(-2px,-50%);text-shadow:none}
+.g-city i{flex:none;width:3px;height:3px;border-radius:50%;background:currentColor}
+.g-city.l{flex-direction:row-reverse;transform:translate(calc(-100% + 2px),-50%)}
+.g-city.t1{color:rgba(var(--rgb),.6)}.g-city.t1 i{width:4px;height:4px}
+.g-city.t4{font-size:9px;color:rgba(var(--rgb),.34)}
+[data-mode=light] .g-city{color:rgba(var(--rgb),.55)}[data-mode=light] .g-city.t1{color:rgba(var(--rgb),.75)}
 .g-xh{position:absolute;background:rgba(var(--rgb),.22)}.g-xh.h{left:0;right:0;height:1px}.g-xh.v{top:0;bottom:0;width:1px}
 .g-home{position:absolute;transform:translate(-50%,-50%)}
 .g-home i{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--hi);box-shadow:0 0 10px var(--hi)}
@@ -324,6 +328,13 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .geo-tabs button:not(.on):hover+button{border-left:0}}
 .geo-foot{margin-top:8px;font-size:10.5px;color:var(--dim);letter-spacing:.06em;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 [data-motion=reduce] .g-home b{animation:none}
+/* desktop: the side panel never grows taller than the map; the list scrolls inside it */
+@media (min-width:961px){
+  .geo-body{align-items:stretch}
+  .geo-side{display:flex;flex-direction:column;contain:size;overflow:hidden}
+  .geo-tl{flex:1;min-height:0;display:flex;flex-direction:column}
+  .geo-tl ol{flex:1 1 auto;min-height:0;margin-bottom:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
+}
 @media (max-width:960px){.geo-body{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:720px){
   .geo-card{top:auto;bottom:8px;left:8px;right:46px;width:auto;padding:8px 10px}

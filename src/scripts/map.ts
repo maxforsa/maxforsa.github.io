@@ -19,18 +19,46 @@ const REGIONS = {
   gbg: { lon: HOME.lon, lat: HOME.lat, lonR: 0.9, latR: 0.5 },
 };
 const MIN_SPAN = 0.12, MAX_SPAN = 160;
-// listed in label priority: when labels would overlap, the earlier one wins
-const CITIES: { n: string; lon: number; lat: number; max: number; min?: number }[] = [
-  { n: 'OSLO', lon: 10.75, lat: 59.91, max: 99, min: 2 }, { n: 'STOCKHOLM', lon: 18.07, lat: 59.33, max: 99, min: 2 },
-  { n: 'COPENHAGEN', lon: 12.57, lat: 55.68, max: 99, min: 2 }, { n: 'HELSINKI', lon: 24.94, lat: 60.17, max: 99, min: 6 },
-  { n: 'MALMÖ', lon: 13.0, lat: 55.6, max: 8, min: 0.5 }, { n: 'UMEÅ', lon: 20.26, lat: 63.83, max: 12, min: 1 },
-  { n: 'LONDON', lon: -0.13, lat: 51.51, max: 99, min: 20 }, { n: 'PARIS', lon: 2.35, lat: 48.86, max: 99, min: 20 },
-  { n: 'BERLIN', lon: 13.4, lat: 52.52, max: 99, min: 12 }, { n: 'MADRID', lon: -3.7, lat: 40.42, max: 99, min: 30 },
-  { n: 'ROME', lon: 12.5, lat: 41.9, max: 99, min: 30 }, { n: 'WARSAW', lon: 21.01, lat: 52.23, max: 99, min: 20 },
-  { n: 'KUNGÄLV', lon: 11.98, lat: 57.87, max: 3 }, { n: 'KUNGSBACKA', lon: 12.08, lat: 57.49, max: 3 },
-  { n: 'LERUM', lon: 12.27, lat: 57.77, max: 3 }, { n: 'ALINGSÅS', lon: 12.53, lat: 57.93, max: 3 },
-  { n: 'FALSTERBO', lon: 12.82, lat: 55.4, max: 2 }, { n: 'HÖLLVIKEN', lon: 12.95, lat: 55.42, max: 2 },
-  { n: 'BODEN', lon: 21.69, lat: 65.83, max: 3 }, { n: 'PITEÅ', lon: 21.48, lat: 65.32, max: 4 },
+// Reference cities & towns, shown subtly on the races / slopes maps so the pins have context (not on the
+// timeline, which has its own journey). Tier = when it appears:
+// 1 always · 2 from the Sweden view in (span ≤ 50°) · 3 regional (≤ 14°) · 4 local (≤ 3°).
+// Lower tiers win label collisions (pins always win). Coordinates are town centres.
+type City = { n: string; lon: number; lat: number; t: 1 | 2 | 3 | 4 };
+const TIER_SPAN = [0, 999, 50, 14, 3];
+const C = (t: City['t'], list: [string, number, number][]): City[] => list.map(([n, lon, lat]) => ({ n, lon, lat, t }));
+const CITIES: City[] = [
+  ...C(1, [['STOCKHOLM', 18.07, 59.33], ['OSLO', 10.75, 59.91], ['COPENHAGEN', 12.57, 55.68], ['HELSINKI', 24.94, 60.17],
+    ['LONDON', -0.13, 51.51], ['PARIS', 2.35, 48.86], ['BERLIN', 13.4, 52.52], ['MADRID', -3.7, 40.42], ['ROME', 12.5, 41.9],
+    ['WARSAW', 21.01, 52.23], ['AMSTERDAM', 4.9, 52.37], ['VIENNA', 16.37, 48.21], ['MOSCOW', 37.62, 55.76], ['REYKJAVÍK', -21.94, 64.15],
+    ['DUBLIN', -6.26, 53.35], ['LISBON', -9.14, 38.72], ['PRAGUE', 14.42, 50.08], ['KYIV', 30.52, 50.45], ['ST PETERSBURG', 30.32, 59.94],
+    ['TOKYO', 139.69, 35.69]]),
+  ...C(2, [['GOTHENBURG', 11.97, 57.71], ['MALMÖ', 13.0, 55.6], ['UPPSALA', 17.64, 59.86], ['UMEÅ', 20.26, 63.83], ['LULEÅ', 22.15, 65.58],
+    ['ÖSTERSUND', 14.64, 63.18], ['SUNDSVALL', 17.31, 62.39], ['KIRUNA', 20.23, 67.86], ['LINKÖPING', 15.62, 58.41], ['ÖREBRO', 15.21, 59.27],
+    ['JÖNKÖPING', 14.16, 57.78], ['KARLSTAD', 13.5, 59.38], ['GÄVLE', 17.14, 60.67], ['VÄSTERÅS', 16.54, 59.61], ['NORRKÖPING', 16.19, 58.59],
+    ['HELSINGBORG', 12.69, 56.05],
+    ['BERGEN', 5.32, 60.39], ['TRONDHEIM', 10.4, 63.43], ['TROMSØ', 18.96, 69.65], ['STAVANGER', 5.73, 58.97],
+    ['TAMPERE', 23.76, 61.5], ['TURKU', 22.27, 60.45], ['OULU', 25.47, 65.01], ['ROVANIEMI', 25.73, 66.5], ['AARHUS', 10.2, 56.16],
+    ['HAMBURG', 9.99, 53.55], ['MUNICH', 11.58, 48.14], ['FRANKFURT', 8.68, 50.11], ['COLOGNE', 6.96, 50.94], ['MILAN', 9.19, 45.46],
+    ['BARCELONA', 2.17, 41.39], ['ZÜRICH', 8.54, 47.37], ['GENEVA', 6.14, 46.2], ['BRUSSELS', 4.35, 50.85], ['GDAŃSK', 18.65, 54.35],
+    ['TALLINN', 24.75, 59.44], ['RIGA', 24.11, 56.95], ['VILNIUS', 25.28, 54.69], ['MINSK', 27.56, 53.9], ['MURMANSK', 33.08, 68.97],
+    ['LYON', 4.84, 45.76], ['TURIN', 7.69, 45.07], ['SALZBURG', 13.04, 47.81], ['INNSBRUCK', 11.4, 47.27], ['EDINBURGH', -3.19, 55.95],
+    ['MANCHESTER', -2.24, 53.48], ['SAPPORO', 141.35, 43.06], ['OSAKA', 135.5, 34.69]]),
+  ...C(3, [['HALMSTAD', 12.86, 56.67], ['BORÅS', 12.94, 57.72], ['VÄXJÖ', 14.81, 56.88], ['KALMAR', 16.36, 56.66], ['KARLSKRONA', 15.59, 56.16],
+    ['KRISTIANSTAD', 14.16, 56.03], ['LUND', 13.19, 55.7], ['TROLLHÄTTAN', 12.29, 58.28], ['UDDEVALLA', 11.94, 58.35], ['FALUN', 15.63, 60.61],
+    ['SKELLEFTEÅ', 20.95, 64.75], ['ÖRNSKÖLDSVIK', 18.72, 63.29], ['HÄRNÖSAND', 17.94, 62.63], ['GÄLLIVARE', 20.65, 67.13], ['HAPARANDA', 24.14, 65.84],
+    ['VISBY', 18.29, 57.64], ['MORA', 14.54, 61.0], ['PITEÅ', 21.48, 65.32], ['BODEN', 21.69, 65.83], ['JOKKMOKK', 19.83, 66.61],
+    ['ARVIDSJAUR', 19.18, 65.59], ['LYCKSELE', 18.67, 64.6], ['STORUMAN', 17.11, 65.1], ['STRÖMSTAD', 11.17, 58.94], ['VARBERG', 12.25, 57.11],
+    ['YSTAD', 13.82, 55.43], ['TRELLEBORG', 13.16, 55.38], ['NYKÖPING', 17.01, 58.75], ['ESKILSTUNA', 16.51, 59.37], ['KALIX', 23.15, 65.85],
+    ['BODØ', 14.4, 67.28], ['NARVIK', 17.43, 68.44], ['LILLEHAMMER', 10.47, 61.12], ['ÅLESUND', 6.15, 62.47], ['KRISTIANSAND', 7.99, 58.15],
+    ['MO I RANA', 14.14, 66.31], ['FREDRIKSTAD', 10.93, 59.22], ['RØROS', 11.39, 62.57], ['ALTA', 23.27, 69.97],
+    ['VAASA', 21.62, 63.1], ['TORNIO', 24.15, 65.85], ['JYVÄSKYLÄ', 25.75, 62.24], ['KUOPIO', 27.68, 62.89],
+    ['AALBORG', 9.92, 57.05], ['ODENSE', 10.39, 55.4], ['ESBJERG', 8.45, 55.47], ['HELSINGØR', 12.59, 56.03],
+    ['CHUR', 9.53, 46.85], ['AOSTA', 7.32, 45.74], ['BOLZANO', 11.35, 46.5], ['APATITY', 33.4, 67.57], ['KANDALAKSHA', 32.41, 67.15],
+    ['OTARU', 141.0, 43.19], ['HAKODATE', 140.73, 41.77]]),
+  ...C(4, [['KUNGÄLV', 11.98, 57.87], ['KUNGSBACKA', 12.08, 57.49], ['LERUM', 12.27, 57.77], ['ALINGSÅS', 12.53, 57.93],
+    ['MÖLNDAL', 12.01, 57.66], ['PARTILLE', 12.11, 57.74], ['STENUNGSUND', 11.82, 58.07], ['MARSTRAND', 11.58, 57.89],
+    ['FALSTERBO', 12.82, 55.4], ['HÖLLVIKEN', 12.95, 55.42], ['VELLINGE', 13.02, 55.47], ['LANDSKRONA', 12.83, 55.87],
+    ['ÄNGELHOLM', 12.86, 56.24], ['BÅSTAD', 12.85, 56.43], ['HÖGANÄS', 12.55, 56.2]]),
 ];
 const PINNED = PLACES.filter((p) => p.lon !== undefined && p.lat !== undefined) as (Place & { lon: number; lat: number })[];
 const JOURNEY = LIFE.filter((p) => p.lon !== undefined) as (Place & { lon: number; lat: number })[];
@@ -185,15 +213,16 @@ function init(root: HTMLElement) {
       pins += `<button type="button" class="g-pin k-${p.kind}${selected === p.id ? ' sel' : ''}" data-poi="${p.id}" style="left:${x}px;top:${y}px" aria-label="${p.year} ${p.name}"><i>${glyph}</i>${showLbl ? `<em>${p.name}</em>` : ''}</button>`;
       placed.push([x - 9, y - 9, x + 9, y + 9]);
     });
-    // cities for this zoom level
-    for (const c of CITIES) {
-      if (view.span > c.max || (c.min !== undefined && view.span < c.min)) continue;
-      const x = sx(c.lon), y = sy(c.lat), lw = c.n.length * 7.4 + 18;
-      if (x < 6 || x + lw > W - 6 || y < 12 || y > H - 56) continue;
-      const box: [number, number, number, number] = [x - 4, y - 9, x + lw, y + 9];
-      if (!free(box)) continue;
-      placed.push(box);
-      html += `<span class="g-city" style="left:${x}px;top:${y}px"><i></i>${c.n}</span>`;
+    // reference cities for this zoom level: label right of the dot, or left if that's taken
+    for (const c of tab === 'timeline' ? [] : CITIES) {
+      if (view.span > TIER_SPAN[c.t]) continue;
+      const x = sx(c.lon), y = sy(c.lat), lw = c.n.length * 6.6 + 10;
+      if (x < 4 || x > W - 4 || y < 12 || y > H - 56) continue;
+      const right: [number, number, number, number] = [x - 3, y - 7, x + lw, y + 7], left: [number, number, number, number] = [x - lw, y - 7, x + 3, y + 7];
+      const side = right[2] < W - 66 && free(right) ? 'r' : left[0] > 4 && free(left) ? 'l' : null;
+      if (!side) continue;
+      placed.push(side === 'r' ? right : left);
+      html += `<span class="g-city t${c.t}${side === 'l' ? ' l' : ''}" style="left:${x}px;top:${y}px"><i></i>${c.n}</span>`;
     }
     // lock-on crosshair (intro / GBG button)
     if (locked) {
@@ -215,6 +244,12 @@ function init(root: HTMLElement) {
   function openCard(id: string | null) {
     selected = id;
     document.querySelectorAll<HTMLElement>('.geo-tl [data-poi], .geo-chips [data-poi]').forEach((b) => b.classList.toggle('sel', b.dataset.poi === id));
+    // desktop: the list scrolls inside the panel, so bring the picked place into view (without moving the page)
+    const li = section.querySelector<HTMLElement>(`.geo-tl ol:not([hidden]) [data-poi="${id}"]`), ol = li?.closest('ol');
+    if (li && ol && ol.scrollHeight > ol.clientHeight) {
+      const top = li.offsetTop - ol.offsetTop, bot = top + li.offsetHeight;
+      if (top < ol.scrollTop || bot > ol.scrollTop + ol.clientHeight) ol.scrollTo({ top: top - ol.clientHeight / 2 + li.offsetHeight / 2, behavior: reduce() ? 'auto' : 'smooth' });
+    }
     const p = PLACES.find((x) => x.id === id);
     root.classList.toggle('carded', !!p);
     if (!p) { card.hidden = true; draw(); return; }
