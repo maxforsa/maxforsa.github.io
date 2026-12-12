@@ -133,16 +133,16 @@ const toc: [string, string, boolean?][] = [
 
       <section id="a-motion">
         <div class="sh"><span class="sn">A.1</span><h2>Motion first</h2><span class="rl"></span></div>
-        <p class="sans prose">The hero is the first five seconds of the brand. One animation, cut twice: 16:9 for desktop and 4:5 for phones, so the type never fights the frame. <mark class="todo">who animated it, and in what?</mark></p>
+        <p class="sans prose">The hero is the first five seconds of the brand. One animation, cut twice: 16:9 for desktop and 4:5 for phones, so the type never fights the frame. You’re seeing the cut made for your screen. <mark class="todo">who animated it, and in what?</mark></p>
         <div class="devices">
-          <figure class="browser">
+          <figure class="browser v-desk">
             <div class="bchrome"><i></i><i></i><i></i><span>soaplabs.com</span></div>
             <video muted loop playsinline preload="none" poster={`${M}/hero-16x9.webp`} data-auto aria-label="soaplabs.com desktop hero animation">
               <source src={`${M}/hero-16x9.webm`} type="video/webm" /><source src={`${M}/hero-16x9.mp4`} type="video/mp4" />
             </video>
             <figcaption>desktop · 1600×900</figcaption>
           </figure>
-          <figure class="phone">
+          <figure class="phone v-mob">
             <div class="notch"></div>
             <video muted loop playsinline preload="none" poster={`${M}/hero-4x5.webp`} data-auto aria-label="soaplabs.com mobile hero animation">
               <source src={`${M}/hero-4x5.webm`} type="video/webm" /><source src={`${M}/hero-4x5.mp4`} type="video/mp4" />
@@ -365,7 +365,9 @@ const toc: [string, string, boolean?][] = [
   .part-head p{font-size:14px}
 
   /* devices */
-  .devices{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,230px);gap:28px;align-items:end;margin-top:22px}
+  .devices{margin-top:22px}
+  .v-mob{display:none}
+  .v-mob{max-width:300px;margin:0 auto}
   figure{margin:0}
   figcaption{font-size:12px;color:var(--dim);margin-top:8px}
   .browser{border:1px solid var(--line);background:var(--panel);overflow:hidden}
@@ -457,8 +459,9 @@ const toc: [string, string, boolean?][] = [
   }
   @media (max-width:720px){
     .exh,.board{grid-template-columns:minmax(0,1fr)}
-    .devices,.walk{grid-template-columns:minmax(0,1fr)}
-    .phone{max-width:240px;margin:0 auto}
+    .walk{grid-template-columns:minmax(0,1fr)}
+    .v-desk{display:none}.v-mob{display:block}
+    .phone{max-width:280px;margin:0 auto}
     .walk-phone{display:none}
     .verdict{grid-template-columns:minmax(0,1fr)}
     .flow{grid-template-columns:minmax(0,1fr)}.flow li::before{display:none}
