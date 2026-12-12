@@ -487,8 +487,10 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 [data-motion=reduce] .trk i{transition:none}
 
 /* ===== boot ===== */
-.boot{position:absolute;inset:0;z-index:9;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:0 clamp(24px,8vw,110px);font-size:clamp(13px,1.4vw,20px);line-height:1.5;cursor:pointer}
-[data-boot='1'] .boot{display:flex}
+.boot{position:absolute;inset:0;z-index:2;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:0 clamp(24px,8vw,110px);font-size:clamp(13px,1.4vw,20px);line-height:1.5;cursor:pointer}
+[data-boot="1"] .boot{display:flex}
+/* the page waits, hidden, behind the boot screen (which sits under the CRT glass layers) */
+[data-boot="1"] :is(.top,.scroller,.cmd,#out,#settings){visibility:hidden}
 .boot .l{min-height:1.5em}.boot .ok{color:var(--ac)}.boot .hint{margin-top:26px;font-size:13px;color:var(--dim)}
 .boot.off{display:none!important}
 .boot-seq[hidden],.login[hidden]{display:none}
@@ -601,7 +603,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 
 /* ===== signal glitches (scripts/glitch.ts) ===== */
 .glsvg{position:absolute;width:0;height:0;overflow:hidden}
-.screen.gl :is(.top,.scroller,.cmd){filter:url(#glitch) brightness(var(--gb,1));transform:translate(var(--gx,0px),var(--gy,0px)) skewX(var(--gsk,0deg))}
+.screen.gl :is(.top,.scroller,.cmd,.boot-seq,.login){filter:url(#glitch) brightness(var(--gb,1));transform:translate(var(--gx,0px),var(--gy,0px)) skewX(var(--gsk,0deg))}
 .gbars{z-index:4;overflow:hidden}
 .gbars i{position:absolute;left:0;right:0;mix-blend-mode:screen;opacity:.55;background:repeating-linear-gradient(90deg,rgba(var(--rgb),.9) 0 3px,rgba(255,255,255,.75) 3px 5px,transparent 5px 9px,rgba(var(--rgb),.35) 9px 17px,transparent 17px 23px)}
 .gbars i.dk{mix-blend-mode:normal;opacity:1;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.75) 35%,rgba(0,0,0,.75) 65%,rgba(0,0,0,0))}

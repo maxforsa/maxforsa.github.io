@@ -347,6 +347,7 @@ document.addEventListener('keydown', (e) => {
 
   const deny = (text: string) => {
     say(text, 'err'); pass.value = '';
+    if (root.dataset.fx !== 'off') glitch(0.5, 'tear');
     form.classList.remove('shake'); void form.offsetWidth; if (!reduced()) form.classList.add('shake');
     (user.value ? pass : user).focus();
   };
@@ -359,7 +360,7 @@ document.addEventListener('keydown', (e) => {
     busy = true; say('verifying');
     for (let i = 0; i < 3 && !reduced(); i++) { await sleep(220); msg.textContent += ' .'; }
     busy = false; tries++;
-    if (tries >= 3) return finish('TOO MANY ATTEMPTS · fine, logging you in as guest …');
+    if (tries >= 3) { if (root.dataset.fx !== 'off') glitch(1, 'surge'); return finish('TOO MANY ATTEMPTS · fine, logging you in as guest …'); }
     if (/^(max|maxforslund|max forslund|maxforsa)$/.test(u)) return deny('ACCESS DENIED · the real max would know there is no password');
     if (/^(admin|root|sudo|administrator)$/.test(u)) return deny('ACCESS DENIED · nice try. this incident will be reported (it won’t)');
     if (/^(password|1234|12345|123456|qwerty)$/i.test(pw)) return deny(`ACCESS DENIED · really? “${pw}”?`);
