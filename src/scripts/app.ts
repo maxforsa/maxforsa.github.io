@@ -324,7 +324,7 @@ document.addEventListener('keydown', (e) => {
     removeEventListener('keydown', skip, true); el.removeEventListener('click', skip);
     seq.hidden = true; form.hidden = false; flick(form);
     time(); tick = window.setInterval(time, 1000);
-    guest.focus({ preventScroll: true });
+    if (matchMedia('(hover:hover) and (pointer:fine)').matches) user.focus({ preventScroll: true });
   };
 
   const onEsc = (e: KeyboardEvent) => {

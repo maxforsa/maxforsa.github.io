@@ -514,12 +514,9 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .lg-in input[type=password]{letter-spacing:.2em}
 .lg-in input::placeholder{color:var(--dim);opacity:.55;letter-spacing:.06em}
 .lg-submit{flex:none;justify-self:end;height:36px;padding:0 18px;white-space:nowrap}
-.lg-or{display:flex;align-items:center;gap:12px;margin:20px 0 16px;font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
-.lg-or::before,.lg-or::after{content:'';flex:1;height:1px;background:var(--line)}
-.lg-guest{width:100%;justify-content:center;height:52px;font-size:16px;letter-spacing:.12em}
+.lg-guest{display:block;margin:18px auto 0;padding:6px 4px;border:0;background:none;color:var(--dim);font:500 12px "JetBrains Mono",monospace;letter-spacing:.1em;cursor:pointer;text-shadow:inherit;text-decoration:underline dashed rgba(var(--rgb),.35);text-underline-offset:5px}
+@media (hover:hover){.lg-guest:hover{color:var(--ac);text-decoration-color:var(--ac)}}
 .lg-guest:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
-.lg-cur{width:9px;height:17px;background:currentColor;margin-left:2px}
-[data-motion=on] .lg-cur{animation:lg-blink 1s steps(2) infinite}
 .lg-msg{min-height:1.5em;margin-top:14px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
 .lg-msg:empty{min-height:0;margin-top:0}
 .lg-msg.err{color:var(--hi)}.lg-msg.ok{color:var(--ac)}
