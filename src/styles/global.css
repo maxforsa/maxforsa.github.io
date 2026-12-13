@@ -644,3 +644,5 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
   .tl .it{grid-template-columns:1fr;gap:4px}
 }
 @media print{.fx,.cmd,.rig .badge,.led{display:none}}
+/* prompt user name: max until you log in as guest */
+.u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}

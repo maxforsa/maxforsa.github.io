@@ -57,7 +57,7 @@ const spec: [string, string][] = [
 const toc: [string, string, boolean?][] = [
   ['brief', '00 · brief'],
   ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'system'], ['a-git', 'git log'], ['a-spec', 'spec sheet'],
-  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-screens', 'key screens'], ['b-flow', 'workflow'],
+  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-moatless', 'moatless'],
   ['verdict', '∎ verdict'],
 ];
 ---
@@ -265,32 +265,82 @@ const toc: [string, string, boolean?][] = [
         <div class="steps">
           <div class="card step"><span class="ct">users</span><div class="vt">INVESTIGATORS</div><p class="sans"><mark class="todo">Who uses it and what a day looks like.</mark> <span class="rd" style="--w:11ch"></span> <span class="rd" style="--w:7ch"></span></p></div>
           <div class="card step"><span class="ct">problem</span><div class="vt">DENSE, NOT HEAVY</div><p class="sans"><mark class="todo">The core problem the UI solves.</mark> <span class="rd" style="--w:14ch"></span> <span class="rd" style="--w:6ch"></span></p></div>
-          <div class="card step"><span class="ct">system</span><div class="vt">ONE DESIGN SYSTEM</div><p class="sans">I designed the UI and the design system for the platform. <mark class="todo">tokens, components, how it relates to the site</mark></p></div>
+          <div class="card step"><span class="ct">my part</span><div class="vt">SYSTEM → PRODUCT</div><p class="sans">I set up the design system in Figma and designed the first screens. Then the design work moved into the code itself.</p></div>
         </div>
       </section>
 
-      <section id="b-screens">
-        <div class="sh"><span class="sn">B.3</span><h2>Key screens</h2><span class="rl"></span></div>
+      <section id="b-foundation">
+        <div class="sh"><span class="sn">B.3</span><h2>The foundation</h2><span class="rl"></span></div>
+        <p class="sans prose">Before there was a product, there was a system. I built the foundation in Figma: a theme with colour, type and spacing tokens in light and dark, an icon set, and the core components every screen would be made of. <mark class="todo">anything specific you’re proud of in the system?</mark></p>
+        <div class="found">
+          <figure class="card shot2 wide" style="margin:0">
+            <span class="ct">theme_preview.fig</span>
+            <div class="wipe" style="--p:50%">
+              <img src={`${M}/ds-dark.webp`} alt="Design system components in the dark theme" width="1600" height="1836" loading="lazy" decoding="async" />
+              <img class="w-top" src={`${M}/ds-light.webp`} alt="The same components in the light theme" width="1600" height="1836" loading="lazy" decoding="async" />
+              <span class="w-lab l" aria-hidden="true">LIGHT</span><span class="w-lab r" aria-hidden="true">DARK</span>
+              <button type="button" class="w-h" role="slider" aria-label="Compare light and dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">◂ ▸</span></button>
+            </div>
+            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. The same components, the same tokens: light and dark are one system with two sets of values.</p></figcaption>
+          </figure>
+          <figure class="card shot2 icons-card" style="margin:0">
+            <span class="ct">icon_set.png</span>
+            <div class="icons" role="img" aria-label="The platform’s icon set: hundreds of line icons in a grid"><i></i></div>
+            <figcaption><div class="vt">The icon set</div><p class="sans">One stroke, one grid, one size. <mark class="todo">custom, or a library you curated and extended? how many?</mark></p></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="b-then">
+        <div class="sh"><span class="sn">B.4</span><h2>Then → now</h2><span class="rl"></span></div>
+        <p class="sans prose">The first screens were designed in Figma, on top of the system. Case management was one of them. Since then the product has grown far past those files, and almost none of that growth went through Figma.</p>
         <div class="shots">
-          {['alert_queue', 'case_view', 'risk_rating'].map((n) => (
-            <figure class="card shot2 sealed" style="margin:0">
-              <span class="ct">{n}.png</span>
-              <div class="seal"><span class="classified">REDACTED</span><span class="dim">awaiting material</span></div>
-              <figcaption><div class="vt"><span class="rd" style="--w:9ch"></span></div><p class="sans"><span class="rd" style="--w:22ch"></span></p></figcaption>
-            </figure>
-          ))}
+          <figure class="card shot2" style="margin:0">
+            <span class="ct">case_management.fig</span>
+            <button type="button" class="zoom" data-zoom={`${M}/case-dark.webp`} aria-label="Enlarge the Figma case management design">
+              <img src={`${M}/case-dark.webp`} alt="Figma design of the case management view: a table of cases with filters" width="1600" height="999" loading="lazy" decoding="async" />
+            </button>
+            <figcaption><div class="vt">Then · Figma, 2025</div><p class="sans">The first case management view, designed in Figma with the system’s components.</p></figcaption>
+          </figure>
+          <figure class="card shot2 sealed" style="margin:0">
+            <span class="ct">case_management.live</span>
+            <div class="seal"><span class="classified">AWAITING CAPTURE</span><span class="dim">the same view, today</span></div>
+            <figcaption><div class="vt">Now · built in code</div><p class="sans"><mark class="todo">capture this view from the product today (demo data), and one line on what changed</mark></p></figcaption>
+          </figure>
         </div>
       </section>
 
-      <section id="b-flow">
-        <div class="sh"><span class="sn">B.4</span><h2>Concept → code, with Moatless</h2><span class="rl"></span></div>
-        <p class="sans prose">Moatless is Soap Labs’ open-source AI workflow tool. I used it to take features from concept to working code, keeping design and code in sync, and it changed how I use AI in all my work.</p>
-        <ol class="flow">
-          <li class="card"><span class="ct">01</span><b class="vt">CONCEPT</b><p class="sans">A problem from the AML experts, sketched together.</p></li>
-          <li class="card"><span class="ct">02</span><b class="vt">DESIGN</b><p class="sans">Figma, built from the design system’s components.</p></li>
-          <li class="card"><span class="ct">03</span><b class="vt">MOATLESS</b><p class="sans">The feature runs through an AI workflow into the real codebase. <mark class="todo">how, exactly?</mark></p></li>
-          <li class="card"><span class="ct">04</span><b class="vt">REVIEW</b><p class="sans">I check it in the browser, fix the details by hand and merge.</p></li>
-        </ol>
+      <section id="b-shift">
+        <div class="sh"><span class="sn">B.5</span><h2>Skipping Figma</h2><span class="rl"></span></div>
+        <div class="two">
+          <div class="sans prose">
+            <p>Once the system lived in code, Figma stopped being where the product was designed.</p>
+            <p>With <span class="ac">Moatless</span>, our own AI sandbox, I built UI, features and improvements directly in the platform: describe the change, see it running in a live preview of the real product, review it and merge. Design and build stopped being two steps with a handoff in between.</p>
+          </div>
+          <div class="card quote"><span class="ct">why it worked</span>“The design system is what made it safe. The agent builds from the same tokens and components I set up, so new UI already looks like Soap.”</div>
+        </div>
+        <div class="pipes">
+          <div class="pipe p-was"><span class="pl">2025 · design first</span><ol><li>CONCEPT</li><li>FIGMA</li><li>HANDOFF</li><li>BUILD</li><li>REVIEW</li></ol></div>
+          <div class="pipe p-now"><span class="pl">now · code first</span><ol><li>CONCEPT</li><li class="x">FIGMA</li><li class="x">HANDOFF</li><li class="hot">MOATLESS</li><li>REVIEW</li></ol></div>
+        </div>
+      </section>
+
+      <section id="b-moatless">
+        <div class="sh"><span class="sn">B.6</span><h2>Inside the sandbox</h2><span class="rl"></span></div>
+        <div class="moat">
+          <figure class="card shot2 sealed" style="margin:0">
+            <span class="ct">moatless_session.mp4</span>
+            <div class="seal"><span class="classified">NO SIGNAL</span><span class="dim">awaiting screen recording</span></div>
+            <figcaption><div class="vt">Prompt → preview → PR</div><p class="sans"><mark class="todo">20–60 s recording: one real change, from prompt to the UI updating in the preview</mark></p></figcaption>
+          </figure>
+          <div class="card moat-facts">
+            <span class="ct">what moatless is</span>
+            <p class="sans">Soap Labs’ own platform for running coding agents. Every task gets its own sandbox with a live preview of the product, and ends as a pull request.</p>
+            <div class="mnum"><b class="vt">3,000</b><span class="sans">pull requests opened from Moatless tasks across Soap Labs in November 2026</span></div>
+            <div class="mnum"><b class="vt"><mark class="todo">[0×]</mark></b><span class="sans"><mark class="todo">your own efficiency number, e.g. idea → shipped before vs now</mark></span></div>
+            <a class="sans src" href="https://github.com/aorwall/moatless" target="_blank" rel="noopener">github.com/aorwall/moatless ↗</a>
+          </div>
+        </div>
       </section>
 
       <!-- ===== verdict ===== -->
@@ -308,7 +358,7 @@ const toc: [string, string, boolean?][] = [
           <ul class="sans">
             <li><b>Design and code in one head lose fewer details.</b> The spacing tweak at 768px gets fixed the same afternoon it gets noticed.</li>
             <li><b>A brand is a system, not a mood board.</b> The pill, the tint and the serif are tokens and components, so the site and the platform stay one family.</li>
-            <li><b>AI is a teammate when the workflow is designed.</b> Moatless taught me to give AI the right context, not just a prompt.</li>
+            <li><b>A design system is what makes AI-built UI safe.</b> With the tokens and components in code, I could skip Figma and build straight in the product without it drifting off-brand.</li>
           </ul>
         </div>
         <a class="next" href="/work"><div class="dim" style="font-size:12px">case file closed</div><div class="vt">ALL WORK ▸</div></a>
@@ -457,7 +507,41 @@ const toc: [string, string, boolean?][] = [
     .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
     .flow li:nth-child(3)::before{display:none}
   }
+  /* B: foundation, then/now, workflow shift, moatless */
+  .found{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+  .wipe{position:relative;overflow:hidden;max-height:min(70vh,720px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line);background:#0b0b0c}
+  .wipe img{display:block;width:100%;height:auto;pointer-events:none}
+  .wipe .w-top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+  .w-h{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;border:0;padding:0;background:none;cursor:ew-resize;color:var(--bg)}
+  .w-h::before{content:'';position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--ac);box-shadow:0 0 10px var(--glow)}
+  .w-h span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 8px;background:var(--ac);font:700 12px 'JetBrains Mono',monospace;white-space:nowrap;text-shadow:none}
+  .w-h:focus-visible{outline:none}.w-h:focus-visible span{outline:2px solid var(--hi);outline-offset:2px}
+  .w-lab{position:absolute;top:12px;padding:2px 8px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.16em;text-shadow:none;pointer-events:none}
+  .w-lab.l{left:12px;background:#fff;color:#111}.w-lab.r{right:12px;background:#111;color:#eee;border:1px solid #444}
+  .icons{position:relative;height:460px;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+  .icons i{display:block;width:100%;aspect-ratio:1280/2904;background:var(--ac);-webkit-mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;filter:drop-shadow(0 0 3px var(--glow2))}
+  [data-motion=on] .icons i{animation:ic-scroll 90s linear infinite alternate}
+  @keyframes ic-scroll{to{transform:translateY(calc(-100% + 460px))}}
+  .pipes{display:grid;gap:14px;margin-top:24px}
+  .pipe{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px}
+  .pl{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+  .pipe ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px}
+  .pipe li{position:relative;padding:6px 12px;border:1px solid var(--line);font:400 22px/1 'VT323',monospace;letter-spacing:.06em;color:var(--dim)}
+  .pipe li+li::before{content:'▸';position:absolute;left:-17px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--dim)}
+  .pipe.p-now li{color:var(--tx);border-color:var(--ac)}
+  .pipe.p-now li.x{color:var(--dim);border-style:dashed;border-color:var(--line);text-decoration:line-through;opacity:.55}
+  .pipe.p-now li.hot{background:var(--ac);color:var(--bg);text-shadow:none;box-shadow:0 0 14px var(--glow2)}
+  .moat{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:22px;align-items:start}
+  .moat-facts{padding:22px 18px 16px;display:grid;gap:16px}
+  .moat-facts>p{font-size:15px;line-height:1.5}
+  .mnum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);padding-top:14px}
+  .mnum b{font-size:48px;line-height:.9;color:var(--ac);font-weight:400}
+  .mnum span{font-size:13px;color:var(--dim);line-height:1.45}
+  .src{font-size:13px;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:960px){.found,.moat{grid-template-columns:minmax(0,1fr)}.icons{height:300px}@keyframes ic-scroll{to{transform:translateY(calc(-100% + 300px))}}}
+
   @media (max-width:720px){
+    .pipe{grid-template-columns:minmax(0,1fr);gap:8px}.pipe li{font-size:18px;padding:5px 9px}.pipe ol{gap:6px 18px}
     .exh,.board{grid-template-columns:minmax(0,1fr)}
     .walk{grid-template-columns:minmax(0,1fr)}
     .v-desk{display:none}.v-mob{display:block}
@@ -496,6 +580,31 @@ const toc: [string, string, boolean?][] = [
       if (walkImg) { walkImg.src = b.dataset.src!; walkImg.height = +b.dataset.h!; }
       if (walkUrl) walkUrl.textContent = b.dataset.url!;
       walk?.scrollTo({ top: 0 });
+    });
+  });
+
+  // light ↔ dark wipe: drag anywhere on the image, or use the handle with arrow keys
+  document.querySelectorAll<HTMLElement>('.wipe').forEach((w) => {
+    const h = w.querySelector<HTMLButtonElement>('.w-h')!;
+    const set = (p: number) => { p = Math.max(0, Math.min(100, p)); w.style.setProperty('--p', p + '%'); h.setAttribute('aria-valuenow', String(Math.round(p))); };
+    const at = (x: number) => { const r = w.getBoundingClientRect(); set(((x - r.left) / r.width) * 100); };
+    let drag = false, sx = 0, sy = 0, decided = false;
+    w.addEventListener('pointerdown', (e) => { drag = true; decided = e.pointerType === 'mouse'; sx = e.clientX; sy = e.clientY; if (decided) { w.setPointerCapture(e.pointerId); at(e.clientX); } });
+    w.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      if (!decided) { // on touch, only take over once the swipe is clearly sideways
+        if (Math.abs(e.clientX - sx) < 6 && Math.abs(e.clientY - sy) < 6) return;
+        if (Math.abs(e.clientY - sy) > Math.abs(e.clientX - sx)) { drag = false; return; }
+        decided = true; w.setPointerCapture(e.pointerId);
+      }
+      at(e.clientX);
+    });
+    const end = () => { drag = false; };
+    w.addEventListener('pointerup', end); w.addEventListener('pointercancel', end);
+    h.addEventListener('keydown', (e) => {
+      const cur = parseFloat(w.style.getPropertyValue('--p')) || 50;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopPropagation(); set(cur + (e.key === 'ArrowLeft' ? -5 : 5)); }
+      else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); set(e.key === 'Home' ? 0 : 100); }
     });
   });
 
