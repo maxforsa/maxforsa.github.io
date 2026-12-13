@@ -41,7 +41,7 @@ export const works: Work[] = [
     slug: 'finwatch', n: '01', title: 'FinWatch', sub: 'AML investigation platform', role: 'UI/UX + frontend', year: '2026',
     tags: ['fintech', 'dense UI', 'react'], art: 'fin',
     lead: 'An investigation workspace that helps compliance teams find the one suspicious pattern in a million rows.',
-    tldr: { role: 'UI/UX design + frontend\nBahamApps AB', timeline: '[2025–26 · confirm]', tools: 'Figma · TypeScript · React\n[confirm stack]', outcome: '[One measurable result goes here]' },
+    tldr: { role: 'UI/UX design + frontend', timeline: '[2025–26 · confirm]', tools: 'Figma · TypeScript · React\n[confirm stack]', outcome: '[One measurable result goes here]' },
     problem: 'Investigators triage alerts across several tools. Every false lead costs minutes; every missed one costs attention from a regulator. The interface had to be fast enough for repetition and clear enough for the one case that matters. [Draft copy — replace with your real framing.]',
     quote: 'The best compliance UI is the one that makes the boring 99% disappear.',
     process: [
@@ -64,7 +64,7 @@ export const works: Work[] = [
   { slug: 'ankra', n: '02', title: 'ANKRA', sub: 'Learning & flashcard app', role: 'Product design', year: '2025', tags: ['mobile', 'learning', 'brand'], art: 'ankra',
     lead: '[One-sentence summary of ANKRA.]', tldr: { role: '[Role]', timeline: '[Timeline]', tools: '[Tools]', outcome: '[Outcome]' },
     problem: '[Describe the problem ANKRA solves.]', process: placeholderProcess, screens: placeholderScreens('ankra'), results: placeholderResults, draft: true },
-  { slug: 'rc-site', n: '03', title: 'RC Site', sub: 'rc.bahamapps.com hero + video', role: 'Design + frontend', year: '2026', tags: ['web', 'motion'], art: 'rc',
+  { slug: 'rc-site', n: '03', title: 'RC Site', sub: 'Website hero + video', role: 'Design + frontend', year: '2026', tags: ['web', 'motion'], art: 'rc',
     lead: '[One-sentence summary.]', tldr: { role: '[Role]', timeline: '[Timeline]', tools: '[Tools]', outcome: '[Outcome]' },
     problem: '[Describe the brief.]', process: placeholderProcess, screens: placeholderScreens('rc'), results: placeholderResults, draft: true },
   { slug: 'soaplabs', n: '04', title: 'Soaplabs', sub: 'soaplabs.com storefront', role: 'Design + frontend', year: '2025', tags: ['e-commerce', 'web'], art: 'soap',

@@ -142,7 +142,7 @@ async function run(raw: string) {
     case 'ls': case 'tree':
       return print(pre(`<span class="k">~/</span>\n├── work/\n${works.map((w, i) => `│   ${i === works.length - 1 ? '└' : '├'}── ${w.n}-${w.slug}`).join('\n')}\n├── about\n├── experience\n└── contact`));
     case 'whoami':
-      return print(pre(`${site.name} — ${site.role}\n${site.city} · ${site.company}`));
+      return print(pre(`${site.name} — ${site.role}\n${site.city}`));
     case 'clear': case 'cls': case 'exit': case 'q': return closeOut();
     case 'resume': case 'cv': print(pre('opening resume…')); return void window.open(site.resume, '_blank');
     case 'open': case 'cat': case 'view': {
@@ -304,7 +304,7 @@ document.addEventListener('keydown', (e) => {
   behind.forEach((n) => n.setAttribute('inert', ''));
 
   const lines = [
-    ['BAHAMAPPS(R) PORTFOLIO BIOS v2.6', 'ac'], ['(C) 2026 M. FORSLUND — ALL PIXELS RESERVED', 'dim'], ['', ''],
+    ['MAXOS(R) PORTFOLIO BIOS v2.6', 'ac'], ['(C) 2026 M. FORSLUND — ALL PIXELS RESERVED', 'dim'], ['', ''],
     ['CPU ........ 1 designer, 1 developer (same person)', ''], ['MEM ........ 640K ought to be enough', ''],
     ['> mounting /work ............ <span class="ok">ok</span>', ''], ['> calibrating phosphor ...... <span class="ok">' + settings.color + '</span>', ''],
     ['> loading personality ....... <span class="ok">ok (wit: 62%)</span>', ''], ['> starting login.sys …', ''],
