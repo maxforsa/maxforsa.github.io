@@ -57,7 +57,7 @@ const spec: [string, string][] = [
 const toc: [string, string, boolean?][] = [
   ['brief', '00 · brief'],
   ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'system'], ['a-git', 'git log'], ['a-spec', 'spec sheet'],
-  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-moatless', 'moatless'],
+  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'moatless'],
   ['verdict', '∎ verdict'],
 ];
 ---
@@ -302,10 +302,12 @@ const toc: [string, string, boolean?][] = [
             </button>
             <figcaption><div class="vt">Then · Figma, 2025</div><p class="sans">The first case management view, designed in Figma with the system’s components.</p></figcaption>
           </figure>
-          <figure class="card shot2 sealed" style="margin:0">
-            <span class="ct">case_management.live</span>
-            <div class="seal"><span class="classified">AWAITING CAPTURE</span><span class="dim">the same view, today</span></div>
-            <figcaption><div class="vt">Now · built in code</div><p class="sans"><mark class="todo">capture this view from the product today (demo data), and one line on what changed</mark></p></figcaption>
+          <figure class="card shot2" style="margin:0">
+            <span class="ct">cases.live</span>
+            <button type="button" class="zoom" data-zoom={`${M}/p-casemanagement.webp`} aria-label="Enlarge the case list as it looks in the product today">
+              <img src={`${M}/p-casemanagement.webp`} alt="The case list in the Soap platform today: tabs with live counts, filter chips and an Investigate action on every row" width="1600" height="811" loading="lazy" decoding="async" />
+            </button>
+            <figcaption><div class="vt">Now · built in code</div><p class="sans">Same job, grown up: tabs carry live counts, filters became removable chips, every row leads straight into an investigation, and the navigation grew from six sections to a full product.</p></figcaption>
           </figure>
         </div>
       </section>
@@ -325,8 +327,29 @@ const toc: [string, string, boolean?][] = [
         </div>
       </section>
 
+      <section id="b-built">
+        <div class="sh"><span class="sn">B.6</span><h2>Built without Figma</h2><span class="rl"></span></div>
+        <p class="sans prose">These screens never existed as Figma files. They were designed where they run: in the product, through Moatless, on top of the system. <mark class="todo">confirm, and add one line on a screen you’re proudest of</mark></p>
+        <div class="built">
+          {[
+            { n: 'alert', ct: 'alert_1029370.live', cap: 'Alert investigation', note: 'Transactions, money flow by country and an AI suggestion side by side, so an analyst can decide without leaving the alert.', w: true },
+            { n: 'dashboard', ct: 'dashboard.live', cap: 'Dashboard', note: 'Open cases, alerts and customers at a glance, and whether the team is keeping up with the backlog.' },
+            { n: 'customerprofile', ct: 'customer.live', cap: 'Customer profile', note: 'Risk, screening, KYC and reporting status up top; everything else about the customer one tab away.' },
+          ].map((s) => (
+            <figure class={`card shot2${s.w ? ' wide' : ''}`} style="margin:0">
+              <span class="ct">{s.ct}</span>
+              <button type="button" class="zoom" data-zoom={`${M}/p-${s.n}.webp`} aria-label={`Enlarge: ${s.cap}`}>
+                <img src={`${M}/p-${s.n}.webp`} alt={`Soap platform: ${s.cap.toLowerCase()}`} width="1600" height="810" loading="lazy" decoding="async" />
+              </button>
+              <figcaption><div class="vt">{s.cap}</div><p class="sans">{s.note}</p></figcaption>
+            </figure>
+          ))}
+        </div>
+        <p class="dim redact-note">Customer details and colleagues’ names are redacted.</p>
+      </section>
+
       <section id="b-moatless">
-        <div class="sh"><span class="sn">B.6</span><h2>Inside the sandbox</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.7</span><h2>Inside the sandbox</h2><span class="rl"></span></div>
         <div class="moat">
           <figure class="card shot2 sealed" style="margin:0">
             <span class="ct">moatless_session.mp4</span>
@@ -531,6 +554,10 @@ const toc: [string, string, boolean?][] = [
   .pipe.p-now li{color:var(--tx);border-color:var(--ac)}
   .pipe.p-now li.x{color:var(--dim);border-style:dashed;border-color:var(--line);text-decoration:line-through;opacity:.55}
   .pipe.p-now li.hot{background:var(--ac);color:var(--bg);text-shadow:none;box-shadow:0 0 14px var(--glow2)}
+  .built{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:22px}
+  .redact-note{font-size:12px;margin-top:10px}
+  #b-then .zoom img{aspect-ratio:16/10;object-fit:cover;object-position:top left}
+
   .moat{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px;margin-top:22px;align-items:start}
   .moat-facts{padding:22px 18px 16px;display:grid;gap:16px}
   .moat-facts>p{font-size:15px;line-height:1.5}
@@ -538,7 +565,7 @@ const toc: [string, string, boolean?][] = [
   .mnum b{font-size:48px;line-height:.9;color:var(--ac);font-weight:400}
   .mnum span{font-size:13px;color:var(--dim);line-height:1.45}
   .src{font-size:13px;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:960px){.found,.moat{grid-template-columns:minmax(0,1fr)}.icons{height:300px}@keyframes ic-scroll{to{transform:translateY(calc(-100% + 300px))}}}
+  @media (max-width:960px){.found,.moat,.built{grid-template-columns:minmax(0,1fr)}.icons{height:300px}@keyframes ic-scroll{to{transform:translateY(calc(-100% + 300px))}}}
 
   @media (max-width:720px){
     .pipe{grid-template-columns:minmax(0,1fr);gap:8px}.pipe li{font-size:18px;padding:5px 9px}.pipe ol{gap:6px 18px}
