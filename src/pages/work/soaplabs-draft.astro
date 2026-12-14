@@ -22,11 +22,11 @@ const pages = [
 ];
 
 const gallery = [
-  { src: 'kyc', name: 'solutions/kyc', cap: 'One template, seven products', note: 'Every solution page shares one layout; each product gets its own tint behind the pill.' },
+  { src: 'kyc', name: 'kyc', cap: 'One template, seven products', note: 'Every solution page shares one layout; each product gets its own tint behind the pill.' },
   { src: 'security', name: 'security', cap: 'Dark for the trust pages', note: 'Security and API pages invert the system: same tokens, a muted-text token added for dark.' },
   { src: 'company', name: 'company', cap: 'A carousel you can throw', note: 'Draggable people strip, spring physics tuned (overdamped) until it stopped feeling like a slider.' },
-  { src: 'changelog', name: 'resources/changelog', cap: 'Written in Markdown', note: 'Changelog and blog come from content collections, filterable by product.' },
-  { src: 'blog', name: 'resources/blog', cap: 'Filters wired to the grid', note: 'Reactive tag filtering for articles, white papers and people stories.' },
+  { src: 'changelog', name: 'changelog', cap: 'Written in Markdown', note: 'Changelog and blog come from content collections, filterable by product.' },
+  { src: 'blog', name: 'blog', cap: 'Filters wired to the grid', note: 'Reactive tag filtering for articles, white papers and people stories.' },
 ];
 
 const months: [string, number][] = [['MAR', 85], ['APR', 143], ['MAY', 8], ['JUN', 5], ['JUL', 0], ['AUG', 2], ['SEP', 0], ['OCT', 0], ['NOV', 6], ['DEC', 1]];
@@ -186,7 +186,7 @@ const toc: [string, string, boolean?][] = [
         <div class="sh"><span class="sn">A.3</span><h2>Evidence board</h2><span class="rl"></span></div>
         <div class="board">
           {gallery.map((g, i) => (
-            <figure class={`card shot2 ${i === 0 ? 'wide' : ''}`}>
+            <figure class="card shot2">
               <span class="ct">{g.name}</span>
               <button type="button" class="zoom" data-zoom={`${M}/${g.src}.webp`} aria-label={`Enlarge: ${g.cap}`}>
                 <img src={`${M}/${g.src}.webp`} alt={`soaplabs.com — ${g.cap}`} width="1600" height="1000" loading="lazy" decoding="async" />
@@ -477,15 +477,15 @@ const toc: [string, string, boolean?][] = [
   .walk-frame.on{outline:1px solid var(--ac);outline-offset:-1px}
 
   /* evidence board */
-  .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .shot2 .zoom{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in;border-bottom:1px solid var(--line)}
-  .shot2 img{display:block;width:100%;height:auto}
-  .shot2 figcaption{padding:10px 14px 14px;margin:0}
-  .shot2 .vt{font-size:26px;color:var(--ac);line-height:1.05}
-  .shot2 p{font-size:13px;color:var(--dim);margin-top:4px;line-height:1.45}
-  .shot2.wide{grid-column:1/-1}
-  .mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px;border-bottom:1px solid var(--line)}
-  .mrow .zoom{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .shot2 img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top center}
+  .shot2 figcaption{padding:8px 12px 12px;margin:0}
+  .shot2 .vt{font-size:21px;color:var(--ac);line-height:1.05}
+  .shot2 p{font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.45}
+    .mrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 10px 0;aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
+  .mrow .zoom img{aspect-ratio:auto}
+  .mrow .zoom{border:1px solid var(--line);border-bottom:0;overflow:hidden}
   .zoom:hover img{opacity:.92}
 
   /* system */
@@ -580,11 +580,12 @@ const toc: [string, string, boolean?][] = [
   .mnum b{font-size:48px;line-height:.9;color:var(--ac);font-weight:400}
   .mnum span{font-size:13px;color:var(--dim);line-height:1.45}
   .src{font-size:13px;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
+  @media (max-width:1100px) and (min-width:721px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:960px){.found,.moat,.built{grid-template-columns:minmax(0,1fr)}.icons{height:300px}@keyframes ic-scroll{to{transform:translateY(calc(-100% + 300px))}}}
 
   @media (max-width:720px){
     .pipe{grid-template-columns:minmax(0,1fr);gap:8px}.pipe li{font-size:18px;padding:5px 9px}.pipe ol{gap:6px 18px}
-    .exh,.board{grid-template-columns:minmax(0,1fr)}
+    .exh{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shot2 p{display:none}.shot2 .vt{font-size:17px}
     .walk{grid-template-columns:minmax(0,1fr)}
     .v-desk{display:none}.v-mob{display:block}
     .walk-phone{display:none}
