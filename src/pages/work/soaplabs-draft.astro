@@ -22,18 +22,26 @@ const pages = [
 ];
 
 const gallery = [
-  { src: 'kyc', name: 'kyc', cap: 'One template, seven products', note: 'Every solution page shares one layout; each product gets its own tint behind the pill.' },
-  { src: 'security', name: 'security', cap: 'Security, inverted', note: 'The security and API pages flip to dark. Same tokens, plus one new muted-text token so grey copy stays readable on black.' },
+  { src: 'kyc', name: 'kyc', cap: 'One template, seven products', note: 'All seven solution pages run on the same section stack; only the copy, imagery and number of feature rows change.' },
+  { src: 'security', name: 'security', cap: 'Security, inverted', note: 'Security and the changelog flip to dark. Same components, plus a muted-text token so grey copy stays readable on black.' },
   { src: 'company', name: 'company', cap: 'A carousel you can throw', note: 'Draggable people strip, spring physics tuned (overdamped) until it stopped feeling like a slider.' },
   { src: 'changelog', name: 'changelog', cap: 'Written in Markdown', note: 'Changelog and blog come from content collections, filterable by product.' },
   { src: 'blog', name: 'blog', cap: 'Filters wired to the grid', note: 'Reactive tag filtering for articles, white papers and people stories.' },
 ];
 
-const prims: [string, string][] = [['soap-black', '#14191E'], ['soap-white', '#FDFDFD'], ['soap-bold', '#A46EE8'], ['soap-purple', '#D7B9FA'], ['soap-light', '#EBE1FF'], ['soap-thin', '#F6F1FF'], ['granit', '#E4E4E4'], ['sandalwood', '#CDC6A2'], ['sage', '#C5C9A8'], ['musk', '#4D0A3E'], ['cta-hover', '#31373D'], ['soap-border', '#CECECE']];
-const sems: [string, string][] = [['background', 'soap-white'], ['background-inverted', 'soap-black'], ['background-brand', 'soap-purple'], ['text', 'soap-black'], ['text-brand', 'soap-purple'], ['interactive', 'soap-black'], ['interactive-hover', 'cta-hover'], ['interactive-soap', 'soap-light'], ['border', 'soap-border']];
-const grads: Record<string, string> = { purple: 'linear-gradient(180deg,#d7b9fa 0%,#a87ad4 100%)', green: 'linear-gradient(180deg,#b8edd0 0%,#4aad7a 100%)', amber: 'linear-gradient(180deg,#fae0a0 0%,#d4960a 100%)', rose: 'linear-gradient(180deg,#fab8c8 0%,#c44870 100%)', indigo: 'linear-gradient(180deg,#b8c4f8 0%,#4858c4 100%)' };
-const accents: [string, string][] = [['KYC', 'purple'], ['Transaction monitoring', 'purple'], ['PEP screening', 'rose'], ['Sanction screening', 'amber'], ['Customer risk rating', 'green'], ['Case management', 'indigo']];
-const types: [string, number, number][] = [['h1', 44, 72], ['h2', 24, 40], ['h3', 28, 36], ['h4', 20, 32], ['h5', 19, 25], ['h6', 16, 20], ['body-xl', 24, 24], ['body-lg', 18, 20], ['body', 16, 16]];
+// A.4 data: only what ships on soaplabs.com (checked against the live CSS + HTML, Dec 2026)
+const prims: [string, string][] = [['soap-black', '#14191E'], ['soap-black-90', '#1F262E'], ['soap-white', '#FDFDFD'], ['soap-purple', '#D7B9FA'], ['soap-light', '#EBE1FF'], ['soap-thin', '#F6F1FF'], ['soap-bold', '#A46EE8'], ['granit', '#E4E4E4'], ['granit-light', '#F2F2F2'], ['sandalwood-light', '#F1F0E9'], ['cta-hover', '#31373D'], ['soap-border', '#CECECE']];
+const sems: [string, string][] = [['background', 'soap-white'], ['background-inverted', 'soap-black'], ['text', 'soap-black'], ['text-inverted', 'soap-white'], ['interactive', 'soap-black'], ['interactive-hover', 'cta-hover'], ['interactive-text', 'soap-white'], ['border', 'soap-border'], ['border-strong', 'soap-black']];
+const types: [string, number, number][] = [['h1', 44, 72], ['h2', 24, 40], ['h3', 28, 36], ['h5', 19, 25], ['body-xl', 24, 24], ['body-lg', 18, 20], ['body', 16, 16], ['mono', 16, 16], ['mono-sm', 12, 12]];
+const sols: [string, string, string[], string[]][] = [
+  ['KYC', 'kyc', ['Know today', 'Prove yesterday'], ['Onboarding is the first review, not the last', 'Ask for what changed, not for everything', 'See who is behind the company', 'Who, what, when. Every time']],
+  ['Transaction monitoring', 'transaction-monitoring', ['More signal', 'Less noise'], ['Build rules without restrictions', 'Advanced testing/tuning means constant improvement', 'Supports real-time and post-event monitoring', 'Proactive scenario & threshold intelligence']],
+  ['Sanction screening', 'sanction-screening', ['Surgical precision', 'Sub-second speed'], ['Intelligent matching', 'Integrated case handling', 'Automated closing codes', 'Self-learning resolution engine']],
+  ['PEP screening', 'pep-screening', ['Precise matching', 'Full traceability'], ['Automated lifecycle monitoring', 'Unified role management', 'Comprehensive action logs']],
+  ['Customer risk rating', 'crr', ['Build freely', 'Verify instantly'], ['Verify before every release with model draft mode', 'Build without boundaries. Capture every nuance', 'One size doesn’t always fit all']],
+  ['Case management', 'case-management', ['Your workday just', 'got easier'], ['Keep track of your work with intelligence-led auditing', 'Configurable workflows that adapt to your process', 'Track everything, oversee anything', 'AI-automated regulatory reporting']],
+  ['Platform', 'platform', ['A new generation', 'AML platform'], ['The audit trail that runs itself', 'Created and quality assured by industry experts']],
+];
 
 const months: [string, number][] = [['MAR', 85], ['APR', 143], ['MAY', 8], ['JUN', 5], ['JUL', 0], ['AUG', 2], ['SEP', 0], ['OCT', 0], ['NOV', 6], ['DEC', 1]];
 const maxM = Math.max(...months.map((m) => m[1]));
@@ -224,21 +232,26 @@ const toc: [string, string, boolean?][] = [
             <ul class="sem" aria-label="Semantic tokens and the primitive they point to">
               {sems.map(([n, to]) => <li data-to={to} tabindex="0"><code>--{n}</code><span>→</span><code class="ac">{to}</code></li>)}
             </ul>
-            <figcaption>primitives above, semantic layer below · hover a token to trace it</figcaption>
+            <figcaption>primitives above, semantic layer below · hover a token to trace it · all in use on the live site</figcaption>
           </figure>
           <figure class="card tplc">
-            <span class="ct">solutions-block.astro</span>
+            <span class="ct">solution template</span>
             <div class="acc" role="group" aria-label="Solution page">
-              {accents.map(([name, a], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-a={a}>{name}</button>)}
+              {sols.map(([name, slug], i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-sol={slug}>{name}</button>)}
             </div>
-            <div class="tpl" data-tpl data-grads={JSON.stringify(grads)} style={`--g:${grads.purple}`}>
-              <span class="tpl-pill">Solutions</span>
-              <b class="tpl-h" data-tpl-h>{accents[0][0]}</b>
-              <span class="tpl-p">Same layout, same components. Only the accent changes.</span>
-              <span class="tpl-btn">Book an intro</span>
-            </div>
-            <code class="tpl-code">&lt;SolutionsBlock accent=<span class="ac" data-tpl-a>"purple"</span> /&gt;</code>
-            <figcaption>every solution page is one template · a new product is an accent and some copy</figcaption>
+            {sols.map(([, slug, hero, feats], i) => (
+              <div class="wf" data-wf={slug} hidden={i !== 0}>
+                <div class="wf-hero">{hero.map((l) => <span>{l}</span>)}</div>
+                <div class="wf-blk wf-media"><em>hero media</em></div>
+                <div class="wf-blk wf-intro"><em>intro</em><i></i><i></i></div>
+                <div class="wf-sp"><i></i><i></i><i></i><em>selling points</em></div>
+                {feats.map((f, j) => <div class={`wf-row ${j % 2 ? 'r' : ''}`}><b>{f}</b><i></i></div>)}
+                <div class="wf-badges"><span>GDPR</span><span>DORA</span><span>ISO-27001</span><span>AMLR</span></div>
+                <div class="wf-cta">Start fresh</div>
+              </div>
+            ))}
+            <code class="tpl-code">/solutions/<span class="ac" data-sol-slug>{sols[0][1]}</span> · <span data-sol-n>{sols[0][3].length}</span> feature rows</code>
+            <figcaption>seven pages, one section stack · only the copy, imagery and number of feature rows change</figcaption>
           </figure>
           <figure class="card typc">
             <span class="ct">type scale</span>
@@ -246,22 +259,22 @@ const toc: [string, string, boolean?][] = [
               <div class="ts-h"><span>token</span><span>mobile</span><span>desktop ≥1024</span></div>
               {types.map(([n, m, d]) => <div style={`--m:${m / 72};--d:${d / 72}`}><code>{n}</code><span><i class="tm"></i>{m}</span><span><i class="td"></i>{d}</span></div>)}
             </div>
-            <figcaption>display in PP Kyoto, body in Messina Sans · headings step up at 1024px</figcaption>
+            <figcaption>the steps the live site uses · display in PP Kyoto, body in Messina Sans · headings step up at 1024px</figcaption>
           </figure>
           <figure class="card btnc">
             <span class="ct">button.tsx</span>
             <div class="tk-btns">
-              <div class="bl"><span class="sb sb-primary">primary</span><span class="sb sb-white">white</span><span class="sb sb-soap">soap</span><span class="sb sb-granit">granit</span><span class="sb sb-outline">outline</span></div>
+              <div class="bl"><span class="sb sb-primary">primary</span><span class="sb sb-white">white</span><span class="sb sb-outline">outline</span></div>
               <div class="bd"><span class="sb sb-od">outline-dark</span><span class="sb sb-white">white</span></div>
             </div>
-            <figcaption>six variants, all wired to semantic tokens · documented in Storybook</figcaption>
+            <figcaption>the four variants on the live site, all wired to semantic tokens</figcaption>
           </figure>
         </div>
         <div class="nums">
-          <div class="card"><span class="ct">components</span><b class="vt">84</b><p class="sans">in the library</p></div>
-          <div class="card"><span class="ct">stories</span><b class="vt">39</b><p class="sans">in Storybook</p></div>
-          <div class="card"><span class="ct">routes</span><b class="vt">23</b><p class="sans">pages on the site</p></div>
-          <div class="card"><span class="ct">templates</span><b class="vt">1</b><p class="sans">for every solution page</p></div>
+          <div class="card"><span class="ct">pages</span><b class="vt">26</b><p class="sans">in the live sitemap</p></div>
+          <div class="card"><span class="ct">solutions</span><b class="vt">7</b><p class="sans">product pages</p></div>
+          <div class="card"><span class="ct">templates</span><b class="vt">1</b><p class="sans">behind all seven</p></div>
+          <div class="card"><span class="ct">colours</span><b class="vt">12</b><p class="sans">primitives in use</p></div>
         </div>
       </section>
 
@@ -431,7 +444,7 @@ const toc: [string, string, boolean?][] = [
           <span class="ct">findings</span>
           <ul class="sans">
             <li><b>Design and code in one head lose fewer details.</b> The spacing tweak at 768px gets fixed the same afternoon it gets noticed.</li>
-            <li><b>A brand is a system, not a mood board.</b> The pill, the tint and the serif are tokens and components, so the site and the platform stay one family.</li>
+            <li><b>A brand is a system, not a mood board.</b> The palette, the type scale and the buttons are tokens and components, so the site and the platform stay one family.</li>
             <li><b>A design system is what makes AI-built UI safe.</b> With the tokens and components in code, I could skip Figma and build straight in the product without it drifting off-brand.</li>
           </ul>
         </div>
@@ -658,11 +671,22 @@ const toc: [string, string, boolean?][] = [
   .acc{display:flex;flex-wrap:wrap;gap:6px}
   .acc button{font:inherit;font-size:11.5px;padding:4px 8px;border:1px solid var(--line);background:none;color:var(--dim);cursor:pointer}
   .acc button[aria-pressed=true]{border-color:var(--ac);color:var(--bg);background:var(--ac)}
-  .tpl{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:26px 24px 24px;background:var(--g);color:#14191E;min-height:220px;font-family:system-ui,sans-serif;transition:background .4s}
-  .tpl-pill{font-size:11px;padding:3px 10px;border-radius:99px;background:rgba(253,253,253,.7);color:#14191E}
-  .tpl-h{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.03em;line-height:1.05}
-  .tpl-p{font-size:13px;color:#48515a;max-width:32ch}
-  .tpl-btn{margin-top:auto;font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;background:#14191E;color:#fdfdfd}
+  .wf[hidden]{display:none}
+  .wf{display:flex;flex-direction:column;gap:6px;padding:16px;background:#fdfdfd;color:#14191E;font-family:system-ui,sans-serif}
+  .wf em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#72787d}
+  .wf-hero{display:flex;flex-direction:column;padding:6px 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em;line-height:1.02}
+  .wf-blk{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:6px 8px;background:#f2f2f2}
+  .wf-media{height:34px;background:#e4e4e4}
+  .wf-intro i{display:block;height:4px;width:70%;background:#cecece}.wf-intro i+i{width:45%}
+  .wf-sp{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:4px;align-items:center}
+  .wf-sp i{height:14px;background:#f2f2f2}.wf-sp em{padding-left:4px}
+  .wf-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;min-height:30px}
+  .wf-row b{font-weight:500;font-size:11.5px;line-height:1.25}
+  .wf-row i{height:30px;background:#ebe1ff}
+  .wf-row.r b{order:2}
+  .wf-badges{display:flex;gap:4px;flex-wrap:wrap;padding:2px 0}
+  .wf-badges span{font-family:'JetBrains Mono',monospace;font-size:9px;padding:2px 5px;border:1px solid #cecece;color:#48515a}
+  .wf-cta{padding:12px 10px 10px;font-family:Georgia,serif;font-size:15px;background:linear-gradient(180deg,rgba(255,255,255,0) 0%,#f1f0e9 60%)}
   .tpl-code{font-size:12.5px;color:var(--dim)}
   .ts{display:grid;gap:5px;font-size:12.5px}
   .ts>div{display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
@@ -678,8 +702,6 @@ const toc: [string, string, boolean?][] = [
   .sb-primary{background:#14191E;color:#fdfdfd}
   .sb-white{background:#fdfdfd;border-color:#cecece}
   .bd .sb-white{border-color:#fdfdfd}
-  .sb-soap{background:#ebe1ff}
-  .sb-granit{background:#e4e4e4}
   .sb-outline{border:1.5px solid #48515a}
   .sb-od{border:1.5px solid #48515a;color:#fdfdfd}
   @media (max-width:960px){.sys{grid-template-columns:minmax(0,1fr)}}
@@ -722,14 +744,13 @@ const toc: [string, string, boolean?][] = [
     li.addEventListener('pointerenter', on); li.addEventListener('focus', on);
     li.addEventListener('pointerleave', off); li.addEventListener('blur', off);
   });
-  // A.4: one template, swap the accent
-  const G: Record<string, string> = JSON.parse(document.querySelector<HTMLElement>('[data-grads]')!.dataset.grads!);
-  const tpl = document.querySelector<HTMLElement>('[data-tpl]');
+  // A.4: one template, seven pages
   document.querySelectorAll<HTMLButtonElement>('.acc button').forEach((b, _, all) => b.addEventListener('click', () => {
     all.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    tpl?.style.setProperty('--g', G[b.dataset.a!]);
-    document.querySelector('[data-tpl-h]')!.textContent = b.textContent;
-    document.querySelector('[data-tpl-a]')!.textContent = `"${b.dataset.a}"`;
+    let n = 0;
+    document.querySelectorAll<HTMLElement>('[data-wf]').forEach((w) => { w.hidden = w.dataset.wf !== b.dataset.sol; if (!w.hidden) n = w.querySelectorAll('.wf-row').length; });
+    document.querySelector('[data-sol-slug]')!.textContent = b.dataset.sol!;
+    document.querySelector('[data-sol-n]')!.textContent = String(n);
   }));
 
   // scroll frames: inert until clicked; release on Esc, click outside or mouse leaving
