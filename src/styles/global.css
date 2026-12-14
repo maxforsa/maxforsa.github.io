@@ -648,3 +648,6 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 .u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}
 /* cards that open with media get a title-bar band so the label never sits on the image */
 .card:has(> .ct + :is(button.zoom,img,video,picture,.ph,.wipe,.icons,.mrow,.walk-frame,.slot,.frame,.exh-media)){padding-top:22px}
+/* hovering an image: cut a hole in the CRT layers so the image shows clean */
+.screen.fx-hole :is(.scan,.grain,.vig,.glare){-webkit-mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) var(--hx) var(--hy)/var(--hw) var(--hh) no-repeat;-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0),linear-gradient(#000 0 0) var(--hx) var(--hy)/var(--hw) var(--hh) no-repeat;mask-composite:exclude}
+.screen.fx-hole :is(.roll,.cal,.car,.flick){visibility:hidden}

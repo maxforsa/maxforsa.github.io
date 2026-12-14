@@ -390,3 +390,29 @@ addEventListener('pageshow', (e) => { if (e.persisted && settings.sound === 'on'
 
 /* ---------- sound: hover ticks ---------- */
 $$('.chip, .pill, .chipbtn').forEach((el) => el.addEventListener('mouseenter', () => sfx.tick()));
+
+// hovering an image container: lift the CRT effects off that container only
+(() => {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const screen = document.querySelector<HTMLElement>('.screen');
+  const scroller = document.getElementById('scroller');
+  if (!screen || !scroller) return;
+  const SEL = '[data-clear],.zoom,.walk-frame,.wipe,.exh-media,figure video';
+  let cur: HTMLElement | null = null;
+  const place = () => {
+    if (!cur) return;
+    const s = screen.getBoundingClientRect(), r = cur.getBoundingClientRect();
+    screen.style.setProperty('--hx', `${r.left - s.left}px`); screen.style.setProperty('--hy', `${r.top - s.top}px`);
+    screen.style.setProperty('--hw', `${r.width}px`); screen.style.setProperty('--hh', `${r.height}px`);
+  };
+  const clear = () => { cur = null; screen.classList.remove('fx-hole'); };
+  scroller.addEventListener('pointerover', (e) => {
+    const el = (e.target as Element).closest<HTMLElement>(SEL);
+    if (el === cur) return;
+    if (!el) return clear();
+    cur = el; place(); screen.classList.add('fx-hole');
+  });
+  scroller.addEventListener('pointerleave', clear);
+  scroller.addEventListener('scroll', place, { passive: true });
+  addEventListener('resize', place);
+})();
