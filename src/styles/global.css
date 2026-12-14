@@ -646,3 +646,5 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 @media print{.fx,.cmd,.rig .badge,.led{display:none}}
 /* prompt user name: max until you log in as guest */
 .u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}
+/* cards that open with media get a title-bar band so the label never sits on the image */
+.card:has(> .ct + :is(button.zoom,img,video,picture,.ph,.wipe,.icons,.mrow,.walk-frame,.slot,.frame,.exh-media)){padding-top:22px}

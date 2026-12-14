@@ -643,7 +643,7 @@ const toc: [string, string, boolean?][] = [
 
   @media (max-width:720px){
     .pipe{grid-template-columns:minmax(0,1fr);gap:8px}.pipe li{font-size:18px;padding:5px 9px}.pipe ol{gap:6px 18px}
-    .exh{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shot2 p{display:none}.shot2 .vt{font-size:17px}
+    .exh{grid-template-columns:minmax(0,1fr)}.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 10px}.shot2 p{display:none}.shot2 .vt{font-size:17px}
     .walk{grid-template-columns:minmax(0,1fr)}
     .v-desk{display:none}.v-mob{display:block}
     .walk-phone{display:none}
@@ -706,6 +706,10 @@ const toc: [string, string, boolean?][] = [
   .sb-od{border:1.5px solid #48515a;color:#fdfdfd}
   @media (max-width:960px){.sys{grid-template-columns:minmax(0,1fr)}}
   @media (max-width:720px){.tk-sw{grid-template-columns:repeat(4,minmax(0,1fr))}.tk-sw i{aspect-ratio:2/1}.ts>div{grid-template-columns:54px minmax(0,1fr) minmax(0,1fr)}}
+  /* vertical rhythm: every block after the first in a section gets room to breathe */
+  section[id] > :not(.sh) + :not(script,style){margin-top:28px}
+  section[id] > .sh + *{margin-top:0}
+
 </style>
 
 <script>
