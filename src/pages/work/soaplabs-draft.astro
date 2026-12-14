@@ -133,28 +133,28 @@ const toc: [string, string, boolean?][] = [
 
       <section id="a-motion">
         <div class="sh"><span class="sn">A.1</span><h2>Motion first</h2><span class="rl"></span></div>
-        <p class="sans prose">The hero is the first five seconds of the brand. One animation, cut twice: 16:9 for desktop and 4:5 for phones, so the type never fights the frame. You’re seeing the cut made for your screen. <mark class="todo">who animated it, and in what?</mark></p>
+        <p class="sans prose">The hero is the first five seconds of the brand. The animation is <span class="ac">Calle Enström’s</span> work. I supported him in setting it all up. It’s one animation cut twice, 16:9 for desktop and 4:5 for phones, so the type never fights the frame. You’re seeing the cut made for your screen.</p>
         <div class="devices">
           <figure class="browser v-desk">
             <div class="bchrome"><i></i><i></i><i></i><span>soaplabs.com</span></div>
             <video muted loop playsinline preload="none" poster={`${M}/hero-16x9.webp`} data-auto aria-label="soaplabs.com desktop hero animation">
               <source src={`${M}/hero-16x9.webm`} type="video/webm" /><source src={`${M}/hero-16x9.mp4`} type="video/mp4" />
             </video>
-            <figcaption>desktop · 1600×900</figcaption>
+            <figcaption>desktop · 1600×900 · animation by Calle Enström</figcaption>
           </figure>
-          <figure class="phone v-mob">
-            <div class="notch"></div>
+          <figure class="browser mbox v-mob">
+            <div class="bchrome"><span>soaplabs.com · mobile</span></div>
             <video muted loop playsinline preload="none" poster={`${M}/hero-4x5.webp`} data-auto aria-label="soaplabs.com mobile hero animation">
               <source src={`${M}/hero-4x5.webm`} type="video/webm" /><source src={`${M}/hero-4x5.mp4`} type="video/mp4" />
             </video>
-            <figcaption>mobile · 1080×1350</figcaption>
+            <figcaption>mobile · 1080×1350 · animation by Calle Enström</figcaption>
           </figure>
         </div>
       </section>
 
       <section id="a-walk">
         <div class="sh"><span class="sn">A.2</span><h2>Walk the site</h2><span class="rl"></span></div>
-        <p class="sans prose">Full-page captures of the live site. <span class="ac">Scroll inside the frames.</span></p>
+        <p class="sans prose">Full-page captures of the live site. <span class="ac">Click a frame to scroll inside it.</span></p>
         <div class="walk">
           <div class="walk-desk">
             <div class="filters walk-tabs" role="tablist" aria-label="Page">
@@ -162,15 +162,21 @@ const toc: [string, string, boolean?][] = [
             </div>
             <div class="browser">
               <div class="bchrome"><i></i><i></i><i></i><span data-walk-url>{pages[0].url}</span></div>
-              <div class="walk-scroll" data-walk tabindex="0" aria-label="Scrollable page capture">
-                <img src={pages[0].src} alt="Full-page capture of soaplabs.com" width="1200" height={pages[0].h} loading="lazy" decoding="async" />
+              <div class="walk-frame">
+                <div class="walk-scroll" data-walk tabindex="-1" aria-label="Scrollable page capture">
+                  <img src={pages[0].src} alt="Full-page capture of soaplabs.com" width="1200" height={pages[0].h} loading="lazy" decoding="async" />
+                </div>
+                <button type="button" class="walk-go"><span>▸ click to scroll</span></button>
               </div>
             </div>
           </div>
-          <div class="phone walk-phone">
-            <div class="notch"></div>
-            <div class="walk-scroll" tabindex="0" aria-label="Scrollable mobile page capture">
-              <img src={`${M}/m-home-full.webp`} alt="Full-page capture of soaplabs.com on a phone" width="600" height="12560" loading="lazy" decoding="async" />
+          <div class="browser mbox walk-phone">
+            <div class="bchrome"><span>mobile</span></div>
+            <div class="walk-frame">
+              <div class="walk-scroll" tabindex="-1" aria-label="Scrollable mobile page capture">
+                <img src={`${M}/m-home-full.webp`} alt="Full-page capture of soaplabs.com on a phone" width="600" height="12560" loading="lazy" decoding="async" />
+              </div>
+              <button type="button" class="walk-go"><span>▸ click to scroll</span></button>
             </div>
           </div>
         </div>
@@ -449,17 +455,23 @@ const toc: [string, string, boolean?][] = [
   .bchrome span{margin-left:10px;padding:2px 10px;border:1px solid var(--line);flex:1;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .browser video{display:block;width:100%;aspect-ratio:16/9;background:#f4f3f1}
   .browser figcaption{padding:0 10px 8px}
-  .phone{position:relative;border:2px solid var(--line);border-radius:30px;padding:12px 8px;background:var(--panel)}
-  .phone .notch{width:70px;height:6px;border-radius:3px;background:var(--line);margin:0 auto 10px}
-  .phone video{display:block;width:100%;aspect-ratio:4/5;border-radius:6px;background:#f4f3f1}
-  .phone figcaption{text-align:center}
+  .mbox .bchrome span{margin-left:0;max-width:none}
+  .mbox video{aspect-ratio:4/5}
 
   /* walk */
   .walk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,250px);gap:28px;align-items:end;margin-top:18px}
   .walk-tabs{margin-bottom:12px}
   .walk-scroll{height:min(560px,62vh);overflow-y:auto;overscroll-behavior:contain;background:#fff;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
   .walk-scroll img{display:block;width:100%;height:auto}
-  .walk-phone .walk-scroll{border-radius:14px;height:min(500px,56vh)}
+  .walk-phone .walk-scroll{height:min(500px,56vh)}
+  /* scroll only after a click, so the page scroll never gets trapped */
+  .walk-frame{position:relative}
+  .walk-frame:not(.on) .walk-scroll{overflow:hidden}
+  .walk-go{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 0 18px;border:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.45));cursor:pointer;font:inherit}
+  .walk-go span{padding:6px 12px;border:1px solid var(--ac);background:var(--bg);color:var(--ac);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .walk-go:hover span,.walk-go:focus-visible span{background:var(--ac);color:var(--bg)}
+  .walk-frame.on .walk-go{display:none}
+  .walk-frame.on{outline:1px solid var(--ac);outline-offset:-1px}
 
   /* evidence board */
   .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
@@ -572,7 +584,6 @@ const toc: [string, string, boolean?][] = [
     .exh,.board{grid-template-columns:minmax(0,1fr)}
     .walk{grid-template-columns:minmax(0,1fr)}
     .v-desk{display:none}.v-mob{display:block}
-    .phone{max-width:280px;margin:0 auto}
     .walk-phone{display:none}
     .verdict{grid-template-columns:minmax(0,1fr)}
     .flow{grid-template-columns:minmax(0,1fr)}.flow li::before{display:none}
@@ -609,6 +620,17 @@ const toc: [string, string, boolean?][] = [
       walk?.scrollTo({ top: 0 });
     });
   });
+
+  // scroll frames: inert until clicked; release on Esc, click outside or mouse leaving
+  const frames = Array.from(document.querySelectorAll<HTMLElement>('.walk-frame'));
+  const release = (f: HTMLElement) => f.classList.remove('on');
+  frames.forEach((f) => {
+    const s = f.querySelector<HTMLElement>('.walk-scroll')!;
+    f.querySelector('.walk-go')!.addEventListener('click', () => { frames.forEach(release); f.classList.add('on'); s.focus({ preventScroll: true }); });
+    f.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') release(f); });
+    s.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); release(f); f.querySelector<HTMLElement>('.walk-go')!.focus(); } });
+  });
+  document.addEventListener('pointerdown', (e) => frames.forEach((f) => { if (!f.contains(e.target as Node)) release(f); }));
 
   // light ↔ dark wipe: drag anywhere on the image, or use the handle with arrow keys
   document.querySelectorAll<HTMLElement>('.wipe').forEach((w) => {
