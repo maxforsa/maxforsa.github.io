@@ -43,6 +43,14 @@ const sols: [string, string, string[], string[]][] = [
   ['Platform', 'platform', ['A new generation', 'AML platform'], ['The audit trail that runs itself', 'Created and quality assured by industry experts']],
 ];
 
+const loop: [string, string, string, string][] = [
+  ['TASK', 'Start in a project, tied to a repo', 'Every change starts as a task. The task belongs to a project and points at a repo, so the agent works inside the real codebase, on top of the real design system, from the first prompt.', 'screenshot: starting a task'],
+  ['BUILD', 'Frontend, backend or artifacts', 'One task can touch anything: UI, API, data model, or produce an artifact like a spec or a prototype. Each task runs in its own sandbox with a live preview of the product, so I review the change running, not a diff.', 'recording: prompt → live preview'],
+  ['SKILLS', 'Call in specialists', 'Tasks can pull in skills. The stress-test skill hunts for gaps and edge cases we would otherwise miss: empty states, odd data, permissions, the user who does it in the wrong order.', 'screenshot: a skill run'],
+  ['TOGETHER', 'Share the task', 'A task is not private. I can share it and work on it together with developers and the rest of the team, in the same thread and the same preview.', 'screenshot: a shared task'],
+  ['SHIP', 'PR + Linear, in one go', 'When it is ready, Moatless opens the pull request and creates a Linear issue, or updates the existing one. Nothing ships undocumented, and the backlog stays true.', 'screenshot: PR + Linear issue'],
+];
+
 const months: [string, number][] = [['MAR', 85], ['APR', 143], ['MAY', 8], ['JUN', 5], ['JUL', 0], ['AUG', 2], ['SEP', 0], ['OCT', 0], ['NOV', 6], ['DEC', 1]];
 const maxM = Math.max(...months.map((m) => m[1]));
 
@@ -71,7 +79,7 @@ const spec: [string, string][] = [
 const toc: [string, string, boolean?][] = [
   ['brief', '00 · brief'],
   ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'design system'], ['a-git', 'git log'], ['a-spec', 'spec sheet'],
-  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'moatless'],
+  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'how a task runs'],
   ['verdict', '∎ verdict'],
 ];
 ---
@@ -413,21 +421,30 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-moatless">
-        <div class="sh"><span class="sn">B.7</span><h2>Inside the sandbox</h2><span class="rl"></span></div>
-        <div class="moat">
-          <figure class="card shot2 sealed" style="margin:0">
-            <span class="ct">moatless_session.mp4</span>
-            <div class="seal"><span class="classified">NO SIGNAL</span><span class="dim">awaiting screen recording</span></div>
-            <figcaption><div class="vt">Prompt → preview → PR</div><p class="sans"><mark class="todo">20–60 s recording: one real change, from prompt to the UI updating in the preview</mark></p></figcaption>
-          </figure>
-          <div class="card moat-facts">
-            <span class="ct">what moatless is</span>
-            <p class="sans">Soap Labs’ own platform for running coding agents. Every task gets its own sandbox with a live preview of the product, and ends as a pull request.</p>
-            <div class="mnum"><b class="vt">3,000</b><span class="sans">pull requests opened from Moatless tasks across Soap Labs in November 2026</span></div>
-            <div class="mnum"><b class="vt"><mark class="todo">[0×]</mark></b><span class="sans"><mark class="todo">your own efficiency number, e.g. idea → shipped before vs now</mark></span></div>
-            <a class="sans src" href="https://github.com/aorwall/moatless" target="_blank" rel="noopener">github.com/aorwall/moatless ↗</a>
+        <div class="sh"><span class="sn">B.7</span><h2>How a task runs</h2><span class="rl"></span></div>
+        <p class="sans prose">Every one of my <span class="ac">~1,500 contributions</span> started the same way: as a task in Moatless. Some are a one-line fix, some are a whole feature across frontend and backend. The loop is always the same.</p>
+        <div class="loop">
+          <ol class="lp-steps" role="tablist" aria-label="Moatless task, step by step">
+            {loop.map(([k, t], i) => (
+              <li><button type="button" role="tab" id={`lp-t${i}`} aria-controls={`lp-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="lp-n">0{i + 1}</span><span class="lp-k">{k}</span><span class="lp-t sans">{t}</span></button></li>
+            ))}
+          </ol>
+          <div class="card lp-mon">
+            <span class="ct">moatless · task</span>
+            {loop.map(([k, , d, need], i) => (
+              <div class="lp-p" role="tabpanel" id={`lp-p${i}`} aria-labelledby={`lp-t${i}`} hidden={i !== 0}>
+                <div class="seal lp-seal"><span class="classified">NO SIGNAL</span><span class="dim">awaiting {need}</span></div>
+                <p class="sans">{d}</p>
+              </div>
+            ))}
           </div>
         </div>
+        <div class="nums moat-nums">
+          <div class="card"><span class="ct">contributions</span><b class="vt">1.5k</b><p class="sans">on my GitHub, every one started as a Moatless task</p></div>
+          <div class="card"><span class="ct">figma frames</span><b class="vt">0</b><p class="sans">needed for the screens in B.6</p></div>
+          <div class="card"><span class="ct">untracked work</span><b class="vt">0</b><p class="sans">every PR lands with its Linear issue created or updated</p></div>
+        </div>
+        <p class="dim moat-src sans">Moatless is Soap Labs’ own platform for running coding agents. Across the company, 3,000 pull requests were opened from Moatless tasks in November 2026 alone. <a class="src" href="https://github.com/aorwall/moatless" target="_blank" rel="noopener">github.com/aorwall/moatless ↗</a></p>
       </section>
 
       <!-- ===== verdict ===== -->
@@ -710,6 +727,24 @@ const toc: [string, string, boolean?][] = [
   section[id] > :not(.sh) + :not(script,style){margin-top:28px}
   section[id] > .sh + *{margin-top:0}
 
+  /* B.7 loop */
+  .loop{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start}
+  .lp-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:none}
+  .lp-steps li{position:relative}
+  .lp-steps li+li::before{content:'';position:absolute;left:21px;top:-8px;height:8px;border-left:1px dashed var(--line)}
+  .lp-steps button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;text-align:left;padding:10px 12px 10px 0;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+  .lp-n{grid-row:1/3;align-self:center;justify-self:center;font-size:13px;color:var(--dim)}
+  .lp-k{font-family:'VT323',monospace;font-size:24px;line-height:1;color:var(--ac);letter-spacing:.04em}
+  .lp-t{font-size:13px;color:var(--dim);margin-top:3px}
+  .lp-steps button:hover{border-color:var(--ac)}
+  .lp-steps button[aria-selected=true]{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--panel))}
+  .lp-steps button[aria-selected=true] .lp-n{color:var(--ac)}
+  .lp-mon .lp-p>p{padding:14px 16px 16px;font-size:15px;line-height:1.55}
+  .lp-seal{aspect-ratio:16/10}
+  .moat-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .moat-src{font-size:13px;line-height:1.5;max-width:70ch}
+  @media (max-width:960px){.loop{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.lp-steps li+li::before{display:none}.lp-steps button{grid-template-columns:1fr;padding:8px 6px;text-align:center}.lp-n{grid-row:auto}.lp-t{display:none}.lp-k{font-size:18px}}
+  @media (max-width:720px){.moat-nums{grid-template-columns:minmax(0,1fr)}.lp-k{font-size:15px}}
 </style>
 
 <script>
@@ -756,6 +791,18 @@ const toc: [string, string, boolean?][] = [
     document.querySelector('[data-sol-slug]')!.textContent = b.dataset.sol!;
     document.querySelector('[data-sol-n]')!.textContent = String(n);
   }));
+
+
+  // B.7: task loop tabs (click, or arrow keys)
+  const lpTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.lp-steps button'));
+  const lpSel = (i: number, focus = false) => lpTabs.forEach((t, j) => {
+    const on = i === j; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on; if (on && focus) t.focus();
+  });
+  lpTabs.forEach((t, i) => {
+    t.addEventListener('click', () => lpSel(i));
+    t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); e.stopPropagation(); lpSel((i + d + lpTabs.length) % lpTabs.length, true); } });
+  });
 
   // scroll frames: inert until clicked; release on Esc, click outside or mouse leaving
   const frames = Array.from(document.querySelectorAll<HTMLElement>('.walk-frame'));
