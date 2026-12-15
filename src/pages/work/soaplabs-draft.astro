@@ -541,7 +541,6 @@ const toc: [string, string, boolean?][] = [
   .walk{--wh:clamp(420px,calc(100vh - 350px),1100px)}
   .walk-scroll{height:var(--wh);overflow-y:auto;overscroll-behavior:contain;background:#fff;scrollbar-width:thin;scrollbar-color:var(--ac) transparent}
   .walk-scroll img{display:block;width:100%;height:auto}
-  .walk-phone .walk-scroll{height:calc(var(--wh) - 52px)}
   @media (min-width:1500px){.walk{grid-template-columns:minmax(0,1fr) minmax(0,320px)}}
   @media (max-width:720px){.walk{--wh:min(560px,62vh)}}
   /* scroll only after a click, so the page scroll never gets trapped */
