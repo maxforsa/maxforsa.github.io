@@ -344,22 +344,22 @@ const toc: [string, string, boolean?][] = [
 
       <section id="b-foundation">
         <div class="sh"><span class="sn">B.3</span><h2>The foundation</h2><span class="rl"></span></div>
-        <p class="sans prose">Before there was a product, there was a system. I built the foundation in Figma: a theme with colour, type and spacing tokens in light and dark, an icon set, and the core components every screen would be made of. <mark class="todo">anything specific you’re proud of in the system?</mark></p>
+        <p class="sans prose">Before there was a product, there was a system. Instead of starting from a blank page, I started from <span class="ac">shadcn/ui</span> and <span class="ac">Lucide</span> icons: a solid, proven base the developers already knew. Then I made it ours in Figma, with Soap’s own colour, type and spacing tokens in light and dark, and modified and extended the components until they fit what an AML platform actually needs. <mark class="todo">an example of a component you had to change or add?</mark></p>
         <div class="found">
           <figure class="card shot2 wide" style="margin:0">
-            <span class="ct">theme_preview.fig</span>
+            <span class="ct">theme_preview.fig · shadcn base</span>
             <div class="wipe" style="--p:50%">
               <img src={`${M}/ds-dark.webp`} alt="Design system components in the dark theme" width="1600" height="1836" loading="lazy" decoding="async" />
               <img class="w-top" src={`${M}/ds-light.webp`} alt="The same components in the light theme" width="1600" height="1836" loading="lazy" decoding="async" />
               <span class="w-lab l" aria-hidden="true">LIGHT</span><span class="w-lab r" aria-hidden="true">DARK</span>
               <button type="button" class="w-h" role="slider" aria-label="Compare light and dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">◂ ▸</span></button>
             </div>
-            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. The same components, the same tokens: light and dark are one system with two sets of values.</p></figcaption>
+            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. shadcn components, re-themed with Soap’s tokens: light and dark are one system with two sets of values.</p></figcaption>
           </figure>
           <figure class="card shot2 icons-card" style="margin:0">
-            <span class="ct">icon_set.png</span>
-            <div class="icons" role="img" aria-label="The platform’s icon set: hundreds of line icons in a grid"><i></i></div>
-            <figcaption><div class="vt">The icon set</div><p class="sans">One stroke, one grid, one size. <mark class="todo">custom, or a library you curated and extended? how many?</mark></p></figcaption>
+            <span class="ct">icons · lucide</span>
+            <div class="icons" role="img" aria-label="The platform’s icon set, based on Lucide: hundreds of line icons in a grid"><i></i></div>
+            <figcaption><div class="vt">The icon set</div><p class="sans">Lucide as the base: one stroke, one grid, one size, so every icon in the product speaks the same language.</p></figcaption>
           </figure>
         </div>
       </section>
