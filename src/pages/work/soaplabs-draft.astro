@@ -43,11 +43,11 @@ const sols: [string, string, string[], string[]][] = [
   ['Platform', 'platform', ['A new generation', 'AML platform'], ['The audit trail that runs itself', 'Created and quality assured by industry experts']],
 ];
 
-const loop: [string, string, string, string][] = [
+const loop: [string, string, string, string, string?][] = [
   ['TASK', 'Start in a project, tied to a repo', 'Every change starts as a task, from a ticket or a design change. The task belongs to a project and points at a repo, so the work happens inside the real codebase, on top of the real design system, from the first prompt.', 'screenshot: starting a task'],
   ['SPEC', 'Behaviour written down first', 'Every feature is described as plain-language scenarios: given a customer with a sanctions hit, when an analyst opens the case, then they see… The scenarios are the contract between product, design, engineering and the agents, so edge cases, empty states and wording get decided up front.', 'a spec next to the screen it describes'],
   ['BUILD', 'The agent does the legwork', 'The agent works in its own sandbox and can touch UI, API or data model. It can pull in skills too: the stress-test skill hunts for the gaps we would otherwise miss, like empty states, odd data, permissions and the user who does it in the wrong order.', 'recording: prompt → change'],
-  ['PREVIEW', 'Click through the real thing', 'Every task spins up a throwaway preview environment with real data, so I review the change running, not a diff. Tasks can be shared, and developers and the rest of the team work in the same thread and the same preview.', 'screenshot: a preview environment'],
+  ['PREVIEW', 'Click through the real thing', 'Every task spins up a throwaway preview environment with real data, so I review the change running, not a diff. Tasks can be shared, and developers and the rest of the team work in the same thread and the same preview.', 'screenshot: a preview environment', 'moat-preview.webp'],
   ['CHECK', 'Design intent, tested', 'Each scenario is backed by an end-to-end test, and key screens are screenshot baselines. If spacing drifts, a panel is renamed or a state goes missing, the build fails until someone has looked at it. Visual quality is protected on every change, not polished at the end.', 'before / after: a baseline catching a regression'],
   ['SHIP', 'A human approves the merge', 'I review the result like a junior colleague’s work: against the intent, with push-back and another round when needed. When it’s right, Moatless opens the pull request and creates or updates the Linear issue, and a person approves the merge.', 'screenshot: PR + Linear issue'],
 ];
@@ -477,9 +477,11 @@ const toc: [string, string, boolean?][] = [
           </ol>
           <div class="card lp-mon">
             <span class="ct">moatless · task</span>
-            {loop.map(([k, , d, need], i) => (
+            {loop.map(([k, , d, need, media], i) => (
               <div class="lp-p" role="tabpanel" id={`lp-p${i}`} aria-labelledby={`lp-t${i}`} hidden={i !== 0}>
-                <div class="seal lp-seal"><span class="classified">NO SIGNAL</span><span class="dim">awaiting {need}</span></div>
+                {media
+                  ? <button type="button" class="zoom lp-shot" data-zoom={`${M}/${media}`} aria-label="Enlarge the Moatless screenshot"><img src={`${M}/${media}`} alt="Moatless: a task thread with the merged pull request on the left, and the live preview environment of the platform on the right, showing the export dialog the task changed" width="1512" height="769" loading="lazy" decoding="async" /></button>
+                  : <div class="seal lp-seal"><span class="classified">NO SIGNAL</span><span class="dim">awaiting {need}</span></div>}
                 <p class="sans">{d}</p>
               </div>
             ))}
@@ -841,6 +843,9 @@ const toc: [string, string, boolean?][] = [
   .lp-steps button[aria-selected=true] .lp-n{color:var(--ac)}
   .lp-mon .lp-p>p{padding:14px 16px 16px;font-size:15px;line-height:1.55}
   .lp-seal{aspect-ratio:16/10}
+  .lp-shot{display:block;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:zoom-in}
+  .lp-shot img{display:block;width:100%;height:auto;aspect-ratio:auto}
+  .lp-mon:has(.lp-p:not([hidden]) .lp-shot){padding-top:22px}
   .moat-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lp-retro{margin-top:6px;padding:12px 14px;border:1px dashed var(--line)}
   .lp-steps .lp-retro::before{display:none}
