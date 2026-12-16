@@ -103,7 +103,7 @@ const toc: [string, string, boolean?][] = [
   <div class="case cs" data-calm>
     <nav class="toc card" aria-label="On this page">
       <span class="ct">case index</span>
-      {toc.map(([id, l, g]) => <a href={`#${id}`} class={g ? 'grp' : undefined}>{l}</a>)}
+      <div class="toc-l">{toc.map(([id, l, g]) => <a href={`#${id}`} class={g ? 'grp' : undefined}>{l}</a>)}</div>
     </nav>
 
     <article>
@@ -527,6 +527,8 @@ const toc: [string, string, boolean?][] = [
 </Base>
 
 <style>
+  .toc-l{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ac) transparent;padding-top:4px}
+  .toc-l.more-up{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
   .cs .toc a.grp{color:var(--ac);margin-top:10px;font-weight:700}
   .cs .toc a.grp.on,.cs .toc a.grp:hover{color:var(--bg)}
   .cs .toc a:not(.grp){padding-left:24px;font-size:13px}
@@ -959,10 +961,23 @@ const toc: [string, string, boolean?][] = [
   // highlight current section in the case index
   const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc a'));
   const secs = links.map((a) => document.querySelector(a.getAttribute('href')!) as HTMLElement).filter(Boolean);
+  const toc = document.querySelector<HTMLElement>('.toc-l');
+  // the index is sticky inside the scroller: cap it to the visible height so a long index scrolls on its own
+  const fitToc = () => { if (toc) toc.style.maxHeight = `${scroller.clientHeight - 82}px`; };
+  let last = -1;
   const upd = () => {
     let cur = 0;
     secs.forEach((s, i) => { if (s.offsetTop - scroller.scrollTop < 160) cur = i; });
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
+    // keep the active entry in view inside the index (without moving the page)
+    if (toc && cur !== last && toc.scrollHeight > toc.clientHeight) {
+      const a = links[cur], top = a.offsetTop, pad = 24;
+      if (top < toc.scrollTop + pad) toc.scrollTop = top - pad;
+      else if (top + a.offsetHeight > toc.scrollTop + toc.clientHeight - pad) toc.scrollTop = top + a.offsetHeight - toc.clientHeight + pad;
+    }
+    last = cur;
   };
-  scroller.addEventListener('scroll', upd, { passive: true }); upd();
+  scroller.addEventListener('scroll', upd, { passive: true });
+  toc?.addEventListener('scroll', () => toc.classList.toggle('more-up', toc.scrollTop > 2), { passive: true });
+  addEventListener('resize', fitToc); fitToc(); upd();
 </script>
