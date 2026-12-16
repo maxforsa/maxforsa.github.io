@@ -360,14 +360,14 @@ const toc: [string, string, boolean?][] = [
         <p class="sans prose">Before there was a product, there was a system. Instead of starting from a blank page, I started from <span class="ac">shadcn/ui</span> and <span class="ac">Lucide</span> icons: a solid, proven base the developers already knew. Then I made it ours in Figma, with Soap Labs’ own colour, type and spacing tokens in light and dark, and modified and extended the components until they fit what an AML platform actually needs: named type roles instead of ad-hoc sizes, a quiet neutral palette, and the components shadcn doesn’t ship, like risk classes, case and alert states, and tabs that carry live counts.</p>
         <div class="found">
           <figure class="card shot2 wide" style="margin:0">
-            <span class="ct">theme_preview.fig · shadcn base</span>
+            <span class="ct">dashboard · light / dark</span>
             <div class="wipe" style="--p:50%">
-              <img src={`${M}/ds-dark.webp`} alt="Design system components in the dark theme" width="1600" height="1836" loading="lazy" decoding="async" />
-              <img class="w-top" src={`${M}/ds-light.webp`} alt="The same components in the light theme" width="1600" height="1836" loading="lazy" decoding="async" />
+              <img src={`${M}/dash-dark.webp`} alt="The Soap Labs platform dashboard in the dark theme: open cases, open alerts, customers and a backlog trend chart" width="1600" height="812" loading="lazy" decoding="async" />
+              <img class="w-top" src={`${M}/dash-light.webp`} alt="The same dashboard in the light theme" width="1600" height="812" loading="lazy" decoding="async" />
               <span class="w-lab l" aria-hidden="true">LIGHT</span><span class="w-lab r" aria-hidden="true">DARK</span>
               <button type="button" class="w-h" role="slider" aria-label="Compare light and dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">◂ ▸</span></button>
             </div>
-            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. shadcn components, re-themed with Soap Labs’ tokens: light and dark are one system with two sets of values.</p></figcaption>
+            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. The same dashboard in both modes: one set of tokens with two sets of values, so every component works in light and dark without extra work.</p></figcaption>
           </figure>
           <figure class="card shot2 icons-card" style="margin:0">
             <span class="ct">icons · lucide</span>
@@ -666,7 +666,7 @@ const toc: [string, string, boolean?][] = [
   /* B: foundation, then/now, workflow shift, moatless */
   .found{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
   .wipe{position:relative;overflow:hidden;max-height:min(70vh,720px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line);background:#0b0b0c}
-  .wipe img{display:block;width:100%;height:auto;pointer-events:none}
+  .wipe img{display:block;width:100%;height:auto;aspect-ratio:auto;pointer-events:none}
   .wipe .w-top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
   .w-h{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;border:0;padding:0;background:none;cursor:ew-resize;color:var(--bg)}
   .w-h::before{content:'';position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--ac);box-shadow:0 0 10px var(--glow)}
