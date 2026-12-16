@@ -1,5 +1,5 @@
 /* ===== tokens: colour × mode (set on <html data-color data-mode>) ===== */
-:root{--rgb:61,255,138;--bg:#030b06;--panel:#06120a;--ac:#3dff8a;--tx:#cdf5d6;--dim:#6fa683;--hi:#ffb454;--pad:clamp(18px,4.4vw,62px)}
+:root{--rgb:61,255,138;--bg:#030b06;--panel:#06120a;--ac:#3dff8a;--tx:#cdf5d6;--dim:#6fa683;--hi:#ffb454;--pad:max(clamp(18px,4.4vw,62px),calc((100vw - 1640px) / 2))}
 [data-color=green][data-mode=dark]{--rgb:61,255,138;--bg:#030b06;--panel:#06120a;--ac:#3dff8a;--tx:#cdf5d6;--dim:#6fa683;--hi:#ffb454}
 [data-color=green][data-mode=light]{--rgb:11,107,52;--bg:#e6eee3;--panel:#f2f7ef;--ac:#0b6b34;--tx:#14261a;--dim:#4d6b57;--hi:#9a4f00}
 [data-color=amber][data-mode=dark]{--rgb:255,176,0;--bg:#0b0803;--panel:#130d06;--ac:#ffb000;--tx:#f1d9a8;--dim:#a58a55;--hi:#7df0e4}
@@ -487,7 +487,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 [data-motion=reduce] .trk i{transition:none}
 
 /* ===== boot ===== */
-.boot{position:absolute;inset:0;z-index:2;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:0 clamp(24px,8vw,110px);font-size:clamp(13px,1.4vw,20px);line-height:1.5;cursor:pointer}
+.boot{position:absolute;inset:0;z-index:2;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:0 max(clamp(24px,8vw,110px),var(--pad));font-size:clamp(13px,1.4vw,20px);line-height:1.5;cursor:pointer}
 [data-boot="1"] .boot{display:flex}
 /* the page waits, hidden, behind the boot screen (which sits under the CRT glass layers) */
 [data-boot="1"] :is(.top,.scroller,.cmd,#out,#settings){visibility:hidden}
