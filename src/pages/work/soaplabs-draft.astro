@@ -51,8 +51,12 @@ const loop: [string, string, string, string][] = [
   ['SHIP', 'PR + Linear, in one go', 'When it is ready, Moatless opens the pull request and creates a Linear issue, or updates the existing one. Nothing ships undocumented, and the backlog stays true.', 'screenshot: PR + Linear issue'],
 ];
 
-const risks: [string, string, string][] = [['Low', '#d9eede', '#356042'], ['Medium', '#fde5c9', '#795625'], ['High', '#fde0dd', '#8e3e39'], ['Prohibited', '#fde0dd', '#8e3e39'], ['Unknown', '#e5e8ed', '#39424e']];
-const states: [string, string, string, string?][] = [['New', '#8a68ae', '0%'], ['Under review', '#2460b7', '50%', 'Awaiting approval'], ['Escalated', '#daa663', '50%'], ['Overdue', '#c23a36', '50%', '3 days overdue'], ['Resolved', '#4e5764', '100%']];
+const cases: [string, string, string, string, string, string, string, string][] = [
+  ['CS-2026-0193', 'Nordvik Logistik AB', 'Organization', 'High', 'Under review', 'Awaiting approval', '2 d', 'ML'],
+  ['CS-2026-0188', 'Erik Johansson', 'Person', 'Medium', 'Escalated', '', '4 d', 'EJ'],
+  ['CS-2026-0181', 'Lindqvist Bygg AB', 'Organization', 'Low', 'Overdue', '3 days overdue', '12 d', 'IB'],
+  ['CS-2026-0177', 'Aurora Trade OÜ', 'PEP', 'Prohibited', 'New', '', '3 h', 'ML'],
+];
 const roles: [string, string, string][] = [['metric', 'r-metric', '1 284'], ['title-page', 'r-page', 'Transaction monitoring'], ['title-item', 'r-item', 'Nordvik Logistik AB'], ['body', 'r-body', 'Three outgoing transfers exceeded the 30-day velocity threshold.'], ['label', 'r-label', 'Assigned analyst'], ['caption', 'r-cap', 'Updated 4 minutes ago'], ['mono', 'r-mono', 'SE45 5000 0000 0583 9825 7466']];
 const rules: [string, string][] = [
   ['QUIET BY DEFAULT', 'Mostly neutral greys. Colour marks the exceptions: risk, status, errors.'],
@@ -374,11 +378,20 @@ const toc: [string, string, boolean?][] = [
         <div class="pf">
           <figure class="card" style="margin:0">
             <span class="ct">added on top · not in shadcn</span>
-            <div class="pf-ui" data-clear>
-              <div class="pf-row"><em>risk class</em><div class="pf-bdg">{risks.map(([n, bg, fg]) => <span style={`background:${bg};color:${fg}`}>{n}</span>)}</div></div>
-              <div class="pf-row"><em>case status</em><ul class="pf-ws">{states.map(([n, c, f, sub]) => <li><i style={`--c:${c};--f:${f}`}></i><span>{n}{sub && <small>{sub}</small>}</span></li>)}</ul></div>
-              <div class="pf-row"><em>tabs with counts</em><div class="pf-tabs"><span class="on">Open <b>12</b></span><span>Loading <b class="sk"></b></span><span>Done <b>0</b></span></div></div>
-              <div class="pf-row"><em>AI accent</em><div class="pf-ai"><span>✦ Suggested</span><p>Two of three counterparties are new this quarter. Request a registration certificate before closing.</p></div></div>
+            <div class="pf-ui pf-list" data-clear>
+              <div class="pf-tabs"><span class="on">Mine <b>4</b></span><span>Team <b>12</b></span><span>Approvals <b class="sk"></b></span></div>
+              <div class="pf-tbl" role="table" aria-label="Example case list">
+                {cases.map(([id, party, type, risk, st, sub, age, who]) => (
+                  <div class="pf-tr" role="row">
+                    <span class="pf-case" role="cell"><b>{party}</b><small><code>{id}</code> · {type}</small></span>
+                    <span role="cell"><i class="pf-risk" data-r={risk}>{risk}</i></span>
+                    <span class="pf-st" role="cell"><i data-s={st}></i><span>{st}{sub && <small class={st === 'Overdue' ? 'od' : ''}>{sub}</small>}</span></span>
+                    <span class="pf-age" role="cell">{age}</span>
+                    <span class="pf-av" role="cell" data-a={who}>{who}</span>
+                  </div>
+                ))}
+              </div>
+              <div class="pf-ai"><span>✦ Suggested next step</span><p>Two of three counterparties are new this quarter. Request a registration certificate before closing CS-2026-0193.</p></div>
             </div>
             <figcaption><div class="vt">Built for the job</div><p class="sans">Components an AML analyst needs every minute and a generic kit doesn’t have. Colour only shows up where it means something: risk, status, errors, and anything the AI suggested.</p></figcaption>
           </figure>
@@ -708,15 +721,29 @@ const toc: [string, string, boolean?][] = [
   .pf figcaption p{font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.45}
   .pf-ui{background:#fff;color:#141a22;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:20px;padding:18px 18px 16px;display:grid;gap:16px;border-bottom:1px solid var(--line)}
   .pf-ui em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.04em;color:#6d7582}
-  .pf-row{display:grid;grid-template-columns:118px minmax(0,1fr);gap:12px;align-items:start}
-  .pf-row>em{padding-top:3px}
-  .pf-bdg{display:flex;flex-wrap:wrap;gap:6px}
-  .pf-bdg span{height:24px;display:inline-flex;align-items:center;padding:0 9px;border-radius:6px;font-size:12px;font-weight:500}
-  .pf-ws{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
-  .pf-ws li{display:flex;gap:8px;align-items:flex-start}
-  .pf-ws i{flex:none;width:13px;height:13px;margin-top:3px;border-radius:50%;border:1.5px solid var(--c);background:conic-gradient(var(--c) var(--f),transparent 0)}
-  .pf-ws span{display:flex;flex-direction:column}
-  .pf-ws small{font-size:12px;line-height:16px;color:#6d7582}
+  .pf-list{gap:14px}
+  .pf-tbl{display:grid}
+  .pf-tr{display:grid;grid-template-columns:minmax(0,1fr) 82px 138px 32px 26px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #eceef2}
+  .pf-tr:first-child{border-top:0;padding-top:2px}
+  .pf-case{display:flex;flex-direction:column;min-width:0}
+  .pf-case b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-tbl small{font-size:12px;line-height:16px;color:#6d7582;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pf-tbl small.od{color:#8e3e39}
+  .pf-tbl code{font-family:'JetBrains Mono',monospace;font-size:11.5px}
+  .pf-risk{font-style:normal;display:inline-flex;height:24px;align-items:center;padding:0 9px;border-radius:6px;font-size:12px;font-weight:500;background:#e5e8ed;color:#39424e}
+  .pf-risk[data-r=Low]{background:#d9eede;color:#356042}
+  .pf-risk[data-r=Medium]{background:#fde5c9;color:#795625}
+  .pf-risk:is([data-r=High],[data-r=Prohibited]){background:#fde0dd;color:#8e3e39}
+  .pf-st{display:flex;gap:8px;align-items:flex-start}
+  .pf-st>span{display:flex;flex-direction:column}
+  .pf-st i{--c:#8a68ae;--f:0%;flex:none;width:13px;height:13px;margin-top:3px;border-radius:50%;border:1.5px solid var(--c);background:conic-gradient(var(--c) var(--f),transparent 0)}
+  .pf-st i[data-s="Under review"]{--c:#2460b7;--f:50%}
+  .pf-st i[data-s=Escalated]{--c:#daa663;--f:50%}
+  .pf-st i[data-s=Overdue]{--c:#c23a36;--f:50%}
+  .pf-age{text-align:right;font-variant-numeric:tabular-nums;color:#4e5764;font-size:13px}
+  .pf-av{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:10.5px;font-weight:500;background:#ede3fa;color:#684b88}
+  .pf-av[data-a=EJ]{background:#d6ecf7;color:#29627a}
+  .pf-av[data-a=IB]{background:#d9eede;color:#356042}
   .pf-tabs{display:flex;gap:20px;border-bottom:1px solid #e5e8ed}
   .pf-tabs span{display:flex;align-items:center;gap:6px;padding:2px 2px 8px;color:#6d7582;font-weight:500}
   .pf-tabs span.on{color:#141a22;box-shadow:inset 0 -2px #141a22}
@@ -736,8 +763,9 @@ const toc: [string, string, boolean?][] = [
   .r-mono{font-family:'JetBrains Mono',monospace;font-size:13px}
   .pf-rules{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
   .pf-rules .vt{font-size:26px}
+  @media (max-width:1180px) and (min-width:961px){.pf-av{display:none}.pf-tr{grid-template-columns:minmax(0,1fr) 82px 132px 32px}}
   @media (max-width:960px){.pf{grid-template-columns:minmax(0,1fr)}.pf-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:560px){.pf-rules{grid-template-columns:minmax(0,1fr)}.pf-row{grid-template-columns:minmax(0,1fr);gap:6px}.pf-ws{grid-template-columns:minmax(0,1fr)}.pf-type>div{grid-template-columns:minmax(0,1fr);gap:2px}}
+  @media (max-width:560px){.pf-rules{grid-template-columns:minmax(0,1fr)}.pf-tr{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.pf-tr .pf-st{grid-column:1}.pf-age,.pf-av{display:none}.pf-tabs{gap:14px;overflow:hidden}.pf-type>div{grid-template-columns:minmax(0,1fr);gap:2px}}
   /* A.4 system */
   .sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
   .sys figure{padding:18px 16px 14px;display:flex;flex-direction:column;gap:14px}
