@@ -83,7 +83,7 @@ const toc: [string, string, boolean?][] = [
   ['verdict', '∎ verdict'],
 ];
 ---
-<Base title="Soap Labs — case file (draft)" description="Case study: the soaplabs.com website and the Soap AML platform." path="~/work/soaplabs" active="work" noindex>
+<Base title="Soap Labs — case file (draft)" description="Case study: the soaplabs.com website and the Soap Labs AML platform." path="~/work/soaplabs" active="work" noindex>
   <div class="case cs" data-calm>
     <nav class="toc card" aria-label="On this page">
       <span class="ct">case index</span>
@@ -122,7 +122,7 @@ const toc: [string, string, boolean?][] = [
         <a class="card exh-b" href="#b">
           <span class="ct">exhibit b</span>
           <div class="exh-media redacted-media"><img src={`${M}/platform-teaser.webp`} alt="" loading="lazy" width="1440" height="850" /><span class="classified">CLASSIFIED</span></div>
-          <div class="exh-t"><span class="vt">SOAP AML PLATFORM</span><span class="dim">product design + build · from scratch</span></div>
+          <div class="exh-t"><span class="vt">SOAP LABS AML PLATFORM</span><span class="dim">product design + build · from scratch</span></div>
         </a>
       </div>
 
@@ -131,8 +131,8 @@ const toc: [string, string, boolean?][] = [
         <div class="sh"><span class="sn">00</span><h2>The brief</h2><span class="rl"></span></div>
         <div class="sans prose">
             <p>Soap Labs was spun out of Frank Penny, the Nordics’ leading AML consultancy, to build a next generation anti-money-laundering software, powered by AI.</p>
-            <p>Compliance software has a look: grey, dense, built for procurement rather than for people. Soap wanted the opposite, and put it in its tagline: <em class="ac">“Spotless compliance.”</em> That became the test every screen had to pass.</p>
-            <p>I joined in September 2025 as UI/UX Engineer, the person between design and code, and worked on both sides: the website that introduces Soap, and the platform itself.</p>
+            <p>Compliance software has a look: grey, dense, built for procurement rather than for people. Soap Labs wanted the opposite, and put it in its tagline: <em class="ac">“Spotless compliance.”</em> That became the test every screen had to pass.</p>
+            <p>I joined in September 2025 as UI/UX Engineer, the person between design and code, and worked on both sides: the website that introduces Soap Labs, and the platform itself.</p>
         </div>
         <div class="steps">
           <div class="card step"><span class="ct">constraint 01</span><div class="vt">TRUST FIRST</div><p class="sans">The buyers are banks and regulated fintechs. Calm and credible beats loud and clever.</p></div>
@@ -313,7 +313,7 @@ const toc: [string, string, boolean?][] = [
       <section id="b" class="part">
         <div class="part-head">
           <span class="part-tab">EXHIBIT B</span>
-          <h2 class="vt">SOAP AML PLATFORM</h2>
+          <h2 class="vt">SOAP LABS AML PLATFORM</h2>
           <p class="sans dim">Product design + build, from scratch · team of 3 devs + 2 business stakeholders · Sep 2025 → now</p>
         </div>
         <p class="sans prose" style="margin-top:18px">The platform is where the real work happens: analysts working through alerts, cases and customer risk, all day. I designed and built it from scratch, together with <span class="ac">three developers and two business stakeholders</span>. Most of it isn’t public yet, so this exhibit is partly declassified: test data only, colleagues’ names redacted.</p>
@@ -324,7 +324,7 @@ const toc: [string, string, boolean?][] = [
         <figure class="card shot2 teaser">
           <span class="ct">alert_investigation.png</span>
           <button type="button" class="zoom" data-zoom={`${M}/platform-teaser.webp`} aria-label="Enlarge platform screenshot">
-            <img src={`${M}/platform-teaser.webp`} alt="Soap platform: alert investigation view with customer profile, alerts and transactions" width="1440" height="850" loading="lazy" decoding="async" />
+            <img src={`${M}/platform-teaser.webp`} alt="Soap Labs platform: alert investigation view with customer profile, alerts and transactions" width="1440" height="850" loading="lazy" decoding="async" />
           </button>
           <figcaption><div class="vt">Alert investigation</div><p class="sans">The one platform view already public, as shown on soaplabs.com: the customer, their alerts, related cases and the money flow on one screen. <mark class="todo">replace with your own captures</mark></p></figcaption>
         </figure>
@@ -342,7 +342,7 @@ const toc: [string, string, boolean?][] = [
 
       <section id="b-foundation">
         <div class="sh"><span class="sn">B.3</span><h2>The foundation</h2><span class="rl"></span></div>
-        <p class="sans prose">Before there was a product, there was a system. Instead of starting from a blank page, I started from <span class="ac">shadcn/ui</span> and <span class="ac">Lucide</span> icons: a solid, proven base the developers already knew. Then I made it ours in Figma, with Soap’s own colour, type and spacing tokens in light and dark, and modified and extended the components until they fit what an AML platform actually needs. <mark class="todo">an example of a component you had to change or add?</mark></p>
+        <p class="sans prose">Before there was a product, there was a system. Instead of starting from a blank page, I started from <span class="ac">shadcn/ui</span> and <span class="ac">Lucide</span> icons: a solid, proven base the developers already knew. Then I made it ours in Figma, with Soap Labs’ own colour, type and spacing tokens in light and dark, and modified and extended the components until they fit what an AML platform actually needs. <mark class="todo">an example of a component you had to change or add?</mark></p>
         <div class="found">
           <figure class="card shot2 wide" style="margin:0">
             <span class="ct">theme_preview.fig · shadcn base</span>
@@ -352,7 +352,7 @@ const toc: [string, string, boolean?][] = [
               <span class="w-lab l" aria-hidden="true">LIGHT</span><span class="w-lab r" aria-hidden="true">DARK</span>
               <button type="button" class="w-h" role="slider" aria-label="Compare light and dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">◂ ▸</span></button>
             </div>
-            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. shadcn components, re-themed with Soap’s tokens: light and dark are one system with two sets of values.</p></figcaption>
+            <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. shadcn components, re-themed with Soap Labs’ tokens: light and dark are one system with two sets of values.</p></figcaption>
           </figure>
           <figure class="card shot2 icons-card" style="margin:0">
             <span class="ct">icons · lucide</span>
@@ -376,7 +376,7 @@ const toc: [string, string, boolean?][] = [
           <figure class="card shot2" style="margin:0">
             <span class="ct">cases.live</span>
             <button type="button" class="zoom" data-zoom={`${M}/p-casemanagement.webp`} aria-label="Enlarge the case list as it looks in the product today">
-              <img src={`${M}/p-casemanagement.webp`} alt="The case list in the Soap platform today: tabs with live counts, filter chips and an Investigate action on every row" width="1600" height="811" loading="lazy" decoding="async" />
+              <img src={`${M}/p-casemanagement.webp`} alt="The case list in the Soap Labs platform today: tabs with live counts, filter chips and an Investigate action on every row" width="1600" height="811" loading="lazy" decoding="async" />
             </button>
             <figcaption><div class="vt">Now · built in code</div><p class="sans">Same job, grown up: tabs carry live counts, filters became removable chips, every row leads straight into an investigation, and the navigation grew from six sections to a full product.</p></figcaption>
           </figure>
@@ -390,7 +390,7 @@ const toc: [string, string, boolean?][] = [
             <p>Once the system lived in code, Figma stopped being where the product was designed.</p>
             <p>With <span class="ac">Moatless</span>, our own AI sandbox, I built UI, features and improvements directly in the platform: describe the change, see it running in a live preview of the real product, review it and merge. Design and build stopped being two steps with a handoff in between.</p>
           </div>
-          <div class="card quote"><span class="ct">why it worked</span>“The design system is what made it safe. The agent builds from the same tokens and components I set up, so new UI already looks like Soap.”</div>
+          <div class="card quote"><span class="ct">why it worked</span>“The design system is what made it safe. The agent builds from the same tokens and components I set up, so new UI already looks like Soap Labs.”</div>
         </div>
         <div class="pipes">
           <div class="pipe p-was"><span class="pl">2025 · design first</span><ol><li>CONCEPT</li><li>FIGMA</li><li>HANDOFF</li><li>BUILD</li><li>REVIEW</li></ol></div>
@@ -410,7 +410,7 @@ const toc: [string, string, boolean?][] = [
             <figure class={`card shot2${s.w ? ' wide' : ''}`} style="margin:0">
               <span class="ct">{s.ct}</span>
               <button type="button" class="zoom" data-zoom={`${M}/p-${s.n}.webp`} aria-label={`Enlarge: ${s.cap}`}>
-                <img src={`${M}/p-${s.n}.webp`} alt={`Soap platform: ${s.cap.toLowerCase()}`} width="1600" height="810" loading="lazy" decoding="async" />
+                <img src={`${M}/p-${s.n}.webp`} alt={`Soap Labs platform: ${s.cap.toLowerCase()}`} width="1600" height="810" loading="lazy" decoding="async" />
               </button>
               <figcaption><div class="vt">{s.cap}</div><p class="sans">{s.note}</p></figcaption>
             </figure>
