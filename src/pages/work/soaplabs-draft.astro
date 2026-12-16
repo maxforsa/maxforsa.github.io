@@ -44,11 +44,12 @@ const sols: [string, string, string[], string[]][] = [
 ];
 
 const loop: [string, string, string, string][] = [
-  ['TASK', 'Start in a project, tied to a repo', 'Every change starts as a task. The task belongs to a project and points at a repo, so the agent works inside the real codebase, on top of the real design system, from the first prompt.', 'screenshot: starting a task'],
-  ['BUILD', 'Frontend, backend or artifacts', 'One task can touch anything: UI, API, data model, or produce an artifact like a spec or a prototype. Each task runs in its own sandbox with a live preview of the product, so I review the change running, not a diff.', 'recording: prompt → live preview'],
-  ['SKILLS', 'Call in specialists', 'Tasks can pull in skills. The stress-test skill hunts for gaps and edge cases we would otherwise miss: empty states, odd data, permissions, the user who does it in the wrong order.', 'screenshot: a skill run'],
-  ['TOGETHER', 'Share the task', 'A task is not private. I can share it and work on it together with developers and the rest of the team, in the same thread and the same preview.', 'screenshot: a shared task'],
-  ['SHIP', 'PR + Linear, in one go', 'When it is ready, Moatless opens the pull request and creates a Linear issue, or updates the existing one. Nothing ships undocumented, and the backlog stays true.', 'screenshot: PR + Linear issue'],
+  ['TASK', 'Start in a project, tied to a repo', 'Every change starts as a task, from a ticket or a design change. The task belongs to a project and points at a repo, so the work happens inside the real codebase, on top of the real design system, from the first prompt.', 'screenshot: starting a task'],
+  ['SPEC', 'Behaviour written down first', 'Every feature is described as plain-language scenarios: given a customer with a sanctions hit, when an analyst opens the case, then they see… The scenarios are the contract between product, design, engineering and the agents, so edge cases, empty states and wording get decided up front.', 'a spec next to the screen it describes'],
+  ['BUILD', 'The agent does the legwork', 'The agent works in its own sandbox and can touch UI, API or data model. It can pull in skills too: the stress-test skill hunts for the gaps we would otherwise miss, like empty states, odd data, permissions and the user who does it in the wrong order.', 'recording: prompt → change'],
+  ['PREVIEW', 'Click through the real thing', 'Every task spins up a throwaway preview environment with real data, so I review the change running, not a diff. Tasks can be shared, and developers and the rest of the team work in the same thread and the same preview.', 'screenshot: a preview environment'],
+  ['CHECK', 'Design intent, tested', 'Each scenario is backed by an end-to-end test, and key screens are screenshot baselines. If spacing drifts, a panel is renamed or a state goes missing, the build fails until someone has looked at it. Visual quality is protected on every change, not polished at the end.', 'before / after: a baseline catching a regression'],
+  ['SHIP', 'A human approves the merge', 'I review the result like a junior colleague’s work: against the intent, with push-back and another round when needed. When it’s right, Moatless opens the pull request and creates or updates the Linear issue, and a person approves the merge.', 'screenshot: PR + Linear issue'],
 ];
 
 const cases: [string, string, string, string, string, string, string, string][] = [
@@ -466,12 +467,13 @@ const toc: [string, string, boolean?][] = [
 
       <section id="b-moatless">
         <div class="sh"><span class="sn">B.7</span><h2>How a task runs</h2><span class="rl"></span></div>
-        <p class="sans prose">In 2026 I made <span class="ac">1,451 contributions</span> on GitHub, all of them on Soap Labs, and every one started the same way: as a task in Moatless. Some are a one-line fix, some are a whole feature across frontend and backend. The loop is always the same.</p>
+        <p class="sans prose">At Soap Labs, design doesn’t end at a handoff. Most of the engineering runs through AI agents in Moatless, so I take a design all the way to a merged, tested change in production. In 2026 that added up to <span class="ac">1,451 contributions</span> on GitHub, all of them on Soap Labs, every one started as a Moatless task. Some are a one-line fix, some a whole feature across frontend and backend. The loop is always the same.</p>
         <div class="loop">
           <ol class="lp-steps" role="tablist" aria-label="Moatless task, step by step">
             {loop.map(([k, t], i) => (
               <li><button type="button" role="tab" id={`lp-t${i}`} aria-controls={`lp-p${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}><span class="lp-n">0{i + 1}</span><span class="lp-k">{k}</span><span class="lp-t sans">{t}</span></button></li>
             ))}
+            <li class="lp-retro"><span class="lp-k">↺ RETRO</span><p class="sans">When a task goes badly, we fix the playbook, not the person. The team’s conventions live in versioned playbooks that people and agents both follow, so rules like naming, dialog patterns and accessible labels end up enforced by default.</p></li>
           </ol>
           <div class="card lp-mon">
             <span class="ct">moatless · task</span>
@@ -487,6 +489,11 @@ const toc: [string, string, boolean?][] = [
           <div class="card"><span class="ct">contributions</span><b class="vt">1,451</b><p class="sans">GitHub contributions in 2026, all Soap Labs, all started as Moatless tasks</p></div>
           <div class="card"><span class="ct">figma frames</span><b class="vt">0</b><p class="sans">needed for the screens in B.6</p></div>
           <div class="card"><span class="ct">untracked work</span><b class="vt">0</b><p class="sans">every PR lands with its Linear issue created or updated</p></div>
+        </div>
+        <div class="steps moat-shift">
+          <div class="card step"><span class="ct">what changed 01</span><div class="vt">SHORTER PATH</div><p class="sans">Small UI changes go from idea to production in <mark class="todo">hours instead of days?</mark></p></div>
+          <div class="card step"><span class="ct">what changed 02</span><div class="vt">DECISIONS ON RECORD</div><p class="sans">Specs, tests and playbooks are versioned, so design decisions don’t get lost in chat threads.</p></div>
+          <div class="card step"><span class="ct">what changed 03</span><div class="vt">A DIFFERENT CRAFT</div><p class="sans">Less time on redlines and handoff specs, more on defining behaviour, reviewing real output and setting the standards the system follows.</p></div>
         </div>
         <p class="dim moat-src sans">Moatless is Soap Labs’ own platform for running coding agents. Across the company, 3,000 pull requests were opened from Moatless tasks in November 2026 alone. <a class="src" href="https://github.com/aorwall/moatless" target="_blank" rel="noopener">github.com/aorwall/moatless ↗</a></p>
       </section>
@@ -835,9 +842,12 @@ const toc: [string, string, boolean?][] = [
   .lp-mon .lp-p>p{padding:14px 16px 16px;font-size:15px;line-height:1.55}
   .lp-seal{aspect-ratio:16/10}
   .moat-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .lp-retro{margin-top:6px;padding:12px 14px;border:1px dashed var(--line)}
+  .lp-steps .lp-retro::before{display:none}
+  .lp-retro p{font-size:13px;line-height:1.5;color:var(--dim);margin-top:6px}
   .moat-src{font-size:13px;line-height:1.5;max-width:70ch}
-  @media (max-width:960px){.loop{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.lp-steps li+li::before{display:none}.lp-steps button{grid-template-columns:1fr;padding:8px 6px;text-align:center}.lp-n{grid-row:auto}.lp-t{display:none}.lp-k{font-size:18px}}
-  @media (max-width:720px){.moat-nums{grid-template-columns:minmax(0,1fr)}.lp-k{font-size:15px}}
+  @media (max-width:960px){.loop{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.lp-retro{grid-column:1/-1;text-align:left}.lp-steps li+li::before{display:none}.lp-steps button{grid-template-columns:1fr;padding:8px 6px;text-align:center}.lp-n{grid-row:auto}.lp-t{display:none}.lp-k{font-size:18px}}
+  @media (max-width:720px){.moat-nums{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-k{font-size:15px}}
 </style>
 
 <script>
