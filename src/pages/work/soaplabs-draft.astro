@@ -364,7 +364,6 @@ const toc: [string, string, boolean?][] = [
             <div class="wipe" style="--p:50%">
               <img src={`${M}/dash-dark.webp`} alt="The Soap Labs platform dashboard in the dark theme: open cases, open alerts, customers and a backlog trend chart" width="1600" height="812" loading="lazy" decoding="async" />
               <img class="w-top" src={`${M}/dash-light.webp`} alt="The same dashboard in the light theme" width="1600" height="812" loading="lazy" decoding="async" />
-              <span class="w-lab l" aria-hidden="true">LIGHT</span><span class="w-lab r" aria-hidden="true">DARK</span>
               <button type="button" class="w-h" role="slider" aria-label="Compare light and dark theme" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span aria-hidden="true">◂ ▸</span></button>
             </div>
             <figcaption><div class="vt">One theme, two modes</div><p class="sans">Drag to compare. The same dashboard in both modes: one set of tokens with two sets of values, so every component works in light and dark without extra work.</p></figcaption>
@@ -672,8 +671,6 @@ const toc: [string, string, boolean?][] = [
   .w-h::before{content:'';position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--ac);box-shadow:0 0 10px var(--glow)}
   .w-h span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 8px;background:var(--ac);font:700 12px 'JetBrains Mono',monospace;white-space:nowrap;text-shadow:none}
   .w-h:focus-visible{outline:none}.w-h:focus-visible span{outline:2px solid var(--hi);outline-offset:2px}
-  .w-lab{position:absolute;top:12px;padding:2px 8px;font:700 11px 'JetBrains Mono',monospace;letter-spacing:.16em;text-shadow:none;pointer-events:none}
-  .w-lab.l{left:12px;background:#fff;color:#111}.w-lab.r{right:12px;background:#111;color:#eee;border:1px solid #444}
   .icons{position:relative;height:460px;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
   .icons i{display:block;width:100%;aspect-ratio:1280/2904;background:var(--ac);-webkit-mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;filter:drop-shadow(0 0 3px var(--glow2))}
   [data-motion=on] .icons i{animation:ic-scroll 90s linear infinite alternate}
