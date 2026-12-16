@@ -266,6 +266,8 @@ document.addEventListener('keydown', (e) => {
   const t = e.target as HTMLElement;
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
   if (e.key === 'Escape') {
+    // an open modal (image lightbox etc.) closes itself on Esc; don't also navigate back
+    if (document.querySelector('dialog[open]')) return;
     if (!dd.hidden) { toggleSettings(false); ddBtn.focus(); return; }
     if (!out.hidden) { closeOut(); return; }
     if (typing) { t.blur(); return; }
