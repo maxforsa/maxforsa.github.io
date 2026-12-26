@@ -983,4 +983,39 @@ const toc: [string, string, boolean?][] = [
   scroller.addEventListener('scroll', () => { fitToc(); upd(); }, { passive: true });
   toc?.addEventListener('scroll', () => toc.classList.toggle('more-up', toc.scrollTop > 2), { passive: true });
   addEventListener('resize', fitToc); fitToc(); upd();
+
+  // in-page jumps (exhibit cards + case index): native smooth scroll races through the whole page,
+  // so short hops get an eased scroll and long ones fade out, jump, and fade back in
+  let jumping: Animation | null = null;
+  const go = (el: HTMLElement) => {
+    const to = () => Math.max(0, scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12);
+    const set = (y: number) => { scroller.style.scrollBehavior = 'auto'; scroller.scrollTop = y; scroller.style.scrollBehavior = ''; };
+    jumping?.cancel();
+    if (reduce()) return set(to());
+    const from = scroller.scrollTop, dist = to() - from;
+    if (Math.abs(dist) < scroller.clientHeight * 1.6) {
+      const t0 = performance.now(), dur = 420 + Math.abs(dist) / scroller.clientHeight * 160;
+      const ease = (t: number) => (t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      const step = (now: number) => { const t = Math.min(1, (now - t0) / dur); set(from + (to() - from) * ease(t)); if (t < 1) requestAnimationFrame(step); };
+      return requestAnimationFrame(step);
+    }
+    const art = document.querySelector<HTMLElement>('.cs > article') ?? scroller;
+    const out = art.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(${dist > 0 ? -10 : 10}px)` }], { duration: 200, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+    jumping = out;
+    out.finished.then(() => {
+      set(to());
+      requestAnimationFrame(() => {
+        out.cancel();
+        set(to());
+        jumping = art.animate([{ opacity: 0, transform: `translateY(${dist > 0 ? 14 : -14}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.7,.2,1)' });
+      });
+    }).catch(() => {});
+  };
+  document.querySelectorAll<HTMLAnchorElement>('.exh a[href^="#"], .toc a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const el = document.querySelector<HTMLElement>(a.getAttribute('href')!);
+    if (!el) return;
+    e.preventDefault();
+    history.replaceState(null, '', a.getAttribute('href'));
+    go(el);
+  }));
 </script>
