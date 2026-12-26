@@ -144,6 +144,7 @@ p{margin:0}
 .case{display:grid;grid-template-columns:190px minmax(0,1fr);gap:30px;align-items:start}
 .toc{position:sticky;top:0;padding:10px 0;margin-top:8px}
 .toc a{display:block;padding:7px 12px;font-size:14px;color:var(--dim)}
+@media (max-height:760px){.toc a{padding-block:5px}}
 .toc a:hover,.toc a.on{background:var(--ac);color:var(--bg);text-shadow:none}
 .prose{font-size:18px;line-height:1.6;max-width:62ch}
 .two{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;margin-bottom:26px}

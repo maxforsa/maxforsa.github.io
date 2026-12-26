@@ -674,7 +674,8 @@ const toc: [string, string, boolean?][] = [
     .flow li:nth-child(3)::before{display:none}
   }
   /* B: foundation, then/now, workflow shift, moatless */
-  .found{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:start}
+  .found{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
+  .icons-card{display:flex;flex-direction:column}
   .wipe{position:relative;overflow:hidden;max-height:min(70vh,720px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line);background:#0b0b0c}
   .wipe img{display:block;width:100%;height:auto;aspect-ratio:auto;pointer-events:none}
   .wipe .w-top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
@@ -682,10 +683,10 @@ const toc: [string, string, boolean?][] = [
   .w-h::before{content:'';position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--ac);box-shadow:0 0 10px var(--glow)}
   .w-h span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);padding:6px 8px;background:var(--ac);font:700 12px 'JetBrains Mono',monospace;white-space:nowrap;text-shadow:none}
   .w-h:focus-visible{outline:none}.w-h:focus-visible span{outline:2px solid var(--hi);outline-offset:2px}
-  .icons{position:relative;height:460px;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
+  .icons{position:relative;flex:1 1 0;min-height:220px;container-type:size;overflow:hidden;border-bottom:1px solid var(--line);-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}
   .icons i{display:block;width:100%;aspect-ratio:1280/2904;background:var(--ac);-webkit-mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;mask:url(/work/soaplabs/icons-mask.webp) top/100% auto no-repeat;filter:drop-shadow(0 0 3px var(--glow2))}
   [data-motion=on] .icons i{animation:ic-scroll 90s linear infinite alternate}
-  @keyframes ic-scroll{to{transform:translateY(calc(-100% + 460px))}}
+  @keyframes ic-scroll{to{transform:translateY(calc(-100% + 100cqh))}}
   .pipes{display:grid;gap:14px;margin-top:24px}
   .pipe{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;gap:16px}
   .pl{font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
@@ -707,7 +708,7 @@ const toc: [string, string, boolean?][] = [
   .mnum span{font-size:13px;color:var(--dim);line-height:1.45}
   .src{font-size:13px;color:var(--ac);text-decoration:underline;text-underline-offset:3px}
   @media (max-width:1100px) and (min-width:721px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}}
-  @media (max-width:960px){.found,.moat,.built{grid-template-columns:minmax(0,1fr)}.icons{height:300px}@keyframes ic-scroll{to{transform:translateY(calc(-100% + 300px))}}}
+  @media (max-width:960px){.found,.moat,.built{grid-template-columns:minmax(0,1fr)}.icons{flex:none;height:300px}}
 
   @media (max-width:720px){
     .pipe{grid-template-columns:minmax(0,1fr);gap:8px}.pipe li{font-size:18px;padding:5px 9px}.pipe ol{gap:6px 18px}
@@ -722,9 +723,10 @@ const toc: [string, string, boolean?][] = [
     .walk-tabs button{flex:1 1 0;padding:0 6px;font-size:11px}
   }
   /* B.3 platform system */
-  .pf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+  .pf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
   .pf figure{display:flex;flex-direction:column;padding-top:22px}
   .pf figcaption{padding:8px 12px 12px;margin:0}
+  .pf .pf-ui{flex:1 1 auto;align-content:center}
   .pf figcaption .vt{font-size:21px;color:var(--ac);line-height:1.05}
   .pf figcaption p{font-size:12.5px;color:var(--dim);margin-top:4px;line-height:1.45}
   .pf-ui{background:#fff;color:#141a22;font-family:system-ui,-apple-system,sans-serif;font-size:14px;line-height:20px;padding:18px 18px 16px;display:grid;gap:16px;border-bottom:1px solid var(--line)}
@@ -963,7 +965,8 @@ const toc: [string, string, boolean?][] = [
   const secs = links.map((a) => document.querySelector(a.getAttribute('href')!) as HTMLElement).filter(Boolean);
   const toc = document.querySelector<HTMLElement>('.toc-l');
   // the index is sticky inside the scroller: cap it to the visible height so a long index scrolls on its own
-  const fitToc = () => { if (toc) toc.style.maxHeight = `${scroller.clientHeight - 82}px`; };
+  // measured from where the list actually sits, so it also fits before the index has stuck to the top
+  const fitToc = () => { if (toc && toc.offsetParent) toc.style.maxHeight = `${Math.max(120, Math.floor(scroller.getBoundingClientRect().bottom - toc.getBoundingClientRect().top - 16))}px`; };
   let last = -1;
   const upd = () => {
     let cur = 0;
@@ -977,7 +980,7 @@ const toc: [string, string, boolean?][] = [
     }
     last = cur;
   };
-  scroller.addEventListener('scroll', upd, { passive: true });
+  scroller.addEventListener('scroll', () => { fitToc(); upd(); }, { passive: true });
   toc?.addEventListener('scroll', () => toc.classList.toggle('more-up', toc.scrollTop > 2), { passive: true });
   addEventListener('resize', fitToc); fitToc(); upd();
 </script>
