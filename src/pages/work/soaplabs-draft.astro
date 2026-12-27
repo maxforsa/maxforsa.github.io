@@ -528,7 +528,9 @@ const toc: [string, string, boolean?][] = [
 
 <style>
   .toc-l{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--ac) transparent;padding-top:4px}
-  .toc-l.more-up{-webkit-mask-image:linear-gradient(transparent,#000 22px);mask-image:linear-gradient(transparent,#000 22px)}
+  .toc-l{--up:0px;--dn:0px;--fade:linear-gradient(transparent,#000 var(--up),#000 calc(100% - var(--dn)),transparent)}
+  .toc-l.more-up{--up:22px}.toc-l.more-dn{--dn:22px}
+  .toc-l.more-up,.toc-l.more-dn{-webkit-mask-image:var(--fade);mask-image:var(--fade)}
   .cs .toc a.grp{color:var(--ac);margin-top:10px;font-weight:700}
   .cs .toc a.grp.on,.cs .toc a.grp:hover{color:var(--bg)}
   .cs .toc a:not(.grp){padding-left:24px;font-size:13px}
@@ -966,7 +968,12 @@ const toc: [string, string, boolean?][] = [
   const toc = document.querySelector<HTMLElement>('.toc-l');
   // the index is sticky inside the scroller: cap it to the visible height so a long index scrolls on its own
   // measured from where the list actually sits, so it also fits before the index has stuck to the top
-  const fitToc = () => { if (toc && toc.offsetParent) toc.style.maxHeight = `${Math.max(120, Math.floor(scroller.getBoundingClientRect().bottom - toc.getBoundingClientRect().top - 16))}px`; };
+  // fade whichever edge has more entries beyond it
+  const fadeToc = () => {
+    toc?.classList.toggle('more-up', toc.scrollTop > 2);
+    toc?.classList.toggle('more-dn', toc.scrollHeight - toc.clientHeight - toc.scrollTop > 2);
+  };
+  const fitToc = () => { if (toc && toc.offsetParent) toc.style.maxHeight = `${Math.max(120, Math.floor(scroller.getBoundingClientRect().bottom - toc.getBoundingClientRect().top - 16))}px`; fadeToc(); };
   let last = -1;
   const upd = () => {
     let cur = 0;
@@ -981,8 +988,8 @@ const toc: [string, string, boolean?][] = [
     last = cur;
   };
   scroller.addEventListener('scroll', () => { fitToc(); upd(); }, { passive: true });
-  toc?.addEventListener('scroll', () => toc.classList.toggle('more-up', toc.scrollTop > 2), { passive: true });
-  addEventListener('resize', fitToc); fitToc(); upd();
+  toc?.addEventListener('scroll', fadeToc, { passive: true });
+  addEventListener('resize', fitToc); document.fonts?.ready.then(fitToc); fitToc(); upd();
 
   // in-page jumps (exhibit cards + case index): native smooth scroll races through the whole page,
   // so short hops get an eased scroll and long ones fade out, jump, and fade back in
