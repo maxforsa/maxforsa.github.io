@@ -570,9 +570,11 @@ const toc: [string, string, boolean?][] = [
   .fold[open]>summary{margin-bottom:22px}
   .fold .spec{margin-top:24px}
   /* click a video to pause or play it */
-  .vid{position:relative}.vid video{cursor:pointer}
-  .vid-b{position:absolute;right:12px;bottom:12px;min-width:96px;height:44px;padding:0 14px;border:1px solid var(--ac);background:var(--bg);color:var(--ac);font:500 13px 'JetBrains Mono',monospace;letter-spacing:.06em;cursor:pointer}
-  .vid-b:hover{background:var(--ac);color:var(--bg);text-shadow:none}
+  /* the label is the mouse cursor over the video; it sits in the middle while a video is held paused, and on keyboard focus */
+  .vid{position:relative;overflow:hidden}.vid video{cursor:pointer}
+  .vid-b{position:absolute;left:var(--x,50%);top:var(--y,50%);transform:translate(-50%,-50%);height:44px;padding:0 16px;border:1px solid var(--ac);background:var(--bg);color:var(--ac);font:500 14px 'JetBrains Mono',monospace;letter-spacing:.06em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s}
+  .vid.held .vid-b,.vid.over .vid-b,.vid.flash .vid-b,.vid-b:focus-visible{opacity:1}
+  .vid.over video{cursor:none}
   /* phones: card rows swipe sideways instead of stacking */
   @media (max-width:720px){
     .glance{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -771,7 +773,7 @@ const toc: [string, string, boolean?][] = [
   }
   /* B.2 platform system */
   .pf{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
-  .pf figure{display:flex;flex-direction:column;padding-top:22px}
+  .pf figure{display:flex;flex-direction:column}
   .pf figcaption{padding:8px 12px 12px;margin:0}
   .pf .pf-ui{flex:1 1 auto;align-content:center}
   .pf figcaption .vt{font-size:21px;color:var(--ac);line-height:1.05}
@@ -896,7 +898,7 @@ const toc: [string, string, boolean?][] = [
   .lp-seal{aspect-ratio:16/10}
   .lp-shot{display:block;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:zoom-in}
   .lp-shot img{display:block;width:100%;height:auto;aspect-ratio:auto}
-  .lp-mon:has(.lp-p:not([hidden]) .lp-shot){padding-top:22px}
+  
   .lp-retro{margin-top:6px;padding:12px 14px;border:1px dashed var(--line)}
   .lp-steps .lp-retro::before{display:none}
   .lp-retro p{font-size:13px;line-height:1.5;color:var(--dim);margin-top:6px}
@@ -922,10 +924,31 @@ const toc: [string, string, boolean?][] = [
   }, { root: scroller, threshold: 0.35 });
   vids.forEach((v) => {
     const b = v.parentElement!.querySelector<HTMLButtonElement>('.vid-b')!, name = v.getAttribute('aria-label')!;
-    const sync = () => { b.firstElementChild!.textContent = v.paused ? '▶ play' : '❚❚ pause'; b.setAttribute('aria-label', `${v.paused ? 'Play' : 'Pause'}: ${name}`); };
-    const toggle = () => { want.set(v, v.paused); if (v.paused) start(v); else v.pause(); };
-    v.addEventListener('click', toggle); b.addEventListener('click', toggle);
+    const box = v.parentElement!;
+    const sync = () => {
+      b.firstElementChild!.textContent = v.paused ? '▶ play' : '❚❚ pause';
+      b.setAttribute('aria-label', `${v.paused ? 'Play' : 'Pause'}: ${name}`);
+      box.classList.toggle('held', v.paused && !(want.get(v) ?? !reduce()));
+    };
+    const toggle = () => { want.set(v, v.paused); if (v.paused) start(v); else v.pause(); sync(); };
+    b.addEventListener('click', toggle);
     v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    // mouse: the label follows the pointer. touch: tap toggles, and the label shows briefly in the middle
+    let mx = 0, my = 0, timer = 0;
+    const place = () => {
+      const r = box.getBoundingClientRect();
+      if (mx < r.left || mx > r.right || my < r.top || my > r.bottom) return leave();
+      box.style.setProperty('--x', `${mx - r.left}px`); box.style.setProperty('--y', `${my - r.top}px`);
+    };
+    const leave = () => { box.classList.remove('over'); box.style.removeProperty('--x'); box.style.removeProperty('--y'); };
+    v.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; mx = e.clientX; my = e.clientY; box.classList.add('over'); place(); });
+    v.addEventListener('pointerleave', leave);
+    scroller.addEventListener('scroll', () => { if (box.classList.contains('over')) place(); }, { passive: true });
+    v.addEventListener('click', () => {
+      toggle();
+      if (box.classList.contains('over')) return;
+      box.classList.add('flash'); clearTimeout(timer); timer = window.setTimeout(() => box.classList.remove('flash'), 900);
+    });
     vio.observe(v);
   });
 
