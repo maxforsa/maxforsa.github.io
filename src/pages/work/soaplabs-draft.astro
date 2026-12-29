@@ -103,7 +103,7 @@ const glance: [string, string, string][] = [
 const toc: [string, string, boolean?][] = [
   ['brief', '00 · brief'],
   ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'design system'], ['a-hood', 'under the hood'],
-  ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'how a task runs'],
+  ['b', 'B · the platform', true], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'how a task runs'],
   ['verdict', '∎ verdict'],
 ];
 ---
@@ -357,19 +357,8 @@ const toc: [string, string, boolean?][] = [
         <p class="sans prose" style="margin-top:18px">The platform is where the real work happens: analysts working through alerts, cases and customer risk, all day. I designed and built it from scratch, together with <span class="ac">three developers and two business stakeholders</span>. Most of it isn’t public yet, so this exhibit is partly declassified: test data only, colleagues’ names redacted.</p>
       </section>
 
-      <section id="b-teaser">
-        <div class="sh"><span class="sn">B.1</span><h2>Declassified</h2><span class="rl"></span></div>
-        <figure class="card shot2 teaser">
-          <span class="ct">alert_investigation.png</span>
-          <button type="button" class="zoom" data-zoom={`${M}/platform-teaser.webp`} aria-label="Enlarge platform screenshot">
-            <img src={`${M}/platform-teaser.webp`} alt="Soap Labs platform: alert investigation view with customer profile, alerts and transactions" width="1440" height="850" loading="lazy" decoding="async" />
-          </button>
-          <figcaption><div class="vt">Alert investigation</div><p class="sans">The one platform view already public, as shown on soaplabs.com: the customer, their alerts, related cases and the money flow on one screen. <mark class="todo">replace with your own captures</mark></p></figcaption>
-        </figure>
-      </section>
-
       <section id="b-job">
-        <div class="sh"><span class="sn">B.2</span><h2>The job</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.1</span><h2>The job</h2><span class="rl"></span></div>
         <div class="steps">
           <div class="card step"><span class="ct">users</span><div class="vt">AML ANALYSTS</div><p class="sans">Compliance professionals at Nordic banks, lenders and fintechs, working through queues of alerts, cases and reviews all day, under deadlines. Fluent in Excel, and accountable for every decision they record.</p></div>
           <div class="card step"><span class="ct">problem</span><div class="vt">DENSE, NOT HEAVY</div><p class="sans">Experts don’t need hand-holding; they need the evidence on screen. The UI had to work as fast as a spreadsheet, never hide what a decision rests on, and leave a record an auditor can follow months later.</p></div>
@@ -379,7 +368,7 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-foundation">
-        <div class="sh"><span class="sn">B.3</span><h2>The foundation</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.2</span><h2>The foundation</h2><span class="rl"></span></div>
         <p class="sans prose">Before there was a product, there was a system. Instead of starting from a blank page, I started from <span class="ac">shadcn/ui</span> and <span class="ac">Lucide</span> icons: a solid, proven base the developers already knew. Then I made it ours in Figma, with Soap Labs’ own colour, type and spacing tokens in light and dark, and modified and extended the components until they fit what an AML platform actually needs: named type roles instead of ad-hoc sizes, a quiet neutral palette, and the components shadcn doesn’t ship, like risk classes, case and alert states, and tabs that carry live counts.</p>
         <div class="found">
           <figure class="card shot2 wide" style="margin:0">
@@ -436,7 +425,7 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-then">
-        <div class="sh"><span class="sn">B.4</span><h2>Then → now</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.3</span><h2>Then → now</h2><span class="rl"></span></div>
         <p class="sans prose">The first screens were designed in Figma, on top of the system. Case management was one of them. Since then the product has grown far past those files, and almost none of that growth went through Figma.</p>
         <div class="shots">
           <figure class="card shot2" style="margin:0">
@@ -457,7 +446,7 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-shift">
-        <div class="sh"><span class="sn">B.5</span><h2>Skipping Figma</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.4</span><h2>Skipping Figma</h2><span class="rl"></span></div>
         <div class="two">
           <div class="sans prose">
             <p>Once the system lived in code, Figma stopped being where the product was designed.</p>
@@ -472,7 +461,7 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-built">
-        <div class="sh"><span class="sn">B.6</span><h2>Built without Figma</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.5</span><h2>Built without Figma</h2><span class="rl"></span></div>
         <p class="sans prose">These screens never existed as Figma files. They were designed where they run: in the product, through Moatless, on top of the system. <mark class="todo">confirm, and add one line on a screen you’re proudest of</mark></p>
         <div class="built">
           {[
@@ -493,7 +482,7 @@ const toc: [string, string, boolean?][] = [
       </section>
 
       <section id="b-moatless">
-        <div class="sh"><span class="sn">B.7</span><h2>How a task runs</h2><span class="rl"></span></div>
+        <div class="sh"><span class="sn">B.6</span><h2>How a task runs</h2><span class="rl"></span></div>
         <p class="sans prose">At Soap Labs, design doesn’t end at a handoff. Most of the engineering runs through AI agents in Moatless, so I take a design all the way to a merged, tested change in production. In 2026 I made <span class="ac">over 1,500 contributions</span> on GitHub myself, all of them on Soap Labs, every one started as a Moatless task. Some are a one-line fix, some a whole feature across frontend and backend. The loop is always the same.</p>
         <div class="loop">
           <ol class="lp-steps" role="tablist" aria-label="Moatless task, step by step">
@@ -700,7 +689,6 @@ const toc: [string, string, boolean?][] = [
   .spec dt{font-size:12px;letter-spacing:.12em;color:var(--ac)}.spec dd{margin:0;font-size:15px}
 
   /* platform */
-  .teaser{margin-top:4px}
   .rd{display:inline-block;width:var(--w);height:.9em;background:var(--tx);opacity:.75;vertical-align:-1px;margin-right:4px}
   .seal{position:relative;aspect-ratio:16/10;border-bottom:1px solid var(--line);background:repeating-linear-gradient(135deg,transparent 0 10px,rgba(var(--rgb),.06) 10px 20px);display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;font-size:12px}
   .flow{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;counter-reset:f}
@@ -781,7 +769,7 @@ const toc: [string, string, boolean?][] = [
     .spec>div{grid-template-columns:minmax(0,1fr);gap:2px}
     .walk-tabs button{flex:1 1 0;padding:0 6px;font-size:11px}
   }
-  /* B.3 platform system */
+  /* B.2 platform system */
   .pf{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
   .pf figure{display:flex;flex-direction:column;padding-top:22px}
   .pf figcaption{padding:8px 12px 12px;margin:0}
@@ -892,7 +880,7 @@ const toc: [string, string, boolean?][] = [
   section[id] > :not(.sh) + :not(script,style){margin-top:28px}
   section[id] > .sh + *{margin-top:0}
 
-  /* B.7 loop */
+  /* B.6 loop */
   .loop{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px;align-items:start}
   .lp-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:none}
   .lp-steps li{position:relative}
@@ -972,7 +960,7 @@ const toc: [string, string, boolean?][] = [
   }));
 
 
-  // B.7: task loop tabs (click, or arrow keys)
+  // B.6: task loop tabs (click, or arrow keys)
   const lpTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.lp-steps button'));
   const lpSel = (i: number, focus = false) => lpTabs.forEach((t, j) => {
     const on = i === j; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
