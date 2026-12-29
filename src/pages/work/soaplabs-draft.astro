@@ -92,9 +92,17 @@ const spec: [string, string][] = [
   ['COMPLIANCE', 'cookie consent · analytics · API docs behind login'],
 ];
 
+// headline facts, shown before the brief so nobody has to reach the verdict to find them
+const glance: [string, string, string][] = [
+  ['1,500+', 'my contributions', 'on GitHub in 2026, all Soap Labs, all started as Moatless tasks'],
+  ['250', 'website commits', 'of 474 on soaplabs.com are mine'],
+  ['7 → 1', 'one template', 'seven product pages run on the same section stack'],
+  ['0', 'figma frames', 'needed for the newest platform screens'],
+];
+
 const toc: [string, string, boolean?][] = [
   ['brief', '00 · brief'],
-  ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'design system'], ['a-git', 'git log'], ['a-spec', 'spec sheet'],
+  ['a', 'A · soaplabs.com', true], ['a-motion', 'motion'], ['a-walk', 'walk the site'], ['a-pages', 'pages'], ['a-system', 'design system'], ['a-hood', 'under the hood'],
   ['b', 'B · the platform', true], ['b-teaser', 'declassified'], ['b-job', 'the job'], ['b-foundation', 'foundation'], ['b-then', 'then → now'], ['b-shift', 'skipping figma'], ['b-built', 'built in code'], ['b-moatless', 'how a task runs'],
   ['verdict', '∎ verdict'],
 ];
@@ -142,6 +150,16 @@ const toc: [string, string, boolean?][] = [
         </a>
       </div>
 
+      <div class="nums glance" aria-label="Key facts">
+        {glance.map(([v, k, d]) => <div class="card"><span class="ct">{k}</span><b class="vt">{v}</b><p class="sans">{d}</p></div>)}
+      </div>
+
+      <!-- phones and tablets: the case index as a sticky "jump to" menu (the side index is hidden there) -->
+      <nav class="jump" aria-label="Jump to section">
+        <button type="button" class="jump-b" aria-expanded="false" aria-controls="jump-l"><span class="jump-k">case index</span><span class="jump-c" data-jump-cur>{toc[0][1]}</span><span class="jump-a" aria-hidden="true">▾</span></button>
+        <div class="jump-l" id="jump-l" hidden>{toc.map(([id, l, g]) => <a href={`#${id}`} class={g ? 'grp' : undefined}>{l}</a>)}</div>
+      </nav>
+
       <!-- ===== 00 brief ===== -->
       <section id="brief">
         <div class="sh"><span class="sn">00</span><h2>The brief</h2><span class="rl"></span></div>
@@ -173,16 +191,22 @@ const toc: [string, string, boolean?][] = [
         <div class="devices">
           <figure class="browser v-desk">
             <div class="bchrome"><i></i><i></i><i></i><span>soaplabs.com</span></div>
+            <div class="vid">
             <video muted loop playsinline preload="none" poster={`${M}/hero-16x9.webp`} data-auto aria-label="soaplabs.com desktop hero animation">
               <source src={`${M}/hero-16x9.webm`} type="video/webm" /><source src={`${M}/hero-16x9.mp4`} type="video/mp4" />
             </video>
+              <button type="button" class="vid-b" aria-label="Play the desktop hero animation"><span aria-hidden="true">▶ play</span></button>
+            </div>
             <figcaption>desktop · 1600×900 · animation by Calle Enström</figcaption>
           </figure>
           <figure class="browser mbox v-mob">
             <div class="bchrome"><span>soaplabs.com · mobile</span></div>
+            <div class="vid">
             <video muted loop playsinline preload="none" poster={`${M}/hero-4x5.webp`} data-auto aria-label="soaplabs.com mobile hero animation">
               <source src={`${M}/hero-4x5.webm`} type="video/webm" /><source src={`${M}/hero-4x5.mp4`} type="video/mp4" />
             </video>
+              <button type="button" class="vid-b" aria-label="Play the mobile hero animation"><span aria-hidden="true">▶ play</span></button>
+            </div>
             <figcaption>mobile · 1080×1350 · animation by Calle Enström</figcaption>
           </figure>
         </div>
@@ -275,6 +299,10 @@ const toc: [string, string, boolean?][] = [
             <code class="tpl-code">/solutions/<span class="ac" data-sol-slug>{sols[0][1]}</span> · <span data-sol-n>{sols[0][3].length}</span> feature rows</code>
             <figcaption>seven pages, one section stack · only the copy, imagery and number of feature rows change</figcaption>
           </figure>
+        </div>
+        <details class="fold">
+          <summary><span>type scale + buttons</span></summary>
+          <div class="sys">
           <figure class="card typc">
             <span class="ct">type scale</span>
             <div class="ts">
@@ -291,18 +319,15 @@ const toc: [string, string, boolean?][] = [
             </div>
             <figcaption>the four variants on the live site, all wired to semantic tokens</figcaption>
           </figure>
-        </div>
-        <div class="nums">
-          <div class="card"><span class="ct">pages</span><b class="vt">26</b><p class="sans">in the live sitemap</p></div>
-          <div class="card"><span class="ct">solutions</span><b class="vt">7</b><p class="sans">product pages</p></div>
-          <div class="card"><span class="ct">templates</span><b class="vt">1</b><p class="sans">behind all seven</p></div>
-          <div class="card"><span class="ct">colours</span><b class="vt">12</b><p class="sans">primitives in use</p></div>
-        </div>
+          </div>
+        </details>
       </section>
 
-      <section id="a-git">
-        <div class="sh"><span class="sn">A.5</span><h2>git log --author=max</h2><span class="rl"></span></div>
+      <section id="a-hood">
+        <div class="sh"><span class="sn">A.5</span><h2>Under the hood</h2><span class="rl"></span></div>
         <p class="sans prose">I wasn’t handing over files, I was in the repo. <span class="ac">250 of the site’s 474 commits</span> are mine, from the first dark-mode header to the latest hero video.</p>
+        <details class="fold">
+          <summary><span>git log + spec sheet</span></summary>
         <div class="gitgrid">
           <div class="card term">
             <span class="ct">commits / month · 2026</span>
@@ -316,13 +341,10 @@ const toc: [string, string, boolean?][] = [
             {commits.map(([h, d, m]) => <div class="ln"><span class="hl">{h}</span> <span class="dim">{d}</span> <span class="sans">{m}</span></div>)}
           </div>
         </div>
-      </section>
-
-      <section id="a-spec">
-        <div class="sh"><span class="sn">A.6</span><h2>Spec sheet</h2><span class="rl"></span></div>
         <dl class="card spec"><span class="ct">package.json, translated</span>
           {spec.map(([k, v]) => <div><dt>{k}</dt><dd class="sans">{v}</dd></div>)}
         </dl>
+        </details>
       </section>
 
       <!-- ===== EXHIBIT B ===== -->
@@ -395,6 +417,10 @@ const toc: [string, string, boolean?][] = [
             </div>
             <figcaption><div class="vt">Built for the job</div><p class="sans">Components an AML analyst needs every minute and a generic kit doesn’t have. Colour only shows up where it means something: risk, status, errors, and anything the AI suggested.</p></figcaption>
           </figure>
+        </div>
+        <details class="fold">
+          <summary><span>type roles + six design rules</span></summary>
+        <div class="pf">
           <figure class="card" style="margin:0">
             <span class="ct">type roles · 12</span>
             <div class="pf-ui pf-type" data-clear>
@@ -406,6 +432,7 @@ const toc: [string, string, boolean?][] = [
         <ol class="pf-rules" aria-label="Design principles">
           {rules.map(([t, d], i) => <li class="card step"><span class="ct">rule {String(i + 1).padStart(2, '0')}</span><div class="vt">{t}</div><p class="sans">{d}</p></li>)}
         </ol>
+        </details>
       </section>
 
       <section id="b-then">
@@ -487,11 +514,6 @@ const toc: [string, string, boolean?][] = [
             ))}
           </div>
         </div>
-        <div class="nums moat-nums">
-          <div class="card"><span class="ct">my contributions</span><b class="vt">1,500+</b><p class="sans">My own GitHub contributions in 2026, all Soap Labs, all started as Moatless tasks</p></div>
-          <div class="card"><span class="ct">figma frames</span><b class="vt">0</b><p class="sans">needed for the screens in B.6</p></div>
-          <div class="card"><span class="ct">untracked work</span><b class="vt">0</b><p class="sans">every PR lands with its Linear issue created or updated</p></div>
-        </div>
         <div class="steps moat-shift">
           <div class="card step"><span class="ct">what changed 01</span><div class="vt">SHORTER PATH</div><p class="sans">Small UI changes go from idea to production in <mark class="todo">hours instead of days?</mark></p></div>
           <div class="card step"><span class="ct">what changed 02</span><div class="vt">DECISIONS ON RECORD</div><p class="sans">Specs, tests and playbooks are versioned, so design decisions don’t get lost in chat threads.</p></div>
@@ -534,6 +556,41 @@ const toc: [string, string, boolean?][] = [
   .cs .toc a.grp{color:var(--ac);margin-top:10px;font-weight:700}
   .cs .toc a.grp.on,.cs .toc a.grp:hover{color:var(--bg)}
   .cs .toc a:not(.grp){padding-left:24px;font-size:13px}
+  /* headline facts */
+  .glance{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .glance b.vt{white-space:nowrap}
+  /* jump menu, only where the side index is hidden */
+  .jump{display:none;position:sticky;top:-16px;z-index:6;margin-top:26px}
+  .jump::before{content:'';position:absolute;inset:-14px 0 0;background:var(--bg);z-index:-1}
+  .jump-b{display:flex;align-items:center;gap:12px;width:100%;height:46px;padding:0 14px;border:1px solid var(--ac);background:var(--bg);color:var(--tx);font:500 14px 'JetBrains Mono',monospace;text-align:left;cursor:pointer;text-shadow:inherit}
+  .jump-k{color:var(--dim);font-size:12px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .jump-c{flex:1;min-width:0;color:var(--ac);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .jump-b[aria-expanded=true] .jump-a{transform:rotate(180deg)}
+  .jump-l{position:absolute;left:0;right:0;top:100%;max-height:min(60vh,460px);overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--ac);border-top:0;background:var(--bg);box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .jump-l a{display:flex;align-items:center;min-height:44px;padding:0 14px 0 28px;color:var(--tx);font-size:14px;border-top:1px solid var(--line)}
+  .jump-l a.grp{margin:0;padding:0 14px;color:var(--ac);font-weight:700}
+  .jump-l a.on{background:var(--ac);color:var(--bg);text-shadow:none}
+  @media (max-width:960px){.jump{display:block}.glance b.vt{font-size:42px;letter-spacing:-.02em}.glance .ct{left:8px;padding:0 6px;letter-spacing:.03em;white-space:nowrap}}
+  /* reference material, opened on demand */
+  .fold{margin-top:20px}
+  .fold summary{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:1px dashed var(--line);color:var(--ac);font:500 14px 'JetBrains Mono',monospace;cursor:pointer;list-style:none}
+  .fold summary::-webkit-details-marker{display:none}
+  .fold summary::before{content:'[+]'}.fold[open] summary::before{content:'[–]'}
+  .fold summary::after{content:'open';margin-left:auto;color:var(--dim);font-size:12px}.fold[open] summary::after{content:'close'}
+  .fold summary:hover{border-style:solid;border-color:var(--ac)}
+  .fold[open]>summary{margin-bottom:22px}
+  .fold .spec{margin-top:24px}
+  /* click a video to pause or play it */
+  .vid{position:relative}.vid video{cursor:pointer}
+  .vid-b{position:absolute;right:12px;bottom:12px;min-width:96px;height:44px;padding:0 14px;border:1px solid var(--ac);background:var(--bg);color:var(--ac);font:500 13px 'JetBrains Mono',monospace;letter-spacing:.06em;cursor:pointer}
+  .vid-b:hover{background:var(--ac);color:var(--bg);text-shadow:none}
+  /* phones: card rows swipe sideways instead of stacking */
+  @media (max-width:720px){
+    .glance{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .cs .steps,.cs .pf-rules{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 6px;scrollbar-width:none}
+    .cs .steps::-webkit-scrollbar,.cs .pf-rules::-webkit-scrollbar{display:none}
+    .cs .steps>*,.cs .pf-rules>*{flex:0 0 84%;scroll-snap-align:start}
+  }
   .draft-bar{font-size:12px;color:var(--hi);margin-bottom:14px;letter-spacing:.06em}
   mark.todo{background:transparent;color:var(--hi);border:1px dashed var(--hi);padding:0 4px;font:500 .85em 'JetBrains Mono',monospace;text-shadow:none}
 
@@ -679,7 +736,7 @@ const toc: [string, string, boolean?][] = [
   .found{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;margin-top:22px;align-items:stretch}
   .icons-card{display:flex;flex-direction:column}
   .wipe{position:relative;overflow:hidden;max-height:min(70vh,720px);cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-bottom:1px solid var(--line);background:#0b0b0c}
-  .wipe img{display:block;width:100%;height:auto;aspect-ratio:auto;pointer-events:none}
+  .wipe img{display:block;width:100%;height:auto;aspect-ratio:1600/812;pointer-events:none}
   .wipe .w-top{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
   .w-h{position:absolute;top:0;bottom:0;left:var(--p);width:44px;margin-left:-22px;border:0;padding:0;background:none;cursor:ew-resize;color:var(--bg)}
   .w-h::before{content:'';position:absolute;top:0;bottom:0;left:21px;width:2px;background:var(--ac);box-shadow:0 0 10px var(--glow)}
@@ -725,7 +782,7 @@ const toc: [string, string, boolean?][] = [
     .walk-tabs button{flex:1 1 0;padding:0 6px;font-size:11px}
   }
   /* B.3 platform system */
-  .pf{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
+  .pf{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:24px;align-items:stretch}
   .pf figure{display:flex;flex-direction:column;padding-top:22px}
   .pf figcaption{padding:8px 12px 12px;margin:0}
   .pf .pf-ui{flex:1 1 auto;align-content:center}
@@ -776,7 +833,7 @@ const toc: [string, string, boolean?][] = [
   .pf-rules{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
   .pf-rules .vt{font-size:26px}
   @media (max-width:1180px) and (min-width:961px){.pf-av{display:none}.pf-tr{grid-template-columns:minmax(0,1fr) 82px 132px 32px}}
-  @media (max-width:960px){.pf{grid-template-columns:minmax(0,1fr)}.pf-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:960px){.pf-rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media (max-width:560px){.pf-rules{grid-template-columns:minmax(0,1fr)}.pf-tr{grid-template-columns:minmax(0,1fr) auto;row-gap:6px}.pf-tr .pf-st{grid-column:1}.pf-age,.pf-av{display:none}.pf-tabs{gap:14px;overflow:hidden}.pf-type>div{grid-template-columns:minmax(0,1fr);gap:2px}}
   /* A.4 system */
   .sys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
@@ -852,29 +909,37 @@ const toc: [string, string, boolean?][] = [
   .lp-shot{display:block;width:100%;padding:0;border:0;border-bottom:1px solid var(--line);background:#fff;cursor:zoom-in}
   .lp-shot img{display:block;width:100%;height:auto;aspect-ratio:auto}
   .lp-mon:has(.lp-p:not([hidden]) .lp-shot){padding-top:22px}
-  .moat-nums{grid-template-columns:repeat(3,minmax(0,1fr))}
   .lp-retro{margin-top:6px;padding:12px 14px;border:1px dashed var(--line)}
   .lp-steps .lp-retro::before{display:none}
   .lp-retro p{font-size:13px;line-height:1.5;color:var(--dim);margin-top:6px}
   .moat-src{font-size:13px;line-height:1.5;max-width:70ch}
   @media (max-width:960px){.loop{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.lp-retro{grid-column:1/-1;text-align:left}.lp-steps li+li::before{display:none}.lp-steps button{grid-template-columns:1fr;padding:8px 6px;text-align:center}.lp-n{grid-row:auto}.lp-t{display:none}.lp-k{font-size:18px}}
-  @media (max-width:720px){.moat-nums{grid-template-columns:minmax(0,1fr)}.lp-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-k{font-size:15px}}
+  @media (max-width:720px){.lp-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-k{font-size:15px}}
 </style>
 
 <script>
   const scroller = document.getElementById('scroller')!;
   const reduce = () => document.documentElement.dataset.motion === 'reduce';
 
-  // videos: play only while on screen (poster + controls when motion is reduced)
+  // videos: play while on screen; click the video or its button to pause/play, and that choice sticks
+  // (reduced motion: nothing plays until asked)
   const vids = Array.from(document.querySelectorAll<HTMLVideoElement>('video[data-auto]'));
+  const want = new Map<HTMLVideoElement, boolean>();
+  const start = (v: HTMLVideoElement) => { v.preload = 'auto'; v.play().catch(() => {}); };
   const vio = new IntersectionObserver((es) => {
     for (const e of es) {
       const v = e.target as HTMLVideoElement;
-      if (reduce()) { v.controls = true; continue; }
-      if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => (v.controls = true)); } else v.pause();
+      if (e.isIntersecting && (want.get(v) ?? !reduce())) start(v); else v.pause();
     }
   }, { root: scroller, threshold: 0.35 });
-  vids.forEach((v) => vio.observe(v));
+  vids.forEach((v) => {
+    const b = v.parentElement!.querySelector<HTMLButtonElement>('.vid-b')!, name = v.getAttribute('aria-label')!;
+    const sync = () => { b.firstElementChild!.textContent = v.paused ? '▶ play' : '❚❚ pause'; b.setAttribute('aria-label', `${v.paused ? 'Play' : 'Pause'}: ${name}`); };
+    const toggle = () => { want.set(v, v.paused); if (v.paused) start(v); else v.pause(); };
+    v.addEventListener('click', toggle); b.addEventListener('click', toggle);
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); sync();
+    vio.observe(v);
+  });
 
   // walk-through tabs: swap the page capture inside the browser frame
   const walk = document.querySelector<HTMLElement>('[data-walk]');
@@ -974,11 +1039,26 @@ const toc: [string, string, boolean?][] = [
     toc?.classList.toggle('more-dn', toc.scrollHeight - toc.clientHeight - toc.scrollTop > 2);
   };
   const fitToc = () => { if (toc && toc.offsetParent) toc.style.maxHeight = `${Math.max(120, Math.floor(scroller.getBoundingClientRect().bottom - toc.getBoundingClientRect().top - 16))}px`; fadeToc(); };
+  // phones/tablets: the same index as a sticky menu
+  const jump = document.querySelector<HTMLElement>('.jump')!, jumpB = jump.querySelector<HTMLButtonElement>('.jump-b')!;
+  const jumpL = jump.querySelector<HTMLElement>('.jump-l')!, jumpCur = jump.querySelector<HTMLElement>('[data-jump-cur]')!;
+  const jumpLinks = Array.from(jumpL.querySelectorAll<HTMLAnchorElement>('a'));
+  const openJump = (on: boolean) => {
+    jumpL.hidden = !on; jumpB.setAttribute('aria-expanded', String(on));
+    if (on) { const a = jumpL.querySelector<HTMLElement>('.on'); if (a) jumpL.scrollTop = a.offsetTop - jumpL.clientHeight / 2; }
+  };
+  jumpB.addEventListener('click', () => openJump(jumpL.hidden));
+  document.addEventListener('pointerdown', (e) => { if (!jumpL.hidden && !jump.contains(e.target as Node)) openJump(false); });
+  // Esc closes the menu instead of going back a page
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !jumpL.hidden) { e.preventDefault(); e.stopImmediatePropagation(); openJump(false); jumpB.focus(); } }, true);
+
   let last = -1;
   const upd = () => {
     let cur = 0;
     secs.forEach((s, i) => { if (s.offsetTop - scroller.scrollTop < 160) cur = i; });
+    if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) cur = secs.length - 1;
     links.forEach((a, i) => a.classList.toggle('on', i === cur));
+    if (cur !== last) { jumpLinks.forEach((a, i) => a.classList.toggle('on', i === cur)); jumpCur.textContent = jumpLinks[cur].textContent; }
     // keep the active entry in view inside the index (without moving the page)
     if (toc && cur !== last && toc.scrollHeight > toc.clientHeight) {
       const a = links[cur], top = a.offsetTop, pad = 24;
@@ -991,11 +1071,11 @@ const toc: [string, string, boolean?][] = [
   toc?.addEventListener('scroll', fadeToc, { passive: true });
   addEventListener('resize', fitToc); document.fonts?.ready.then(fitToc); fitToc(); upd();
 
-  // in-page jumps (exhibit cards + case index): native smooth scroll races through the whole page,
+  // in-page jumps (exhibit cards + case index + jump menu): native smooth scroll races through the whole page,
   // so short hops get an eased scroll and long ones fade out, jump, and fade back in
   let jumping: Animation | null = null;
   const go = (el: HTMLElement) => {
-    const to = () => Math.max(0, scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12);
+    const to = () => Math.max(0, scroller.scrollTop + el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - (jump.offsetParent ? jumpB.offsetHeight + 30 : 12));
     const set = (y: number) => { scroller.style.scrollBehavior = 'auto'; scroller.scrollTop = y; scroller.style.scrollBehavior = ''; };
     jumping?.cancel();
     if (reduce()) return set(to());
@@ -1018,10 +1098,11 @@ const toc: [string, string, boolean?][] = [
       });
     }).catch(() => {});
   };
-  document.querySelectorAll<HTMLAnchorElement>('.exh a[href^="#"], .toc a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+  document.querySelectorAll<HTMLAnchorElement>('.exh a[href^="#"], .toc a[href^="#"], .jump a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
     const el = document.querySelector<HTMLElement>(a.getAttribute('href')!);
     if (!el) return;
     e.preventDefault();
+    openJump(false);
     history.replaceState(null, '', a.getAttribute('href'));
     go(el);
   }));

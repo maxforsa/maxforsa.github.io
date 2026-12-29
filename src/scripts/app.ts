@@ -351,7 +351,7 @@ $$('.chip, .pill, .chipbtn').forEach((el) => el.addEventListener('mouseenter', (
   const screen = document.querySelector<HTMLElement>('.screen');
   const scroller = document.getElementById('scroller');
   if (!screen || !scroller) return;
-  const SEL = '[data-clear],.zoom,.walk-frame,.wipe,.exh-media,figure video';
+  const SEL = '[data-clear],.zoom,.walk-frame,.wipe,.exh-media,figure video,.vid';
   let cur: HTMLElement | null = null;
   const place = () => {
     if (!cur) return;
