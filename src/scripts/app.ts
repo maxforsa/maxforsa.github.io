@@ -294,14 +294,12 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-/* ---------- boot sequence + login (first page of each browser session) ---------- */
+/* ---------- boot sequence (first page of each browser session) ---------- */
 (function boot() {
   const el = $('#boot')!;
   if (root.dataset.boot !== '1') return;
-  const seq = $('#boot-seq')!, box = $('#boot-lines')!, form = $<HTMLFormElement>('#login')!;
-  const user = $<HTMLInputElement>('#lg-user')!, pass = $<HTMLInputElement>('#lg-pass')!, guest = $<HTMLButtonElement>('#lg-guest')!;
-  const msg = $('#lg-msg')!, clock = $('#lg-clock')!;
-  // everything behind the overlay is unreachable until we're in
+  const seq = $('#boot-seq')!, box = $('#boot-lines')!;
+  // everything behind the overlay is unreachable until it's done
   const behind = $$('.top, .scroller, #out, .cmd, #settings');
   behind.forEach((n) => n.setAttribute('inert', ''));
 
@@ -309,79 +307,33 @@ document.addEventListener('keydown', (e) => {
     ['MAXOS(R) PORTFOLIO BIOS v2.6', 'ac'], ['(C) 2026 M. FORSLUND — ALL PIXELS RESERVED', 'dim'], ['', ''],
     ['CPU ........ 1 designer, 1 developer (same person)', ''], ['MEM ........ 640K ought to be enough', ''],
     ['> mounting /work ............ <span class="ok">ok</span>', ''], ['> calibrating phosphor ...... <span class="ok">' + settings.color + '</span>', ''],
-    ['> loading personality ....... <span class="ok">ok (wit: 62%)</span>', ''], ['> starting login.sys …', ''],
+    ['> loading personality ....... <span class="ok">ok (wit: 62%)</span>', ''], ['> opening session ........... <span class="ok">welcome</span>', ''],
   ];
 
-  let phase: 'boot' | 'login' | 'done' = 'boot', busy = false, tries = 0, tick = 0;
-  // flicker only the content, never the overlay itself (its background must stay solid)
-  const flick = (n: HTMLElement) => { if (reduced()) return; n.classList.remove('flick-on'); void n.offsetWidth; n.classList.add('flick-on'); };
-  const say = (text: string, cls = '') => { msg.className = 'lg-msg ' + cls; msg.textContent = text; };
-
-  $('#lg-sess')!.textContent = 'SESSION 0x' + Math.floor(Math.random() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
-  const time = () => { clock.textContent = new Date().toLocaleTimeString('sv-SE') + ' · GOT'; };
-
-  const skip = (e: Event) => { if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey || e.altKey)) return; e.preventDefault(); toLogin(); };
-  const toLogin = () => {
-    if (phase !== 'boot') return; phase = 'login';
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
     removeEventListener('keydown', skip, true); el.removeEventListener('click', skip);
-    seq.hidden = true; form.hidden = false; flick(form);
-    time(); tick = window.setInterval(time, 1000);
-    if (matchMedia('(hover:hover) and (pointer:fine)').matches) user.focus({ preventScroll: true });
-  };
-
-  const onEsc = (e: KeyboardEvent) => {
-    if (e.key !== 'Escape' || phase !== 'login' || busy) return;
-    e.preventDefault(); e.stopImmediatePropagation(); finish();
-  };
-  const finish = async (note?: string) => {
-    if (phase === 'done') return; phase = 'done'; busy = true;
-    say(note ?? 'WELCOME, GUEST · loading session …', 'ok');
-    try { sessionStorage.setItem('booted', '1'); sessionStorage.setItem('user', 'guest'); } catch {}
-    root.dataset.user = 'guest';
-    sfx.blip();
-    if (!reduced()) await sleep(note ? 1200 : 700);
-    clearInterval(tick);
+    try { sessionStorage.setItem('booted', '1'); } catch {}
     el.classList.add('off'); delete root.dataset.boot;
     behind.forEach((n) => n.removeAttribute('inert'));
-    removeEventListener('keydown', onEsc, true);
     $('#main')?.focus({ preventScroll: true });
   };
-
-  const deny = (text: string) => {
-    say(text, 'err'); pass.value = '';
-    if (root.dataset.fx !== 'off') glitch(0.5, 'tear');
-    form.classList.remove('shake'); void form.offsetWidth; if (!reduced()) form.classList.add('shake');
-    (user.value ? pass : user).focus();
+  // the skipping key press must not also trigger a page shortcut (1-4, Esc, /)
+  const skip = (e: Event) => {
+    if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey || e.altKey)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); finish();
   };
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (busy || phase !== 'login') return;
-    const u = user.value.trim().toLowerCase(), pw = pass.value;
-    if (!u) { say('USER REQUIRED · or just enter as guest ↓', 'err'); user.focus(); return; }
-    if (u === 'guest') return finish();
-    busy = true; say('verifying');
-    for (let i = 0; i < 3 && !reduced(); i++) { await sleep(220); msg.textContent += ' .'; }
-    busy = false; tries++;
-    if (tries >= 3) { if (root.dataset.fx !== 'off') glitch(1, 'surge'); return finish('TOO MANY ATTEMPTS · fine, logging you in as guest …'); }
-    if (/^(max|maxforslund|max forslund|maxforsa)$/.test(u)) return deny('ACCESS DENIED · the real max would know there is no password');
-    if (/^(admin|root|sudo|administrator)$/.test(u)) return deny('ACCESS DENIED · nice try. this incident will be reported (it won’t)');
-    if (/^(password|1234|12345|123456|qwerty)$/i.test(pw)) return deny(`ACCESS DENIED · really? “${pw}”?`);
-    deny(tries === 1 ? 'ACCESS DENIED · unknown user or wrong password' : 'ACCESS DENIED · still no. hint: there is no password');
-  });
-  guest.addEventListener('click', () => { if (!busy && phase === 'login') finish(); });
-  [user, pass].forEach((i) => i.addEventListener('input', () => sfx.key()));
-  addEventListener('keydown', onEsc, true);
-
-  if (reduced()) { toLogin(); return; }
   addEventListener('keydown', skip, true); el.addEventListener('click', skip);
-  flick(seq);
+  // flicker only the content, never the overlay itself (its background must stay solid)
+  seq.classList.add('flick-on');
   (async () => {
     for (const [t, c] of lines) {
-      if (phase !== 'boot') return;
+      if (done) return;
       const d = document.createElement('div'); d.className = 'l ' + c; d.innerHTML = t; box.appendChild(d);
       await sleep(190);
     }
-    await sleep(320); toLogin();
+    await sleep(320); finish();
   })();
 })();
 

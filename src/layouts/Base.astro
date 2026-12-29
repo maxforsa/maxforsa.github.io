@@ -44,8 +44,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
         d.dataset.mode = m === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : m;
         d.dataset.fx = s.fx || (rm ? 'lite' : 'full');
         d.dataset.motion = s.motion || (rm ? 'reduce' : 'on');
-        if (!sessionStorage.getItem('booted')) d.dataset.boot = '1';
-        if (sessionStorage.getItem('user') === 'guest') d.dataset.user = 'guest';
+        if (d.dataset.motion !== 'reduce' && !sessionStorage.getItem('booted')) d.dataset.boot = '1';
       } catch (e) {}
     })();
   </script>
@@ -73,7 +72,7 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
 
       <form class="cmd" id="cmd" autocomplete="off" spellcheck="false">
         <div class="prompt">
-          <label for="cmd-input"><span class="pu"><span class="u-max">max</span><span class="u-guest">guest</span>@portfolio</span><span class="pd"> ~ </span><span class="ps">$</span></label>
+          <label for="cmd-input"><span class="pu">guest@portfolio</span><span class="pd"> ~ </span><span class="ps">$</span></label>
           <input id="cmd-input" type="text" placeholder="type a command — try help" aria-label="Command" aria-keyshortcuts="/ Control+K Meta+K" enterkeyhint="go" autocapitalize="off" />
           <span class="kbdhint" aria-hidden="true">press <kbd>/</kbd></span>
         </div>
@@ -128,27 +127,6 @@ const swatches = [['green', '#3dff8a'], ['amber', '#ffb000'], ['cyan', '#4de1ff'
           <div id="boot-lines" aria-hidden="true"></div>
           <div class="hint"><span class="kb">press any key</span><span class="tc">tap</span> to skip</div>
         </div>
-        <form class="login" id="login" hidden autocomplete="off" novalidate>
-          <div class="lg-win">
-            <div class="lg-bar"><span>LOGIN.SYS</span><span class="lg-sec"><i></i>secure link</span></div>
-            <div class="lg-body">
-              <div class="lg-brand"><span class="lg-logo">MAXOS</span><span class="lg-ver">1.0</span></div>
-              <p class="lg-sub">Portfolio terminal of Max Forslund. Log in, or come in as a guest.</p>
-              <div class="lg-fields">
-                <label class="lg-row"><span class="lg-lab">user</span><span class="lg-in"><span class="lg-pr" aria-hidden="true">&gt;</span><input id="lg-user" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="username" /></span></label>
-                <label class="lg-row"><span class="lg-lab">password</span><span class="lg-in"><span class="lg-pr" aria-hidden="true">&gt;</span><input id="lg-pass" type="password" autocomplete="off" data-1p-ignore data-lpignore="true" placeholder="••••••••" /></span></label>
-                <button type="submit" class="chipbtn lg-submit">LOG IN</button>
-              </div>
-              <div class="lg-msg" id="lg-msg" role="alert"></div>
-              <button type="button" class="lg-guest" id="lg-guest">no account? continue as guest <span aria-hidden="true">▸</span></button>
-            </div>
-            <div class="lg-foot">
-              <span id="lg-clock">--:--:--</span>
-              <span id="lg-sess">SESSION 0x0000</span>
-              <span class="kb">esc = guest</span><span class="tc">no account needed</span>
-            </div>
-          </div>
-        </form>
       </div>
     </div>
     <div class="badge" aria-hidden="true">FORSLUND · PD-14</div>

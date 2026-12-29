@@ -494,41 +494,6 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 [data-boot="1"] :is(.top,.scroller,.cmd,#out,#settings){visibility:hidden}
 .boot .l{min-height:1.5em}.boot .ok{color:var(--ac)}.boot .hint{margin-top:26px;font-size:13px;color:var(--dim)}
 .boot.off{display:none!important}
-.boot-seq[hidden],.login[hidden]{display:none}
-/* login */
-.login{align-self:center;width:min(580px,100%);cursor:default;font-size:14px}
-.lg-win{border:1px solid var(--line);background:var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 40px var(--halo),inset 0 0 60px rgba(var(--rgb),.05)}
-.lg-bar{display:flex;justify-content:space-between;align-items:center;height:30px;padding:0 14px;background:var(--ac);color:var(--bg);font:700 12px 'JetBrains Mono',monospace;letter-spacing:.16em;text-shadow:none}
-.lg-sec{display:flex;align-items:center;gap:8px;font-weight:500;text-transform:uppercase}
-.lg-sec i{width:7px;height:7px;border-radius:50%;background:var(--bg)}
-[data-motion=on] .lg-sec i{animation:lg-blink 1.4s steps(2) infinite}
-.lg-body{padding:28px clamp(18px,4vw,36px) 22px}
-.lg-brand{display:flex;align-items:flex-start;gap:8px;line-height:.8}
-.lg-logo{font:400 clamp(64px,10vw,96px)/.8 'VT323',monospace;color:var(--ac);letter-spacing:.06em;text-shadow:0 0 14px var(--glow),0 0 2px var(--ac)}
-.lg-ver{font:500 12px 'JetBrains Mono',monospace;color:var(--hi);border:1px solid var(--hi);padding:2px 6px;letter-spacing:.1em;margin-top:4px}
-.lg-sub{margin:16px 0 22px;font:400 15px/1.45 'IBM Plex Sans',sans-serif;color:var(--tx)}
-.lg-fields{display:grid;gap:12px}
-.lg-row{display:grid;grid-template-columns:92px minmax(0,1fr);align-items:center;gap:12px}
-.lg-lab{font-size:12px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
-.lg-in{display:flex;align-items:center;height:42px;border:1px solid var(--line);background:var(--bg);transition:border-color .15s,box-shadow .15s}
-.lg-in:focus-within{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac),0 0 14px var(--glow2)}
-.lg-pr{padding:0 4px 0 12px;color:var(--ac)}
-.lg-in input{flex:1;min-width:0;height:100%;padding:0 12px 0 6px;border:0;background:transparent;color:var(--tx);font:500 15px 'JetBrains Mono',monospace;letter-spacing:.06em;text-shadow:inherit;caret-color:var(--ac);outline:none}
-.lg-in input[type=password]{letter-spacing:.2em}
-.lg-in input::placeholder{color:var(--dim);opacity:.55;letter-spacing:.06em}
-.lg-submit{flex:none;justify-self:end;height:36px;padding:0 18px;white-space:nowrap}
-.lg-guest{display:block;margin:18px auto 0;padding:6px 4px;border:0;background:none;color:var(--dim);font:500 12px "JetBrains Mono",monospace;letter-spacing:.1em;cursor:pointer;text-shadow:inherit;text-decoration:underline dashed rgba(var(--rgb),.35);text-underline-offset:5px}
-@media (hover:hover){.lg-guest:hover{color:var(--ac);text-decoration-color:var(--ac)}}
-.lg-guest:focus-visible{outline:2px solid var(--hi);outline-offset:3px}
-.lg-msg{min-height:1.5em;margin-top:14px;font-size:12px;letter-spacing:.06em;color:var(--dim)}
-.lg-msg:empty{min-height:0;margin-top:0}
-.lg-msg.err{color:var(--hi)}.lg-msg.ok{color:var(--ac)}
-.lg-foot{display:flex;justify-content:space-between;gap:14px;padding:9px 14px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.1em;color:var(--dim);text-transform:uppercase}
-.lg-foot .tc{text-align:right}
-@keyframes lg-blink{50%{opacity:0}}
-.login.shake{animation:lg-shake .32s linear 1}
-@keyframes lg-shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
-@media (max-width:720px){.lg-sub{font-size:14px}.lg-fields{gap:16px}.lg-row{grid-template-columns:minmax(0,1fr);gap:6px}.lg-in input{font-size:16px}.boot .lg-submit{justify-self:stretch;width:auto;height:42px;padding:0 18px;letter-spacing:.1em}#lg-sess,.lg-foot .kb{display:none!important}.lg-foot{white-space:nowrap}}
 .boot .flick-on{animation:bootflick .5s steps(2) 1}
 @keyframes bootflick{0%{opacity:0}20%{opacity:1}30%{opacity:.2}50%{opacity:1}70%{opacity:.5}100%{opacity:1}}
 #rain{position:absolute;inset:0;z-index:4;pointer-events:none}
@@ -604,7 +569,7 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
 
 /* ===== signal glitches (scripts/glitch.ts) ===== */
 .glsvg{position:absolute;width:0;height:0;overflow:hidden}
-.screen.gl :is(.top,.scroller,.cmd,.boot-seq,.login){filter:url(#glitch) brightness(var(--gb,1));transform:translate(var(--gx,0px),var(--gy,0px)) skewX(var(--gsk,0deg))}
+.screen.gl :is(.top,.scroller,.cmd,.boot-seq){filter:url(#glitch) brightness(var(--gb,1));transform:translate(var(--gx,0px),var(--gy,0px)) skewX(var(--gsk,0deg))}
 .gbars{z-index:4;overflow:hidden}
 .gbars i{position:absolute;left:0;right:0;mix-blend-mode:screen;opacity:.55;background:repeating-linear-gradient(90deg,rgba(var(--rgb),.9) 0 3px,rgba(255,255,255,.75) 3px 5px,transparent 5px 9px,rgba(var(--rgb),.35) 9px 17px,transparent 17px 23px)}
 .gbars i.dk{mix-blend-mode:normal;opacity:1;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.75) 35%,rgba(0,0,0,.75) 65%,rgba(0,0,0,0))}
@@ -645,8 +610,6 @@ html.geo-locked,html.geo-locked body{overflow:hidden;overscroll-behavior:none}
   .tl .it{grid-template-columns:1fr;gap:4px}
 }
 @media print{.fx,.cmd,.rig .badge,.led{display:none}}
-/* prompt user name: max until you log in as guest */
-.u-guest{display:none}[data-user=guest] .u-guest{display:inline}[data-user=guest] .u-max{display:none}
 /* cards that open with media get a title-bar band so the label never sits on the image */
 .card:has(> .ct + :is(button.zoom,img,video,picture,.ph,.wipe,.icons,.mrow,.walk-frame,.slot,.frame,.exh-media)){padding-top:22px}
 /* hovering an image: cut a hole in the CRT layers so the image shows clean */
