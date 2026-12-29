@@ -4,7 +4,7 @@
 
 export const statsMeta = {
   source: 'Strava',
-  synced: '2026-12-09',
+  synced: '2026-12-29',
   profile: 'https://www.strava.com/athletes/111275578',
   next: 'Copenhagen Marathon',
   goal: 'Kullamannen 100 Miles',
@@ -22,8 +22,8 @@ export type Stat = { key: string; label: string; value: string; lvl: number; not
 
 export const stats: Stat[] = [
   {
-    key: 'STREAK', label: 'Weekly streak', value: '125 wks', lvl: 10,
-    note: '125 weeks in a row with at least one logged activity — 764 activities and counting. Rain, snow and −23 °C included.',
+    key: 'STREAK', label: 'Weekly streak', value: '128 wks', lvl: 10,
+    note: '128 weeks in a row with at least one logged activity — 780 activities and counting. Rain, snow and −23 °C included.',
     when: 'since 22 Jul 2024',
   },
   {
